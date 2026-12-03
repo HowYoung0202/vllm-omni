@@ -1,0 +1,581 @@
+#!/usr/bin/env python
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: Copyright contributors to the vLLM-Omni project
+"""Fill the combined test plan + report (Chinese + English) from raw results.
+
+Inputs (all under the campaign directory):
+  configs/*.json            expected workload matrix (the test plan's source of truth)
+  results/<machine>/raw/    diffusion_result_*.json written by the repo runner
+  results/<machine>/environment.json   fingerprint written by collect_env.sh
+
+Each output follows the repository recipe structure: the static plan
+(Summary / Command / Verification / Notes ... from
+`scripts/templates/plan.<lang>.md`) plus a generated `## Benchmarks (measured)`
+section. Both
+`docs/TEST_REPORT.zh.md` and `docs/TEST_REPORT.en.md` are fully regenerated on
+every run, so the script is idempotent: rerun it after each machine finishes
+and the A2/A3 numbers land in the same tables in both languages. Missing or failed
+cells are reported explicitly instead of silently dropped.
+
+Usage (repo root):
+  python "tests/qwen2.1 temp/scripts/fill_report.py"            # writes both languages
+  python .../fill_report.py --lang zh                            # Chinese only
+  python .../fill_report.py --lang en --output /tmp/report.md    # single file
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+# Resolve defaults from this file's location so the script works from any CWD.
+CAMPAIGN = Path(__file__).resolve().parent.parent
+DEFAULT_CONFIGS = CAMPAIGN / "configs"
+DEFAULT_RESULTS = CAMPAIGN / "results"
+DEFAULT_REPORT_DIR = CAMPAIGN / "docs"
+
+RUN_NAME_RE = re.compile(r"_((?:tp1|sp\d+))_(t2i|edit)$")
+
+STRINGS: dict[str, dict[str, Any]] = {
+    "zh": {
+        "doc_title": "# Qwen-Image-2.1 / 2.1-Turbo 性能测试 — Ascend NPU A2/A3",
+        "doc_meta": "> 单机 8 卡昇腾 NPU 上文生图与多图编辑的时延、吞吐与伸缩参考 · "
+        "实测：A2 与 A3，vLLM-Omni v0.34.0（报告生成于 {ts}）",
+        "benchmarks": "## Benchmarks (measured)",
+        "env": "## 实测环境",
+        "env_headers": ["机器", "硬件", "镜像", "vllm-omni tag", "commit", "CANN", "torch_npu", "采集时间"],
+        "latency": "## {task}时延 · {par}（秒，中位数）",
+        "workload": "负载",
+        "ratio": "## base/turbo 加速比（base 中位数 ÷ turbo 中位数，>1 表示 turbo 更快）",
+        "par_ratio": "## TP1 ÷ SP 加速比（>1 表示多卡更快）",
+        "config": "配置",
+        "sweep": "## 并发扫描（step-execution, 1024×1024）",
+        "conc": "并发",
+        "qps": "QPS",
+        "median_s": "中位(s)",
+        "detail": "## 明细（全部已完成的单元格）",
+        "detail_headers": [
+            "机器",
+            "模型",
+            "并行",
+            "任务",
+            "负载",
+            "N",
+            "中位(s)",
+            "均值(s)",
+            "P95(s)",
+            "P99(s)",
+            "QPS",
+            "峰值显存(MB)",
+            "完成",
+            "失败",
+        ],
+        "gaps": "## 缺失与失败单元格",
+        "gap_headers": ["机器", "配置", "单元格"],
+        "machine_missing": "（整机未回传）",
+        "dir_missing": "该机器 results 目录不存在",
+        "failed_fmt": "{task} · {workload}（失败 {failed}/{completed}）",
+        "gaps_all": "全部预期单元格均已回填。",
+        "gaps_note": "> 缺失不等于失败：若为 OOM/超时，请在测试包 `results/<machine>/logs/` 找对应 phase 日志，"
+        "并把证据（报错行、`npu-smi` 快照）附到本节。",
+        "no_data": "_尚无数据。_",
+        "task": {"t2i": "文生图", "i2i": "多图编辑"},
+        "failed_cell": "失败",
+    },
+    "en": {
+        "doc_title": "# Qwen-Image-2.1 / 2.1-Turbo performance — Ascend NPU A2/A3",
+        "doc_meta": "> Serving latency, throughput, and scaling for text-to-image and multi-image edit "
+        "on one 8-card Ascend node · measured on A2 and A3 with vLLM-Omni v0.34.0 "
+        "(generated {ts})",
+        "benchmarks": "## Benchmarks (measured)",
+        "env": "## Measured environment",
+        "env_headers": ["Machine", "Hardware", "Image", "vllm-omni tag", "commit", "CANN", "torch_npu", "Collected at"],
+        "latency": "## {task} latency · {par} (s, median)",
+        "workload": "Workload",
+        "ratio": "## base/turbo speedup (base median ÷ turbo median; >1 means turbo is faster)",
+        "par_ratio": "## TP1 ÷ SP speedup (>1 means multi-card is faster)",
+        "config": "Config",
+        "sweep": "## Concurrency sweep (step-execution, 1024×1024)",
+        "conc": "Conc.",
+        "qps": "QPS",
+        "median_s": "median (s)",
+        "detail": "## Detail (all completed cells)",
+        "detail_headers": [
+            "Machine",
+            "Model",
+            "Par.",
+            "Task",
+            "Workload",
+            "N",
+            "Median (s)",
+            "Mean (s)",
+            "P95 (s)",
+            "P99 (s)",
+            "QPS",
+            "Peak mem (MB)",
+            "Completed",
+            "Failed",
+        ],
+        "gaps": "## Missing and failed cells",
+        "gap_headers": ["Machine", "Config", "Cell"],
+        "machine_missing": "(machine not uploaded)",
+        "dir_missing": "machine results directory not found",
+        "failed_fmt": "{task} · {workload} (failed {failed}/{completed})",
+        "gaps_all": "All expected cells are filled.",
+        "gaps_note": "> Missing is not the same as failed: for OOM/timeouts, find the phase log under "
+        "the test package's `results/<machine>/logs/` and attach the evidence (error lines, "
+        "`npu-smi` snapshot) here.",
+        "no_data": "_No data yet._",
+        "task": {"t2i": "Text-to-image", "i2i": "Multi-image edit"},
+        "failed_cell": "Failed",
+    },
+}
+
+
+def model_key(model_path: str) -> str:
+    return "turbo" if "turbo" in Path(model_path).name.lower() else "base"
+
+
+def parallelism_of(serve_args: dict) -> str:
+    if serve_args.get("step-execution"):
+        return "tp1+step_exec"
+    if "ulysses-degree" in serve_args:
+        return f"sp{serve_args['ulysses-degree']}"
+    return "tp1"
+
+
+def task_of(endpoint: str) -> str:
+    return "i2i" if endpoint.rstrip("/").endswith("/v1/images/edits") else "t2i"
+
+
+def expected_cells(configs_dir: Path, extra_dirs=()) -> dict[tuple[str, str, str], dict]:
+    """(model, parallelism, workload) -> metadata, from every config file.
+
+    ``extra_dirs`` carries per-machine configs generated by run_campaign.sh, so
+    custom parallelism tiers (e.g. sp3) also become expected cells.
+    """
+    cells: dict[tuple[str, str, str], dict] = {}
+    for directory in [configs_dir, *extra_dirs]:
+        if not Path(directory).is_dir():
+            continue
+        for path in sorted(Path(directory).glob("*.json")):
+            for case in json.loads(path.read_text(encoding="utf-8")):
+                serve = case["server_params"]["serve_args"]
+                par = parallelism_of(serve)
+                task = task_of(case["benchmark_endpoint"])
+                model = model_key(case["server_params"]["model"])
+                for e in case["benchmark_params"]:
+                    conc = e.get("max-concurrency")
+                    if isinstance(conc, list):
+                        for n, c in zip(e.get("num-prompts"), conc):
+                            w = f"{e['name']}@c{c}"
+                            cells[(model, par, w)] = {
+                                "task": task,
+                                "n": n,
+                                "conc": c,
+                                "resolution": f"{e.get('width')}x{e.get('height')}",
+                            }
+                    else:
+                        w = e["name"]
+                        cells[(model, par, w)] = {
+                            "task": task,
+                            "n": e.get("num-prompts"),
+                            "conc": conc,
+                            "resolution": f"{e.get('width')}x{e.get('height')}",
+                        }
+    return cells
+
+
+def parse_run_name(test_name: str) -> tuple[str, str] | None:
+    m = RUN_NAME_RE.search(test_name)
+    if not m:
+        return None
+    par = m.group(1)
+    if par.startswith("sp"):
+        par = "sp" + par[2:]
+    return par, m.group(2)
+
+
+def flatten(machine: str, rec: dict) -> dict | None:
+    test_name = str(rec.get("test_name", ""))
+    if test_name.endswith("_step_exec"):
+        par = "tp1+step_exec"
+    else:
+        parsed = parse_run_name(test_name)
+        if parsed is None:
+            return None
+        par = parsed[0]
+    params = rec.get("benchmark_params") or {}
+    name = str(params.get("name", ""))
+    conc = params.get("max-concurrency")
+    if params.get("request-rate") == "inf" and conc is not None:
+        workload = f"{name}@c{conc}"
+    else:
+        workload = name
+    res = rec.get("result") or {}
+
+    def f(key):
+        v = res.get(key)
+        return float(v) if isinstance(v, (int, float)) else None
+
+    return {
+        "machine": machine,
+        "model": model_key(str(rec.get("Model", ""))),
+        "par": par,
+        "task": "i2i" if str(rec.get("Task")) == "i2i" else "t2i",
+        "workload": workload,
+        "n": params.get("num-prompts"),
+        "median": f("latency_median"),
+        "mean": f("latency_mean"),
+        "p95": f("latency_p95"),
+        "p99": f("latency_p99"),
+        "qps": f("throughput_qps"),
+        "peak_mem": f("peak_memory_mb_max"),
+        "completed": res.get("completed_requests", rec.get("completed")),
+        "failed": res.get("failed_requests", rec.get("failed")),
+        "hardware": rec.get("Hardware"),
+        "timestamp": rec.get("timestamp"),
+        "log": rec.get("log_file"),
+    }
+
+
+def load_actual(machines: list[str], results_root: Path) -> dict[tuple[str, str, str, str], dict]:
+    actual: dict[tuple[str, str, str, str], dict] = {}
+    for machine in machines:
+        raw = results_root / machine / "raw"
+        if not raw.is_dir():
+            continue
+        for path in sorted(raw.glob("diffusion_result_*.json")):
+            for rec in json.loads(path.read_text(encoding="utf-8")):
+                row = flatten(machine, rec)
+                if row is None:
+                    continue
+                key = (row["machine"], row["model"], row["par"], row["workload"])
+                stamp = str(row.get("timestamp") or "")
+                if key not in actual or stamp >= str(actual[key].get("timestamp") or ""):
+                    actual[key] = row
+    return actual
+
+
+def read_environment(machines: list[str], results_root: Path, actual) -> dict[str, dict]:
+    envs = {}
+    for machine in machines:
+        path = results_root / machine / "environment.json"
+        env = {}
+        if path.is_file():
+            try:
+                env = json.loads(path.read_text(encoding="utf-8"))
+            except json.JSONDecodeError:
+                env = {}
+        hw = next((r["hardware"] for (m, *_rest), r in actual.items() if m == machine and r.get("hardware")), None)
+        env.setdefault("machine", machine)
+        if hw:
+            env.setdefault("hardware_detected", hw)
+        envs[machine] = env
+    return envs
+
+
+def fmt_s(v) -> str:
+    return "—" if v is None else f"{v:.2f}"
+
+
+def fmt_q(v) -> str:
+    return "—" if v is None else f"{v:.3f}"
+
+
+def fmt_ratio(a, b) -> str:
+    if a is None or b in (None, 0):
+        return "—"
+    return f"{a / b:.2f}×"
+
+
+def md_table(header: list[str], rows: list[list[str]]) -> str:
+    lines = ["| " + " | ".join(header) + " |", "| " + " | ".join("---" for _ in header) + " |"]
+    for row in rows:
+        lines.append("| " + " | ".join(row) + " |")
+    return "\n".join(lines)
+
+
+def canonical_order(workloads: set[str]) -> list[str]:
+    order_hint = [
+        "anchor_1024_teapot",
+        "anchor_1024_teapot_steps50",
+        "t2i_512_square",
+        "t2i_1024_square",
+        "t2i_1280x704_banner",
+        "t2i_1536_square",
+        "edit_1img_1024",
+        "edit_2img_1024",
+        "edit_3img_1024",
+        "edit_4img_1024",
+    ]
+
+    def rank(w: str):
+        base = w.split("@c")[0]
+        if base in order_hint:
+            return (0, order_hint.index(base), w)
+        conc = re.search(r"@c(\d+)$", w)
+        if conc:
+            return (1, int(conc.group(1)), w)
+        return (2, 0, w)
+
+    return sorted(workloads, key=rank)
+
+
+def build_results(lang: str, machines: list[str], expected, actual, envs, results_root: Path) -> list[str]:
+    """Build Part 2 (results) of the combined document, starting at "### 1."."""
+    s = STRINGS[lang]
+    task_label = s["task"]
+    models = sorted({k[0] for k in expected}, key=lambda m: (m != "base", m))
+    pars = sorted({k[1] for k in expected}, key=lambda p: (p != "tp1", p != "tp1+step_exec", p))
+    tasks = ["t2i", "i2i"]
+
+    def cell(machine: str, model: str, par: str, workload: str, field: str = "median") -> str:
+        row = actual.get((machine, model, par, workload))
+        if row is None:
+            return "—"
+        if (row.get("completed") or 0) == 0:
+            return s["failed_cell"]
+        value = fmt_s(row[field]) if field in ("median", "mean", "p95", "p99") else str(row.get(field) or "—")
+        if (row.get("failed") or 0) > 0:
+            value += "*"
+        return value
+
+    out: list[str] = []
+
+    out.append(s["env"])
+    out.append("")
+    env_rows = []
+    for machine in machines:
+        env = envs.get(machine, {})
+        env_rows.append(
+            [
+                machine.upper(),
+                str(env.get("hardware_detected") or "—"),
+                str(env.get("image") or "—"),
+                str(env.get("vllm_omni_tag") or "—"),
+                str(env.get("vllm_omni_commit") or "—")[:12] or "—",
+                str(env.get("cann_version") or "—"),
+                str(env.get("torch_npu") or "—"),
+                str(env.get("collected_at") or "—"),
+            ]
+        )
+    out.append(md_table(s["env_headers"], env_rows))
+    out.append("")
+
+    for task in tasks:
+        for par in pars:
+            if par == "tp1+step_exec":
+                continue
+            workloads = canonical_order(
+                {k[2] for k in expected if k[1] == par and expected[k]["task"] == task and "@c" not in k[2]}
+            )
+            if not workloads:
+                continue
+            header = [s["workload"]] + [f"{m.upper()} {mo}" for m in machines for mo in models]
+            rows = []
+            for w in workloads:
+                cells = [cell(m, mo, par, w) for m in machines for mo in models]
+                if all(c == "—" for c in cells):
+                    continue
+                meta = expected.get((models[0], par, w), {})
+                rows.append([f"{w} ({meta.get('resolution', '')})".strip()] + cells)
+            out.append(s["latency"].format(task=task_label[task], par=par.upper()))
+            out.append("")
+            out.append(md_table(header, rows) if rows else s["no_data"])
+            out.append("")
+
+    ratio_rows = []
+    for par in pars:
+        for task in tasks:
+            workloads = canonical_order(
+                {k[2] for k in expected if k[1] == par and expected[k]["task"] == task and "@c" not in k[2]}
+            )
+            for w in workloads:
+                cells = []
+                for machine in machines:
+                    b = actual.get((machine, "base", par, w))
+                    t = actual.get((machine, "turbo", par, w))
+                    cells.append(fmt_ratio(b and b["median"], t and t["median"]))
+                if all(c == "—" for c in cells):
+                    continue
+                ratio_rows.append([f"{par} · {task_label[task]} · {w}"] + cells)
+    out.append(s["ratio"])
+    out.append("")
+    out.append(md_table([s["workload"]] + [m.upper() for m in machines], ratio_rows) if ratio_rows else s["no_data"])
+    out.append("")
+
+    sp_pars = [p for p in pars if p.startswith("sp")]
+    if sp_pars:
+        rows = []
+        for model in models:
+            for task in tasks:
+                for sp in sp_pars:
+                    workloads = canonical_order(
+                        {k[2] for k in expected if k[1] == sp and expected[k]["task"] == task and "@c" not in k[2]}
+                    )
+                    for w in workloads:
+                        cells = []
+                        for machine in machines:
+                            a = actual.get((machine, model, "tp1", w))
+                            b = actual.get((machine, model, sp, w))
+                            cells.append(fmt_ratio(a and a["median"], b and b["median"]))
+                        if all(c == "—" for c in cells):
+                            continue
+                        rows.append([f"{model} · {sp.upper()} · {w}"] + cells)
+        out.append(s["par_ratio"])
+        out.append("")
+        out.append(md_table([s["config"]] + [m.upper() for m in machines], rows) if rows else s["no_data"])
+        out.append("")
+
+    sweep_workloads = canonical_order({k[2] for k in expected if "@c" in k[2]})
+    if sweep_workloads:
+        out.append(s["sweep"])
+        out.append("")
+        out.append(
+            md_table(
+                [s["conc"]]
+                + [f"{m.upper()} {mo} {s['qps']}" for m in machines for mo in models]
+                + [f"{m.upper()} {mo} {s['median_s']}" for m in machines for mo in models],
+                [
+                    [w.split("@c")[1]]
+                    + [cell(m, mo, "tp1+step_exec", w, "qps") for m in machines for mo in models]
+                    + [cell(m, mo, "tp1+step_exec", w) for m in machines for mo in models]
+                    for w in sweep_workloads
+                ],
+            )
+        )
+        out.append("")
+
+    out.append(s["detail"])
+    out.append("")
+    if actual:
+        rows = []
+        for key in sorted(actual):
+            r = actual[key]
+            rows.append(
+                [
+                    r["machine"].upper(),
+                    r["model"],
+                    r["par"],
+                    task_label[r["task"]],
+                    r["workload"],
+                    str(r["n"]),
+                    fmt_s(r["median"]),
+                    fmt_s(r["mean"]),
+                    fmt_s(r["p95"]),
+                    fmt_s(r["p99"]),
+                    fmt_q(r["qps"]),
+                    "—" if r["peak_mem"] is None else f"{r['peak_mem']:.0f}",
+                    str(r["completed"]),
+                    str(r["failed"]),
+                ]
+            )
+        out.append(md_table(s["detail_headers"], rows))
+    else:
+        out.append(s["no_data"])
+    out.append("")
+
+    out.append(s["gaps"])
+    out.append("")
+    missing = []
+    for machine in machines:
+        if not (results_root / machine / "raw").is_dir():
+            missing.append([machine.upper(), s["machine_missing"], s["dir_missing"]])
+            continue
+        for (model, par, workload), meta in sorted(expected.items()):
+            row = actual.get((machine, model, par, workload))
+            label = f"{task_label[meta['task']]} · {workload}"
+            if row is None:
+                missing.append([machine.upper(), f"{model} · {par}", label])
+            elif (row.get("failed") or 0) > 0 or (row.get("completed") or 0) == 0:
+                missing.append(
+                    [
+                        machine.upper(),
+                        f"{model} · {par}",
+                        s["failed_fmt"].format(
+                            task=task_label[meta["task"]],
+                            workload=workload,
+                            failed=row.get("failed"),
+                            completed=row.get("completed"),
+                        ),
+                    ]
+                )
+    if missing:
+        out.append(md_table(s["gap_headers"], missing))
+        out.append("")
+        out.append(s["gaps_note"])
+    else:
+        out.append(s["gaps_all"])
+    # Results sit under "## Benchmarks (measured)", so their sections are level 3.
+    return [("### " + line[3:]) if line.startswith("## ") else line for line in out]
+
+
+def load_plan(lang: str) -> str:
+    path = Path(__file__).resolve().parent / "templates" / f"plan.{lang}.md"
+    if not path.is_file():
+        raise SystemExit(f"plan template not found: {path}")
+    return path.read_text(encoding="utf-8").rstrip()
+
+
+def build_document(lang: str, machines: list[str], expected, actual, envs, results_root: Path) -> list[str]:
+    """Compose the single combined document: plan (static) + results (generated)."""
+    s = STRINGS[lang]
+    template = load_plan(lang)
+    head, marker, tail = template.partition("<!-- BENCHMARKS -->")
+    if not marker:
+        raise SystemExit("plan template is missing the <!-- BENCHMARKS --> marker")
+    lines = [
+        s["doc_title"],
+        "",
+        s["doc_meta"].format(ts=datetime.now().strftime("%Y-%m-%d %H:%M:%S")),
+        "",
+        head.rstrip(),
+        "",
+        s["benchmarks"],
+        "",
+    ]
+    lines.extend(build_results(lang, machines, expected, actual, envs, results_root))
+    if tail.strip():
+        lines.extend(["", tail.strip()])
+    return lines
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--configs-dir", type=Path, default=DEFAULT_CONFIGS)
+    ap.add_argument("--results-root", type=Path, default=DEFAULT_RESULTS)
+    ap.add_argument("--output-dir", type=Path, default=DEFAULT_REPORT_DIR)
+    ap.add_argument("--lang", choices=["zh", "en", "both"], default="both")
+    ap.add_argument("--output", type=Path, help="single output file (with --lang zh|en)")
+    ap.add_argument("--machines", default="a2,a3")
+    args = ap.parse_args()
+
+    machines = [m.strip().lower() for m in args.machines.split(",") if m.strip()]
+    machine_configs = [args.results_root / m / "configs" for m in machines]
+    expected = expected_cells(args.configs_dir, machine_configs)
+    actual = load_actual(machines, args.results_root)
+    envs = read_environment(machines, args.results_root, actual)
+
+    langs = ["zh", "en"] if args.lang == "both" else [args.lang]
+    if args.output and len(langs) != 1:
+        raise SystemExit("--output requires --lang zh|en (both languages write two files)")
+
+    outputs = []
+    for lang in langs:
+        path = args.output if args.output else args.output_dir / f"TEST_REPORT.{lang}.md"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        lines = build_document(lang, machines, expected, actual, envs, args.results_root)
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write("\n".join(lines) + "\n")
+        outputs.append(path)
+        print(f"wrote {path}")
+    print(f"  expected cells: {len(expected)} per machine; filled rows: {len(actual)}")
+
+
+if __name__ == "__main__":
+    main()

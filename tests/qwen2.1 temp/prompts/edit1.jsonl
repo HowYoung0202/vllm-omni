@@ -1,0 +1,5 @@
+{"id": "e01", "prompt": "Picture 1: replace the sky with a dramatic sunset, keep the foreground unchanged.", "seed": 1234, "image_paths": ["tests/qwen2.1 temp/assets/ref1.png"]}
+{"id": "e02", "prompt": "Picture 1: turn the scene into a soft watercolor illustration.", "seed": 1235, "image_paths": ["tests/qwen2.1 temp/assets/ref1.png"]}
+{"id": "e03", "prompt": "Picture 1: add light snowfall and a warm window glow.", "seed": 1236, "image_paths": ["tests/qwen2.1 temp/assets/ref1.png"]}
+{"id": "e04", "prompt": "Picture 1: convert the image to a clean black-and-white photograph with strong contrast.", "seed": 1237, "image_paths": ["tests/qwen2.1 temp/assets/ref1.png"]}
+{"id": "e05", "prompt": "Picture 1: change the season to late autumn with golden trees.", "seed": 1238, "image_paths": ["tests/qwen2.1 temp/assets/ref1.png"]}

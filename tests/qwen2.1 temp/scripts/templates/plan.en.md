@@ -1,0 +1,173 @@
+## Summary
+
+- Vendor: Qwen
+- Model: [`Qwen/Qwen-Image-2.1`](https://huggingface.co/Qwen/Qwen-Image-2.1),
+  [`Qwen/Qwen-Image-2.1-Turbo`](https://huggingface.co/Qwen/Qwen-Image-2.1-Turbo) (8-step distilled)
+- Task: text-to-image and image-conditioned generation (editing), up to 10 condition images
+- Mode: OpenAI-compatible online serving (`/v1/images/generations`, `/v1/images/edits`)
+- Hardware: Atlas 800I A2 / A3, Ascend 910B family, 64 GB HBM per device
+- Maintainer: Community
+
+## When to use this recipe
+
+Use this report to evaluate serving latency and scaling of Qwen-Image-2.1 on one
+8-card A2 or A3 node: base versus Turbo, single-card TP1 versus multi-card
+Ulysses, and how resolution and the condition-image count affect latency. Results
+are recorded side by side for A2 and A3.
+
+Following the recipe template's one-hardware-per-file convention, this file covers
+two hardware profiles (A2, A3) for comparison; conclusions for each profile rest
+on the numbers in its own column and are not merged into a single claim.
+
+## Supported model contract
+
+| Item | Contract |
+| - | - |
+| Tasks | Text-to-image (t2i), multi-image edit (i2i) |
+| Condition images | 1–10 per request; this test uses the 1/2/3/4 ladder |
+| Output size | Multiples of 32; this test uses 512², 1024², 1280×704, 1536² |
+| Steps | base 20 (plus a 50-step anchor); Turbo's fixed 8-step distilled grid |
+| CFG | `true_cfg_scale=1.0`; Turbo is not meaningful above 1 |
+| Deployment profiles | TP1 (1 card), SP2, SP4, SP8 (Ulysses sequence parallel) |
+| Server | `vllm serve <model> --omni --enforce-eager --trust-remote-code` |
+
+Fixed inputs: 20 text-to-image prompts (per-line seeds 42–61); the edit ladder uses
+1/2/3/4 condition images with role-assignment instructions; one teapot anchor prompt
+matches the NPU recipe. Test assets, prompts, raw results, and the automation
+harness are internal and are not synced to the repository. The commands below use
+the in-repo `benchmarks/diffusion/diffusion_benchmark_serving.py`; pass the fixed
+inputs with `--dataset custom --dataset-path <jsonl>` (edit rows must carry
+`image_paths`).
+
+## References
+
+- GPU recipe: [`Qwen-Image-2.1.md`](../../../recipes/Qwen/Qwen-Image-2.1.md)
+- NPU recipe: [`Qwen-Image-2.1-NPU.md`](../../../recipes/Qwen/Qwen-Image-2.1-NPU.md)
+- Benchmark client: [`diffusion_benchmark_serving.py`](../../../benchmarks/diffusion/diffusion_benchmark_serving.py)
+- Supported models: [`supported_models.md`](../../models/supported_models.md)
+- Diffusion feature matrix: [`diffusion_features.md`](../../user_guide/diffusion_features.md)
+
+## Hardware
+
+| Item | A2 | A3 |
+| - | - | - |
+| Accelerator | Ascend 910B family | Ascend A3 |
+| HBM per device | 64 GB | 64 GB |
+| Devices | 8 (this test uses 0–7) | ≥8 (this test uses 0–7) |
+| Interconnect | HCCS | HCCS |
+| Qualification scope | Single node, exclusive devices; align `npu-smi` before/after on shared hosts |
+
+## Software environment
+
+| Item | Value |
+| - | - |
+| Image | A2 `quay.io/atlas-ci/vllm-ascend:v0.34.0`; A3 `quay.io/atlas-ci/vllm-ascend:v0.34.0-a3` |
+| OS | Ubuntu from the image |
+| vLLM / vLLM-Ascend | 0.34.0 (in the image) |
+| vLLM-Omni | v0.34.0 (source tag; measured commit in Benchmarks) |
+| Runtime | CANN, `torch_npu` (versions in the measured environment) |
+| Environment | `VLLM_WORKER_MULTIPROC_METHOD=spawn`, `PYTORCH_NPU_ALLOC_CONF=expandable_segments:True` |
+
+## Command
+
+```bash
+export IMAGE=quay.io/atlas-ci/vllm-ascend:v0.34.0    # A3: vllm-ascend:v0.34.0-a3
+docker run --rm --name vllm-omni-npu --shm-size=64g \
+  --device /dev/davinci0 --device /dev/davinci1 --device /dev/davinci2 \
+  --device /dev/davinci3 --device /dev/davinci4 --device /dev/davinci5 \
+  --device /dev/davinci6 --device /dev/davinci7 --device /dev/davinci_manager \
+  --device /dev/devmm_svm --device /dev/hisi_hdc \
+  -v /usr/local/dcmi:/usr/local/dcmi -v /usr/local/bin/npu-smi:/usr/local/bin/npu-smi \
+  -v /usr/local/Ascend/driver/lib64/:/usr/local/Ascend/driver/lib64/ \
+  -v /usr/local/Ascend/driver/version.info:/usr/local/Ascend/driver/version.info \
+  -v /etc/ascend_install.info:/etc/ascend_install.info \
+  -v /data:/data -p 8091:8091 -it "$IMAGE" bash
+
+# Inside the container: install vLLM-Omni v0.34.0
+git clone -b v0.34.0 https://github.com/vllm-project/vllm-omni.git /data/vllm-omni
+cd /data/vllm-omni && VLLM_OMNI_TARGET_DEVICE=npu pip install -v -e . --no-build-isolation
+
+# TP1 (single card)
+vllm serve /data/models/Qwen-Image-2.1-Turbo --omni --host 0.0.0.0 --port 8091 \
+  --served-model-name Qwen/Qwen-Image-2.1-Turbo \
+  --num-gpus 1 --enforce-eager --trust-remote-code
+
+# SP4 / SP8 (Ulysses; change degree and num-gpus with the card count)
+vllm serve /data/models/Qwen-Image-2.1-Turbo --omni --host 0.0.0.0 --port 8091 \
+  --served-model-name Qwen/Qwen-Image-2.1-Turbo \
+  --num-gpus 4 --ulysses-degree 4 --ulysses-mode strict \
+  --enforce-eager --trust-remote-code
+```
+
+For the base model, change the checkpoint path and `--served-model-name
+Qwen/Qwen-Image-2.1`, and set `num_inference_steps` per request (20 or 50).
+
+Measure with the in-repo client (fixed-input JSONL comes from the test package;
+for edits use `--endpoint /v1/images/edits --task i2i`):
+
+```bash
+python benchmarks/diffusion/diffusion_benchmark_serving.py \
+  --host 127.0.0.1 --port 8091 --model Qwen/Qwen-Image-2.1-Turbo \
+  --endpoint /v1/images/generations --task t2i \
+  --dataset custom --dataset-path fixed_inputs.jsonl \
+  --num-prompts 20 --max-concurrency 1 --warmup-requests 1 \
+  --width 1024 --height 1024 --num-inference-steps 8 --seed 42 \
+  --output-file t2i_1024_metrics.json
+```
+
+The automation harness (server lifecycle, per-profile runs, aggregation) is part of
+the internal test package and is not synced to the repository.
+
+## Verification
+
+```bash
+curl -sf http://127.0.0.1:8091/health
+
+curl -sS -X POST http://127.0.0.1:8091/v1/images/generations \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"Qwen/Qwen-Image-2.1-Turbo",
+       "prompt":"A ceramic teapot on a wooden table",
+       "size":"1024x1024","seed":42,"true_cfg_scale":1.0}' \
+  | jq -r '.data[0].b64_json' | base64 -d > out.png
+
+# Multi-image edit
+curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
+  -F model=Qwen/Qwen-Image-2.1-Turbo \
+  -F 'prompt=Picture 1 is the subject, Picture 2 is the background. Combine them into one coherent image.' \
+  -F image=@ref1.png -F image=@ref2.png -F seed=42
+```
+
+<!-- BENCHMARKS -->
+
+## Notes
+
+- **Method**: each cell sends one warmup request (dropped by the client; it absorbs
+  the one-time regional kernel compile), then N measured requests; the primary
+  metric is client-side e2e median. Engine-side `OmniTiming ... engine=` timings are
+  extracted separately from the server log; the two bases are never mixed.
+- **Repeats**: anchor N=5, resolution tiers N=20, edit tiers N=10; the concurrency
+  sweep is shown in its own table.
+- **Comparability**: the same fixed inputs and server configuration are used across
+  machines and models. Same-machine comparisons (base vs turbo, TP1 vs SP*) are
+  strict conclusions; A2 vs A3 differs in hardware and is descriptive only.
+- **Missing is a result**: failed/OOM cells are listed in the last Benchmarks
+  subsection; numbers from another workload are never substituted.
+- **Known limitations**: 910B1 has no FP8; the DiT runs eager on NPU (no diffusion
+  graph is captured); text-encoder TP is unsupported; the first request is a warmup
+  (~3× steady state); align `npu-smi` on shared hosts.
+- **Reference baseline** (NPU recipe, vLLM 0.32.0): Turbo TP1 2.67 s, SP4 1.47 s;
+  base 20 steps TP1 6.25 s, SP4 2.87 s (1024², engine basis).
+
+## Supported features
+
+| Capability | Status | Notes |
+| - | - | - |
+| TP1 / SP2 / SP4 / SP8 serving | ✅ measured | Ulysses sequence parallel; SP2/SP8 optional |
+| Multi-image edit with 1–4 condition images | ✅ measured | Pipeline accepts up to 10 |
+| Turbo fixed 8-step schedule | ✅ measured | Executed from the checkpoint's `sample_sigmas` |
+| step-execution concurrency | ✅ measured (optional) | 1/2/4/8 sweep |
+| FP8 | ❌ | No FP8 on 910B1 |
+| Cache-DiT / TeaCache | ❌ | This pipeline registers no cache acceleration |
+
+See [`diffusion_features.md`](../../user_guide/diffusion_features.md) for the shared
+feature guide.
