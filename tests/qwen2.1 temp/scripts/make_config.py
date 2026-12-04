@@ -25,9 +25,16 @@ import argparse
 import json
 from pathlib import Path
 
-# Dataset / save-dir paths are resolved by the benchmark runner from the repo
-# root, so they stay repo-relative even though the campaign dir has a space.
+# The perf runner launches the server and the benchmark client with
+# cwd=<repo>/tests, so dataset and save-dir paths in configs are resolved
+# relative to that directory (not the repo root).
 CAMPAIGN_REL = "tests/qwen2.1 temp"
+
+
+def runner_relative(campaign: str) -> str:
+    """Path relative to <repo>/tests, which is the runner subprocess cwd."""
+    return campaign[len("tests/") :] if campaign.startswith("tests/") else campaign
+
 
 MODEL_PATHS = {
     "base": "/data/models/Qwen-Image-2.1",
@@ -143,7 +150,7 @@ def make_case(test_name, description, model_path, serve_args, endpoint, params, 
 
 
 def build_cases(args) -> list[dict]:
-    campaign = args.campaign_rel
+    campaign = runner_relative(args.campaign_rel)
     degree = parse_degree(args.parallelism)
     devices = parse_devices(args.devices)
     if len(devices) != degree:

@@ -19,7 +19,7 @@
         "name": "t2i_1024_conc_sweep",
         "dataset": "custom",
         "task": "t2i",
-        "dataset-path": "tests/qwen2.1 temp/prompts/t2i.jsonl",
+        "dataset-path": "qwen2.1 temp/prompts/t2i.jsonl",
         "num-prompts": [
           20,
           40,
@@ -63,7 +63,7 @@
         "name": "t2i_1024_conc_sweep",
         "dataset": "custom",
         "task": "t2i",
-        "dataset-path": "tests/qwen2.1 temp/prompts/t2i.jsonl",
+        "dataset-path": "qwen2.1 temp/prompts/t2i.jsonl",
         "num-prompts": [
           20,
           40,
