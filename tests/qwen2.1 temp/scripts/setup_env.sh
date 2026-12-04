@@ -29,7 +29,8 @@ VLLM_OMNI_TARGET_DEVICE=npu pip install -v -e . --no-build-isolation \
 # Runner needs psutil; the custom JSONL dataset needs pandas; assets are PNG.
 # pytest addopts use --dist=loadgroup (pytest-xdist) and tests fixtures import
 # pytest_asyncio; yaml/numpy/aiohttp/tqdm/requests are used by the runner/client.
-pip install psutil pandas pillow pyyaml numpy aiohttp tqdm requests \n  pytest pytest-xdist pytest-asyncio
+pip install psutil pandas pillow pyyaml numpy aiohttp tqdm requests \
+  pytest pytest-xdist pytest-asyncio
 
 cat >> /root/.bashrc <<'EOF'
 export VLLM_WORKER_MULTIPROC_METHOD=spawn
