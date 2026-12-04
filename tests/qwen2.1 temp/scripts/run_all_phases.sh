@@ -50,10 +50,12 @@ devices_for() {
 run_phase() {  # model phase devices only_concurrency
   local model="$1" phase="$2" devices="$3" only_conc="${4:-0}"
   local label="${model}/${phase}"
+  local run_conc=0
   [[ "${only_conc}" == "1" ]] && label="${model}/concurrency"
+  [[ "${only_conc}" == "1" ]] && run_conc=1
   log "START ${label} devices=${devices}"
   MODELS="${model}" PARALLELISM="${phase}" DEVICES="${devices}" \
-    MACHINE="${MACHINE}" RUN_CONCURRENCY="${RUN_CONCURRENCY}" \
+    MACHINE="${MACHINE}" RUN_CONCURRENCY="${run_conc}" \
     CONC_DEVICES="${CONC_DEVICES}" ONLY_CONCURRENCY="${only_conc}" \
     bash "${CAMPAIGN}/scripts/run_campaign.sh" 2>&1 | tee -a "${ORCH_LOG}"
   local rc=${PIPESTATUS[0]}
