@@ -127,16 +127,19 @@ def edit_entries(campaign: str, steps: int, tag: str, n: int) -> list[dict]:
     return entries
 
 
-def make_case(test_name, description, model_path, serve_args, endpoint, params):
-    return {
+def make_case(test_name, description, model_path, serve_args, endpoint, params, mark=None):
+    case = {
         "test_name": test_name,
-        "mark": ["full_model", "diffusion"],
         "description": description,
         "server_type": "vllm-omni",
         "server_params": {"model": model_path, "serve_args": serve_args},
         "benchmark_endpoint": endpoint,
         "benchmark_params": params,
     }
+    if mark:
+        # vLLM-Omni requires exactly one hardware_marks object when mark is set.
+        case["mark"] = mark
+    return case
 
 
 def build_cases(args) -> list[dict]:
@@ -156,6 +159,17 @@ def build_cases(args) -> list[dict]:
     for t in tasks:
         if t not in ("t2i", "edit"):
             raise SystemExit(f"unknown task {t!r}; choose from t2i,edit")
+
+    sku = {"a2": "A2", "a3": "A3"}.get(args.machine.strip().lower())
+
+    def marks(num_cards):
+        if not sku:
+            return None
+        return [
+            {"hardware_marks": {"res": {"npu": sku}, "num_cards": num_cards}},
+            "full_model",
+            "diffusion",
+        ]
 
     serve_args = serve_args_for(args.parallelism, degree)
     path_for = {"base": args.base_model, "turbo": args.turbo_model}
@@ -180,6 +194,7 @@ def build_cases(args) -> list[dict]:
                         serve_args,
                         "/v1/images/generations",
                         t2i_entries(campaign, model_key, steps, tag, args.num_prompts_t2i),
+                        mark=marks(degree),
                     )
                 )
             if "edit" in tasks:
@@ -192,6 +207,7 @@ def build_cases(args) -> list[dict]:
                         serve_args,
                         "/v1/images/edits",
                         edit_entries(campaign, steps, tag, args.num_prompts_edit),
+                        mark=marks(degree),
                     )
                 )
 
@@ -228,6 +244,7 @@ def build_cases(args) -> list[dict]:
                             "extra-body": {"true_cfg_scale": 1.0},
                         }
                     ],
+                    mark=marks(1),
                 )
             )
     return cases
@@ -247,6 +264,7 @@ def main() -> None:
     ap.add_argument("--num-prompts-edit", type=int, default=10)
     ap.add_argument("--concurrency", action="store_true")
     ap.add_argument("--campaign-rel", default=CAMPAIGN_REL)
+    ap.add_argument("--machine", default="", help="a2|a3; enables NPU hardware marks")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 

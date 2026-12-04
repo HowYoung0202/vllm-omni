@@ -1,10 +1,6 @@
 [
   {
     "test_name": "test_qwen21_base_tp1_step_exec",
-    "mark": [
-      "full_model",
-      "diffusion"
-    ],
     "description": "Qwen-Image-2.1 TP1 step-execution throughput sweep at 1024x1024 (concurrency 1/2/4/8)",
     "server_type": "vllm-omni",
     "server_params": {
@@ -49,10 +45,6 @@
   },
   {
     "test_name": "test_qwen21_turbo_tp1_step_exec",
-    "mark": [
-      "full_model",
-      "diffusion"
-    ],
     "description": "Qwen-Image-2.1-Turbo TP1 step-execution throughput sweep at 1024x1024 (concurrency 1/2/4/8)",
     "server_type": "vllm-omni",
     "server_params": {

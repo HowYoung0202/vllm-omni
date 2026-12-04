@@ -1,10 +1,6 @@
 [
   {
     "test_name": "test_qwen21_base_tp1_t2i",
-    "mark": [
-      "full_model",
-      "diffusion"
-    ],
     "description": "Qwen-Image-2.1 TP1: t2i anchor + resolution ladder, 20 steps",
     "server_type": "vllm-omni",
     "server_params": {
@@ -119,10 +115,6 @@
   },
   {
     "test_name": "test_qwen21_base_tp1_edit",
-    "mark": [
-      "full_model",
-      "diffusion"
-    ],
     "description": "Qwen-Image-2.1 TP1: multi-image edit ladder 1/2/3/4 condition images (output 1024x1024), 20 steps",
     "server_type": "vllm-omni",
     "server_params": {
@@ -204,10 +196,6 @@
   },
   {
     "test_name": "test_qwen21_turbo_tp1_t2i",
-    "mark": [
-      "full_model",
-      "diffusion"
-    ],
     "description": "Qwen-Image-2.1-Turbo TP1: t2i anchor + resolution ladder, 8-step fixed distilled schedule",
     "server_type": "vllm-omni",
     "server_params": {
@@ -305,10 +293,6 @@
   },
   {
     "test_name": "test_qwen21_turbo_tp1_edit",
-    "mark": [
-      "full_model",
-      "diffusion"
-    ],
     "description": "Qwen-Image-2.1-Turbo TP1: multi-image edit ladder 1/2/3/4 condition images (output 1024x1024), 8-step fixed distilled schedule",
     "server_type": "vllm-omni",
     "server_params": {
