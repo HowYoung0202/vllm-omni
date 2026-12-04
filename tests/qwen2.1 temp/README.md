@@ -41,6 +41,14 @@ python "tests/qwen2.1 temp/scripts/fill_report.py" --machines a2,a3
 常用参数：`MACHINE`、`PARALLELISM=tp1|sp4|sp2`、`DEVICES=0,1,...`、
 `MODELS=base,turbo`、`TASKS=t2i,edit`、`RUN_CONCURRENCY=1`。详见 docs/TEST_REPORT 第一部分 §5。
 
+整队执行（base 全部档位跑完再跑 turbo，最后自动回填报告）：
+
+```bash
+tmux new -s perf
+bash "tests/qwen2.1 temp/scripts/run_all_phases.sh"
+# 可选档位：PHASES=tp1,sp2,sp4,sp8 RUN_CONCURRENCY=1 bash .../run_all_phases.sh
+```
+
 ## 目录
 
 ```text
@@ -64,6 +72,7 @@ scripts/
   collect_env.sh          软硬件指纹 + npu-smi 快照
   make_config.py          按设备/并行/模型/任务生成 runner 配置
   run_campaign.sh         跑矩阵并收日志（设备号、模型、任务可配）
+  run_all_phases.sh       按模型/档位顺序排队执行全部 phase 并回填报告
   fill_report.py          原始结果 -> docs/TEST_REPORT.{zh,en}.md
   templates/plan.{zh,en}.md  合并文档第一部分（计划）的静态模板
 results/                  每台机器的原始结果、日志、样图、环境指纹

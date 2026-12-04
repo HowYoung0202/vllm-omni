@@ -70,18 +70,29 @@ run_matrix() {
   ASCEND_RT_VISIBLE_DEVICES="${devices}" \
     python -m pytest tests/dfx/perf/scripts/run_diffusion_benchmark.py \
       --test-config-file "${cfg}" -q -s 2>&1 | tee "${log}"
+  local rc=${PIPESTATUS[0]}
   grep -h "OmniTiming" "${log}" > "${log%.log}_omni_timing.txt" || true
   npu-smi info > "${CAMPAIGN}/results/${MACHINE}/npu_smi_after_${tag}${SUFFIX}.txt" 2>&1 || true
+  return "${rc}"
 }
 
-run_matrix "${PARALLELISM}" "${CONFIG}" "${DEVICES}"
+if [[ "${ONLY_CONCURRENCY:-0}" == "1" ]]; then
+  CONC_CONFIG="${CFG_DIR}/concurrency${SUFFIX}.json"
+  python "${CAMPAIGN}/scripts/make_config.py" --parallelism tp1 --devices "${CONC_DEVICES}" --models "${MODELS}" --machine "${MACHINE}" --concurrency --out "${CONC_CONFIG}"
+  RC=0
+  run_matrix concurrency "${CONC_CONFIG}" "${CONC_DEVICES}" || RC=$?
+  exit "${RC}"
+fi
+
+RC=0
+run_matrix "${PARALLELISM}" "${CONFIG}" "${DEVICES}" || RC=$?
 
 if [[ "${RUN_CONCURRENCY}" == "1" ]]; then
   CONC_CONFIG="${CFG_DIR}/concurrency${SUFFIX}.json"
   python "${CAMPAIGN}/scripts/make_config.py" \
     --parallelism tp1 --devices "${CONC_DEVICES}" --models "${MODELS}" \
     --concurrency --out "${CONC_CONFIG}"
-  run_matrix concurrency "${CONC_CONFIG}" "${CONC_DEVICES}"
+  run_matrix concurrency "${CONC_CONFIG}" "${CONC_DEVICES}" || RC=$?
 fi
 
 cat <<EOF
@@ -94,3 +105,5 @@ Fill the report (per machine, then once more for the combined view):
   # after syncing both machines' results back to one tree:
   python "${CAMPAIGN}/scripts/fill_report.py" --machines a2,a3
 EOF
+
+exit "${RC}"
