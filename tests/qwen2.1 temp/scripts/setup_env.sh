@@ -27,7 +27,9 @@ echo "== 3/3 Install =="
 VLLM_OMNI_TARGET_DEVICE=npu pip install -v -e . --no-build-isolation \
   --extra-index-url https://ascend.devcloud.huaweicloud.com/cann/pypi/simple
 # Runner needs psutil; the custom JSONL dataset needs pandas; assets are PNG.
-pip install psutil pandas pillow pytest
+# pytest addopts use --dist=loadgroup (pytest-xdist) and tests fixtures import
+# pytest_asyncio; yaml/numpy/aiohttp/tqdm/requests are used by the runner/client.
+pip install psutil pandas pillow pyyaml numpy aiohttp tqdm requests \n  pytest pytest-xdist pytest-asyncio
 
 cat >> /root/.bashrc <<'EOF'
 export VLLM_WORKER_MULTIPROC_METHOD=spawn
