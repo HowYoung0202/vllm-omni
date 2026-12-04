@@ -18,6 +18,7 @@
 #   TASKS=t2i,edit|t2i|edit
 #   BASE_MODEL / TURBO_MODEL   checkpoint paths
 #   RUN_CONCURRENCY=1          also run the TP1 step-execution sweep
+#   RUN_TAG=base|turbo         suffix config/log names so two models can run in parallel
 #   CONC_DEVICES=0             NPU used by the sweep
 set -uo pipefail
 
@@ -29,6 +30,7 @@ TASKS="${TASKS:-t2i,edit}"
 BASE_MODEL="${BASE_MODEL:-/data/models/Qwen-Image-2.1}"
 TURBO_MODEL="${TURBO_MODEL:-/data/models/Qwen-Image-2.1-Turbo}"
 RUN_CONCURRENCY="${RUN_CONCURRENCY:-0}"
+RUN_TAG="${RUN_TAG:-}"            # optional suffix, e.g. base/turbo, to isolate parallel runs
 CONC_DEVICES="${CONC_DEVICES:-0}"
 
 case "${PARALLELISM}" in
@@ -51,7 +53,9 @@ export DIFFUSION_BENCHMARK_DIR="${REPO_DIR}/${RAW_DIR}"
 export VLLM_WORKER_MULTIPROC_METHOD=spawn
 export PYTORCH_NPU_ALLOC_CONF=expandable_segments:True
 
-CONFIG="${CFG_DIR}/${PARALLELISM}.json"
+SUFFIX=""
+[ -n "${RUN_TAG}" ] && SUFFIX="_${RUN_TAG}"
+CONFIG="${CFG_DIR}/${PARALLELISM}${SUFFIX}.json"
 python "${CAMPAIGN}/scripts/make_config.py" \
   --parallelism "${PARALLELISM}" --devices "${DEVICES}" \
   --models "${MODELS}" --tasks "${TASKS}" \
@@ -60,20 +64,20 @@ python "${CAMPAIGN}/scripts/make_config.py" \
 
 run_matrix() {
   local tag="$1" cfg="$2" devices="$3"
-  local log="${LOG_DIR}/phase_${tag}_$(date +%Y%m%d-%H%M%S).log"
+  local log="${LOG_DIR}/phase_${tag}${SUFFIX}_$(date +%Y%m%d-%H%M%S).log"
   echo "== phase ${tag}: devices=${devices} config=${cfg}"
   echo "   log: ${log}"
   ASCEND_RT_VISIBLE_DEVICES="${devices}" \
     python -m pytest tests/dfx/perf/scripts/run_diffusion_benchmark.py \
       --test-config-file "${cfg}" -q -s 2>&1 | tee "${log}"
   grep -h "OmniTiming" "${log}" > "${log%.log}_omni_timing.txt" || true
-  npu-smi info > "${CAMPAIGN}/results/${MACHINE}/npu_smi_after_${tag}.txt" 2>&1 || true
+  npu-smi info > "${CAMPAIGN}/results/${MACHINE}/npu_smi_after_${tag}${SUFFIX}.txt" 2>&1 || true
 }
 
 run_matrix "${PARALLELISM}" "${CONFIG}" "${DEVICES}"
 
 if [[ "${RUN_CONCURRENCY}" == "1" ]]; then
-  CONC_CONFIG="${CFG_DIR}/concurrency.json"
+  CONC_CONFIG="${CFG_DIR}/concurrency${SUFFIX}.json"
   python "${CAMPAIGN}/scripts/make_config.py" \
     --parallelism tp1 --devices "${CONC_DEVICES}" --models "${MODELS}" \
     --concurrency --out "${CONC_CONFIG}"
