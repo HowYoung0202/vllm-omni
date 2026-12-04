@@ -243,6 +243,11 @@ def flatten(machine: str, rec: dict) -> dict | None:
     }
 
 
+def is_valid(row: dict | None) -> bool:
+    """Only a fully successful run is accepted as measured data."""
+    return row is not None and (row.get("failed") or 0) == 0 and (row.get("completed") or 0) > 0
+
+
 def load_actual(machines: list[str], results_root: Path) -> dict[tuple[str, str, str, str], dict]:
     actual: dict[tuple[str, str, str, str], dict] = {}
     for machine in machines:
@@ -255,8 +260,17 @@ def load_actual(machines: list[str], results_root: Path) -> dict[tuple[str, str,
                 if row is None:
                     continue
                 key = (row["machine"], row["model"], row["par"], row["workload"])
-                stamp = str(row.get("timestamp") or "")
-                if key not in actual or stamp >= str(actual[key].get("timestamp") or ""):
+                prev = actual.get(key)
+                if prev is None:
+                    actual[key] = row
+                    continue
+                prev_valid = is_valid(prev)
+                row_valid = is_valid(row)
+                if row_valid != prev_valid:
+                    if row_valid:
+                        actual[key] = row
+                    continue
+                if str(row.get("timestamp") or "") >= str(prev.get("timestamp") or ""):
                     actual[key] = row
     return actual
 
@@ -338,12 +352,9 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
         row = actual.get((machine, model, par, workload))
         if row is None:
             return "—"
-        if (row.get("completed") or 0) == 0:
+        if not is_valid(row):
             return s["failed_cell"]
-        value = fmt_s(row[field]) if field in ("median", "mean", "p95", "p99") else str(row.get(field) or "—")
-        if (row.get("failed") or 0) > 0:
-            value += "*"
-        return value
+        return fmt_s(row[field]) if field in ("median", "mean", "p95", "p99") else str(row.get(field) or "—")
 
     out: list[str] = []
 
@@ -400,7 +411,9 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
                 for machine in machines:
                     b = actual.get((machine, "base", par, w))
                     t = actual.get((machine, "turbo", par, w))
-                    cells.append(fmt_ratio(b and b["median"], t and t["median"]))
+                    b_ok = b if is_valid(b) else None
+                    t_ok = t if is_valid(t) else None
+                    cells.append(fmt_ratio(b_ok and b_ok["median"], t_ok and t_ok["median"]))
                 if all(c == "—" for c in cells):
                     continue
                 ratio_rows.append([f"{par} · {task_label[task]} · {w}"] + cells)
@@ -423,7 +436,9 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
                         for machine in machines:
                             a = actual.get((machine, model, "tp1", w))
                             b = actual.get((machine, model, sp, w))
-                            cells.append(fmt_ratio(a and a["median"], b and b["median"]))
+                            a_ok = a if is_valid(a) else None
+                            b_ok = b if is_valid(b) else None
+                            cells.append(fmt_ratio(a_ok and a_ok["median"], b_ok and b_ok["median"]))
                         if all(c == "—" for c in cells):
                             continue
                         rows.append([f"{model} · {sp.upper()} · {w}"] + cells)
@@ -457,6 +472,8 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
         rows = []
         for key in sorted(actual):
             r = actual[key]
+            ok = is_valid(r)
+            failed = s["failed_cell"]
             rows.append(
                 [
                     r["machine"].upper(),
@@ -465,12 +482,12 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
                     task_label[r["task"]],
                     r["workload"],
                     str(r["n"]),
-                    fmt_s(r["median"]),
-                    fmt_s(r["mean"]),
-                    fmt_s(r["p95"]),
-                    fmt_s(r["p99"]),
-                    fmt_q(r["qps"]),
-                    "—" if r["peak_mem"] is None else f"{r['peak_mem']:.0f}",
+                    fmt_s(r["median"]) if ok else failed,
+                    fmt_s(r["mean"]) if ok else failed,
+                    fmt_s(r["p95"]) if ok else failed,
+                    fmt_s(r["p99"]) if ok else failed,
+                    fmt_q(r["qps"]) if ok else failed,
+                    ("—" if r["peak_mem"] is None else f"{r['peak_mem']:.0f}") if ok else failed,
                     str(r["completed"]),
                     str(r["failed"]),
                 ]
