@@ -78,6 +78,12 @@ scripts/
 results/                  每台机器的原始结果、日志、样图、环境指纹
 ```
 
+### 运行时开关（perf runner）
+
+- `DIFFUSION_REUSE_SERVER=1`（默认）：同一 `test_name` 只启动一次服务，所有负载复用；
+  设为 `0` 可恢复“每个负载重启服务”的旧行为。
+- `DIFFUSION_SERVER_TIMEOUT`：服务启动等待秒数（默认 1200），SFS 加载慢时调大。
+
 ## 三个设计要点
 
 1. **输入固定**：全部用 `custom` JSONL + 预置 PNG，逐行固定 seed；编辑阶梯

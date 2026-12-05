@@ -26,6 +26,7 @@ of all runs from cases in that file). Bulk load without ``--test-config-file`` u
 the same per-file aggregation; ``-m`` only selects which cases run.
 """
 
+import atexit
 import json
 import os
 import socket
@@ -284,6 +285,21 @@ def _write_result_record(record: dict[str, Any]) -> Path:
 
 _server_lock = threading.Lock()
 
+# One server per test_name, shared by all of its benchmark params.
+_SERVER_CACHE: dict[str, dict[str, Any]] = {}
+
+
+def _stop_cached_servers() -> None:
+    for entry in list(_SERVER_CACHE.values()):
+        try:
+            entry["server"].__exit__(None, None, None)
+        except Exception:
+            pass
+    _SERVER_CACHE.clear()
+
+
+atexit.register(_stop_cached_servers)
+
 # ---------------------------------------------------------------------------
 # Shared helpers
 # ---------------------------------------------------------------------------
@@ -458,7 +474,8 @@ class DiffusionServer:
             env=env,
             cwd=str(Path(__file__).parent.parent.parent.parent),
         )
-        _wait_for_port(self.host, self.port, proc=self.proc)
+        timeout = int(os.environ.get("DIFFUSION_SERVER_TIMEOUT", "1200"))
+        _wait_for_port(self.host, self.port, timeout=timeout, proc=self.proc)
         print(f"DiffusionServer ready on {self.host}:{self.port}")
 
     def __enter__(self):
@@ -647,20 +664,38 @@ def _make_server(server_cfg: dict[str, Any]) -> DiffusionServer:
 
 @pytest.fixture(scope="module")
 def diffusion_server(request):
-    """Start one vLLM-Omni server per unique test configuration."""
+    """Start one vLLM-Omni server per test_name and reuse it for its workloads."""
     with _server_lock:
         server_cfg: dict[str, Any] = request.param
         test_name = server_cfg["test_name"]
         server_type = server_cfg["server_type"]
+        reuse = os.environ.get("DIFFUSION_REUSE_SERVER", "1") != "0"
+        total = len(test_param_map.get(test_name, [])) or 1
 
-        print(f"\nStarting {server_type} server for test: {test_name}")
-        with _make_server(server_cfg) as server:
+        entry = _SERVER_CACHE.get(test_name) if reuse else None
+        if entry is None:
+            print()
+            print(f"Starting {server_type} server for test: {test_name}")
+            server = _make_server(server_cfg)
+            server.__enter__()
             server.test_name = test_name
-            print(f"{server_type} server started successfully")
-            yield server
-            print(f"{server_type} server stopping…")
+            entry = {"server": server, "remaining": total if reuse else 1}
+            if reuse:
+                _SERVER_CACHE[test_name] = entry
+            print(f"{server_type} server started successfully (workloads={total}, reuse={reuse})")
+        else:
+            print()
+            print(f"Reusing {server_type} server for {test_name} ({entry['remaining']} workload(s) left)")
 
-    print(f"{server_type} server stopped")
+        try:
+            yield entry["server"]
+        finally:
+            entry["remaining"] -= 1
+            if entry["remaining"] <= 0:
+                print(f"{server_type} server stopping for {test_name}...")
+                entry["server"].__exit__(None, None, None)
+                _SERVER_CACHE.pop(test_name, None)
+                print(f"{server_type} server stopped")
 
 
 @pytest.fixture
