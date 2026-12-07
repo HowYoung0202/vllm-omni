@@ -50,6 +50,7 @@ STRINGS: dict[str, dict[str, Any]] = {
         "env_headers": ["机器", "硬件", "镜像", "vllm-omni tag", "commit", "CANN", "torch_npu", "测量时间"],
         "latency": "## {task}时延 · {par}（秒，中位数）",
         "workload": "负载",
+        "ratio_col": "加速比",
         "ratio": "## base/turbo 加速比（base 中位数 ÷ turbo 中位数，>1 表示 turbo 更快）",
         "par_ratio": "## TP1 ÷ TP2/SP 加速比（>1 表示多卡更快）",
         "config": "配置",
@@ -96,6 +97,7 @@ STRINGS: dict[str, dict[str, Any]] = {
         "env_headers": ["Machine", "Hardware", "Image", "vllm-omni tag", "commit", "CANN", "torch_npu", "Collected at"],
         "latency": "## {task} latency · {par} (s, median)",
         "workload": "Workload",
+        "ratio_col": "Speedup",
         "ratio": "## base/turbo speedup (base median ÷ turbo median; >1 means turbo is faster)",
         "par_ratio": "## TP1 ÷ TP2/SP speedup (>1 means multi-card is faster)",
         "config": "Config",
@@ -355,6 +357,7 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
     par_order = {"tp1": 0, "tp2": 1, "sp2": 2, "sp4": 3, "tp1+step_exec": 9}
     pars = sorted({k[1] for k in expected}, key=lambda p: par_order.get(p, 5))
     tasks = ["t2i", "i2i"]
+    multi = len(machines) > 1
 
     def cell(machine: str, model: str, par: str, workload: str, field: str = "median") -> str:
         row = actual.get((machine, model, par, workload))
@@ -383,7 +386,11 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
                 str(env.get("measured_at") or env.get("collected_at") or "—"),
             ]
         )
-    out.append(md_table(s["env_headers"], env_rows))
+    env_headers = s["env_headers"]
+    if not multi:
+        env_headers = env_headers[1:]
+        env_rows = [row[1:] for row in env_rows]
+    out.append(md_table(env_headers, env_rows))
     out.append("")
 
     for task in tasks:
@@ -395,7 +402,9 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
             )
             if not workloads:
                 continue
-            header = [s["workload"]] + [f"{m.upper()} {mo}" for m in machines for mo in models]
+            header = [s["workload"]] + (
+                [f"{m.upper()} {mo}" for m in machines for mo in models] if multi else list(models)
+            )
             rows = []
             for w in workloads:
                 cells = [cell(m, mo, par, w) for m in machines for mo in models]
@@ -427,7 +436,11 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
                 ratio_rows.append([f"{par} · {task_label[task]} · {w}"] + cells)
     out.append(s["ratio"])
     out.append("")
-    out.append(md_table([s["workload"]] + [m.upper() for m in machines], ratio_rows) if ratio_rows else s["no_data"])
+    if multi:
+        ratio_table = md_table([s["workload"]] + [m.upper() for m in machines], ratio_rows)
+    else:
+        ratio_table = md_table([s["workload"], s["ratio_col"]], [row[:2] for row in ratio_rows])
+    out.append(ratio_table if ratio_rows else s["no_data"])
     out.append("")
 
     sp_pars = [p for p in pars if p.startswith("sp") or (p.startswith("tp") and p != "tp1")]
@@ -452,7 +465,11 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
                         rows.append([f"{model} · {sp.upper()} · {w}"] + cells)
         out.append(s["par_ratio"])
         out.append("")
-        out.append(md_table([s["config"]] + [m.upper() for m in machines], rows) if rows else s["no_data"])
+        if multi:
+            par_table = md_table([s["config"]] + [m.upper() for m in machines], rows)
+        else:
+            par_table = md_table([s["config"], s["ratio_col"]], [row[:2] for row in rows])
+        out.append(par_table if rows else s["no_data"])
         out.append("")
 
     sweep_workloads = canonical_order({k[2] for k in expected if "@c" in k[2]})
@@ -500,7 +517,11 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
                     str(r["failed"]),
                 ]
             )
-        out.append(md_table(s["detail_headers"], rows))
+        detail_headers = s["detail_headers"]
+        if not multi:
+            detail_headers = detail_headers[1:]
+            rows = [row[1:] for row in rows]
+        out.append(md_table(detail_headers, rows))
     else:
         out.append(s["no_data"])
     out.append("")
@@ -531,7 +552,11 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
                     ]
                 )
     if missing:
-        out.append(md_table(s["gap_headers"], missing))
+        gap_headers = s["gap_headers"]
+        if not multi:
+            gap_headers = gap_headers[1:]
+            missing = [row[1:] for row in missing]
+        out.append(md_table(gap_headers, missing))
         out.append("")
         out.append(s["gaps_note"])
     else:

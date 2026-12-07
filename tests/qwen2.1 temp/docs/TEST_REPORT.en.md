@@ -1,6 +1,6 @@
 # Qwen-Image-2.1 / 2.1-Turbo performance — Ascend NPU A3
 
-> Serving latency, throughput, and scaling for text-to-image and multi-image edit on one 8-card Ascend node · measured on A3 with vLLM-Omni v0.34.0 (generated 2026-12-07 15:55:20)
+> Serving latency, throughput, and scaling for text-to-image and multi-image edit on one 8-card Ascend node · measured on A3 with vLLM-Omni v0.34.0 (generated 2026-12-07 15:59:01)
 
 ## Summary
 
@@ -144,13 +144,13 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
 
 ### Measured environment
 
-| Machine | Hardware | Image | vllm-omni tag | commit | CANN | torch_npu | Collected at |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| A3 | 910 | quay.io/ascend/vllm-omni:v0.34.0-a3 | v0.34.0 | 06a28821a7f7 | CANN 9.3.0 | 2.10.0.post7 | 2026-12-07 |
+| Hardware | Image | vllm-omni tag | commit | CANN | torch_npu | Collected at |
+| --- | --- | --- | --- | --- | --- | --- |
+| 910 | quay.io/ascend/vllm-omni:v0.34.0-a3 | v0.34.0 | 06a28821a7f7 | CANN 9.3.0 | 2.10.0.post7 | 2026-12-07 |
 
 ### Text-to-image latency · TP1 (s, median)
 
-| Workload | A3 base | A3 turbo |
+| Workload | base | turbo |
 | --- | --- | --- |
 | anchor_1024_teapot (1024x1024) | 6.29 | 2.67 |
 | anchor_1024_teapot_steps50 (1024x1024) | 15.35 | — |
@@ -161,7 +161,7 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
 
 ### Text-to-image latency · TP2 (s, median)
 
-| Workload | A3 base | A3 turbo |
+| Workload | base | turbo |
 | --- | --- | --- |
 | anchor_1024_teapot (1024x1024) | 4.00 | 1.87 |
 | anchor_1024_teapot_steps50 (1024x1024) | 9.37 | — |
@@ -172,7 +172,7 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
 
 ### Text-to-image latency · SP2 (s, median)
 
-| Workload | A3 base | A3 turbo |
+| Workload | base | turbo |
 | --- | --- | --- |
 | anchor_1024_teapot (1024x1024) | 3.98 | 1.84 |
 | anchor_1024_teapot_steps50 (1024x1024) | 9.39 | — |
@@ -183,7 +183,7 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
 
 ### Text-to-image latency · SP4 (s, median)
 
-| Workload | A3 base | A3 turbo |
+| Workload | base | turbo |
 | --- | --- | --- |
 | anchor_1024_teapot (1024x1024) | 2.47 | 1.22 |
 | anchor_1024_teapot_steps50 (1024x1024) | 5.62 | — |
@@ -194,7 +194,7 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
 
 ### Multi-image edit latency · TP1 (s, median)
 
-| Workload | A3 base | A3 turbo |
+| Workload | base | turbo |
 | --- | --- | --- |
 | edit_1img_1024 (1024x1024) | 8.14 | 3.77 |
 | edit_2img_1024 (1024x1024) | 10.09 | 4.93 |
@@ -203,7 +203,7 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
 
 ### Multi-image edit latency · TP2 (s, median)
 
-| Workload | A3 base | A3 turbo |
+| Workload | base | turbo |
 | --- | --- | --- |
 | edit_1img_1024 (1024x1024) | 5.21 | 2.66 |
 | edit_2img_1024 (1024x1024) | 6.39 | 3.38 |
@@ -212,7 +212,7 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
 
 ### Multi-image edit latency · SP2 (s, median)
 
-| Workload | A3 base | A3 turbo |
+| Workload | base | turbo |
 | --- | --- | --- |
 | edit_1img_1024 (1024x1024) | 5.21 | 2.88 |
 | edit_2img_1024 (1024x1024) | 6.46 | 3.71 |
@@ -221,7 +221,7 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
 
 ### Multi-image edit latency · SP4 (s, median)
 
-| Workload | A3 base | A3 turbo |
+| Workload | base | turbo |
 | --- | --- | --- |
 | edit_1img_1024 (1024x1024) | 3.55 | 2.10 |
 | edit_2img_1024 (1024x1024) | 6.16 | 2.93 |
@@ -230,7 +230,7 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
 
 ### base/turbo speedup (base median ÷ turbo median; >1 means turbo is faster)
 
-| Workload | A3 |
+| Workload | Speedup |
 | --- | --- |
 | tp1 · Text-to-image · anchor_1024_teapot | 2.36× |
 | tp1 · Text-to-image · t2i_512_square | 2.28× |
@@ -271,7 +271,7 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
 
 ### TP1 ÷ TP2/SP speedup (>1 means multi-card is faster)
 
-| Config | A3 |
+| Config | Speedup |
 | --- | --- |
 | base · TP2 · anchor_1024_teapot | 1.57× |
 | base · TP2 · anchor_1024_teapot_steps50 | 1.64× |
@@ -333,84 +333,84 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
 
 ### Detail (all completed cells)
 
-| Machine | Model | Par. | Task | Workload | N | Median (s) | Mean (s) | P95 (s) | P99 (s) | QPS | Peak mem (MB) | Completed | Failed |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| A3 | base | sp2 | Text-to-image | anchor_1024_teapot | 5 | 3.98 | 4.00 | 4.07 | 4.08 | 0.250 | 0 | 5 | 0 |
-| A3 | base | sp2 | Text-to-image | anchor_1024_teapot_steps50 | 5 | 9.39 | 9.40 | 9.42 | 9.42 | 0.106 | 0 | 5 | 0 |
-| A3 | base | sp2 | Multi-image edit | edit_1img_1024 | 10 | 5.21 | 5.21 | 5.25 | 5.25 | 0.192 | 0 | 10 | 0 |
-| A3 | base | sp2 | Multi-image edit | edit_2img_1024 | 10 | 6.46 | 6.47 | 6.53 | 6.55 | 0.155 | 0 | 10 | 0 |
-| A3 | base | sp2 | Multi-image edit | edit_3img_1024 | 10 | 7.93 | 7.91 | 8.06 | 8.10 | 0.126 | 0 | 10 | 0 |
-| A3 | base | sp2 | Multi-image edit | edit_4img_1024 | 10 | 9.47 | 9.46 | 9.56 | 9.58 | 0.106 | 0 | 10 | 0 |
-| A3 | base | sp2 | Text-to-image | t2i_1024_square | 20 | 4.04 | 4.04 | 4.14 | 4.15 | 0.247 | 0 | 20 | 0 |
-| A3 | base | sp2 | Text-to-image | t2i_1280x704_banner | 20 | 3.49 | 3.48 | 3.52 | 3.55 | 0.287 | 0 | 20 | 0 |
-| A3 | base | sp2 | Text-to-image | t2i_1536_square | 20 | 9.80 | 9.80 | 9.89 | 9.91 | 0.102 | 0 | 20 | 0 |
-| A3 | base | sp2 | Text-to-image | t2i_512_square | 20 | 1.37 | 1.38 | 1.46 | 1.51 | 0.727 | 0 | 20 | 0 |
-| A3 | base | sp4 | Text-to-image | anchor_1024_teapot | 5 | 2.47 | 2.48 | 2.54 | 2.56 | 0.403 | 0 | 5 | 0 |
-| A3 | base | sp4 | Text-to-image | anchor_1024_teapot_steps50 | 5 | 5.62 | 5.62 | 5.68 | 5.69 | 0.178 | 0 | 5 | 0 |
-| A3 | base | sp4 | Multi-image edit | edit_1img_1024 | 10 | 3.55 | 3.52 | 3.73 | 3.74 | 0.284 | 0 | 10 | 0 |
-| A3 | base | sp4 | Multi-image edit | edit_2img_1024 | 10 | 6.16 | 5.84 | 6.64 | 6.67 | 0.171 | 0 | 10 | 0 |
-| A3 | base | sp4 | Multi-image edit | edit_3img_1024 | 10 | 7.11 | 6.94 | 8.32 | 8.52 | 0.144 | 0 | 10 | 0 |
-| A3 | base | sp4 | Multi-image edit | edit_4img_1024 | 10 | 8.79 | 8.79 | 9.85 | 9.88 | 0.114 | 0 | 10 | 0 |
-| A3 | base | sp4 | Text-to-image | t2i_1024_square | 20 | 2.52 | 2.53 | 2.58 | 2.58 | 0.396 | 0 | 20 | 0 |
-| A3 | base | sp4 | Text-to-image | t2i_1280x704_banner | 20 | 2.24 | 2.25 | 2.31 | 2.31 | 0.445 | 0 | 20 | 0 |
-| A3 | base | sp4 | Text-to-image | t2i_1536_square | 20 | 5.31 | 5.32 | 5.39 | 5.42 | 0.188 | 0 | 20 | 0 |
-| A3 | base | sp4 | Text-to-image | t2i_512_square | 20 | 1.40 | 1.40 | 1.50 | 1.50 | 0.714 | 0 | 20 | 0 |
-| A3 | base | tp1 | Text-to-image | anchor_1024_teapot | 5 | 6.29 | 6.29 | 6.29 | 6.29 | 0.159 | 0 | 5 | 0 |
-| A3 | base | tp1 | Text-to-image | anchor_1024_teapot_steps50 | 5 | 15.35 | 15.35 | 15.35 | 15.35 | 0.065 | 0 | 5 | 0 |
-| A3 | base | tp1 | Multi-image edit | edit_1img_1024 | 10 | 8.14 | 8.15 | 8.15 | 8.15 | 0.123 | 0 | 10 | 0 |
-| A3 | base | tp1 | Multi-image edit | edit_2img_1024 | 10 | 10.09 | 10.09 | 10.10 | 10.10 | 0.099 | 0 | 10 | 0 |
-| A3 | base | tp1 | Multi-image edit | edit_3img_1024 | 10 | 12.13 | 12.13 | 12.14 | 12.14 | 0.082 | 0 | 10 | 0 |
-| A3 | base | tp1 | Multi-image edit | edit_4img_1024 | 10 | 14.23 | 14.23 | 14.24 | 14.24 | 0.070 | 0 | 10 | 0 |
-| A3 | base | tp1 | Text-to-image | t2i_1024_square | 20 | 6.34 | 6.34 | 6.34 | 6.34 | 0.158 | 0 | 20 | 0 |
-| A3 | base | tp1 | Text-to-image | t2i_1280x704_banner | 20 | 5.35 | 5.35 | 5.36 | 5.36 | 0.187 | 0 | 20 | 0 |
-| A3 | base | tp1 | Text-to-image | t2i_1536_square | 20 | 17.19 | 17.18 | 17.20 | 17.20 | 0.058 | 0 | 20 | 0 |
-| A3 | base | tp1 | Text-to-image | t2i_512_square | 20 | 1.75 | 1.75 | 1.75 | 1.75 | 0.572 | 0 | 20 | 0 |
-| A3 | base | tp2 | Text-to-image | anchor_1024_teapot | 5 | 4.00 | 4.02 | 4.08 | 4.08 | 0.249 | 0 | 5 | 0 |
-| A3 | base | tp2 | Text-to-image | anchor_1024_teapot_steps50 | 5 | 9.37 | 9.38 | 9.40 | 9.41 | 0.107 | 0 | 5 | 0 |
-| A3 | base | tp2 | Multi-image edit | edit_1img_1024 | 10 | 5.21 | 5.21 | 5.28 | 5.30 | 0.192 | 0 | 10 | 0 |
-| A3 | base | tp2 | Multi-image edit | edit_2img_1024 | 10 | 6.39 | 6.39 | 6.51 | 6.52 | 0.156 | 0 | 10 | 0 |
-| A3 | base | tp2 | Multi-image edit | edit_3img_1024 | 10 | 7.74 | 7.73 | 7.81 | 7.82 | 0.129 | 0 | 10 | 0 |
-| A3 | base | tp2 | Multi-image edit | edit_4img_1024 | 10 | 9.03 | 9.01 | 9.15 | 9.15 | 0.111 | 0 | 10 | 0 |
-| A3 | base | tp2 | Text-to-image | t2i_1024_square | 20 | 4.06 | 4.06 | 4.13 | 4.17 | 0.247 | 0 | 20 | 0 |
-| A3 | base | tp2 | Text-to-image | t2i_1280x704_banner | 20 | 3.55 | 3.56 | 3.63 | 3.64 | 0.281 | 0 | 20 | 0 |
-| A3 | base | tp2 | Text-to-image | t2i_1536_square | 20 | 9.99 | 9.99 | 10.09 | 10.09 | 0.100 | 0 | 20 | 0 |
-| A3 | base | tp2 | Text-to-image | t2i_512_square | 20 | 1.35 | 1.36 | 1.44 | 1.45 | 0.735 | 0 | 20 | 0 |
-| A3 | turbo | sp2 | Text-to-image | anchor_1024_teapot | 5 | 1.84 | 1.84 | 1.89 | 1.89 | 0.543 | 0 | 5 | 0 |
-| A3 | turbo | sp2 | Multi-image edit | edit_1img_1024 | 10 | 2.88 | 2.87 | 2.91 | 2.92 | 0.349 | 0 | 10 | 0 |
-| A3 | turbo | sp2 | Multi-image edit | edit_2img_1024 | 10 | 3.71 | 3.70 | 3.79 | 3.80 | 0.271 | 0 | 10 | 0 |
-| A3 | turbo | sp2 | Multi-image edit | edit_3img_1024 | 10 | 4.76 | 4.75 | 4.87 | 4.89 | 0.210 | 0 | 10 | 0 |
-| A3 | turbo | sp2 | Multi-image edit | edit_4img_1024 | 10 | 5.90 | 6.13 | 7.00 | 7.06 | 0.163 | 0 | 10 | 0 |
-| A3 | turbo | sp2 | Text-to-image | t2i_1024_square | 20 | 1.89 | 1.89 | 1.96 | 1.97 | 0.530 | 0 | 20 | 0 |
-| A3 | turbo | sp2 | Text-to-image | t2i_1280x704_banner | 20 | 1.67 | 1.67 | 1.71 | 1.71 | 0.600 | 0 | 20 | 0 |
-| A3 | turbo | sp2 | Text-to-image | t2i_1536_square | 20 | 4.40 | 4.40 | 4.50 | 4.51 | 0.227 | 0 | 20 | 0 |
-| A3 | turbo | sp2 | Text-to-image | t2i_512_square | 20 | 0.70 | 0.71 | 0.79 | 0.79 | 1.410 | 0 | 20 | 0 |
-| A3 | turbo | sp4 | Text-to-image | anchor_1024_teapot | 5 | 1.22 | 1.22 | 1.24 | 1.24 | 0.817 | 0 | 5 | 0 |
-| A3 | turbo | sp4 | Multi-image edit | edit_1img_1024 | 10 | 2.10 | 2.10 | 2.17 | 2.18 | 0.477 | 0 | 10 | 0 |
-| A3 | turbo | sp4 | Multi-image edit | edit_2img_1024 | 10 | 2.93 | 2.96 | 3.14 | 3.19 | 0.338 | 0 | 10 | 0 |
-| A3 | turbo | sp4 | Multi-image edit | edit_3img_1024 | 10 | 3.78 | 3.78 | 3.90 | 3.90 | 0.265 | 0 | 10 | 0 |
-| A3 | turbo | sp4 | Multi-image edit | edit_4img_1024 | 10 | 4.58 | 4.62 | 4.82 | 4.83 | 0.216 | 0 | 10 | 0 |
-| A3 | turbo | sp4 | Text-to-image | t2i_1024_square | 20 | 1.28 | 1.29 | 1.36 | 1.38 | 0.777 | 0 | 20 | 0 |
-| A3 | turbo | sp4 | Text-to-image | t2i_1280x704_banner | 20 | 1.12 | 1.12 | 1.17 | 1.18 | 0.893 | 0 | 20 | 0 |
-| A3 | turbo | sp4 | Text-to-image | t2i_1536_square | 20 | 2.60 | 2.60 | 2.65 | 2.65 | 0.385 | 0 | 20 | 0 |
-| A3 | turbo | sp4 | Text-to-image | t2i_512_square | 20 | 0.78 | 0.78 | 0.88 | 0.90 | 1.285 | 0 | 20 | 0 |
-| A3 | turbo | tp1 | Text-to-image | anchor_1024_teapot | 5 | 2.67 | 2.67 | 2.67 | 2.67 | 0.375 | 0 | 5 | 0 |
-| A3 | turbo | tp1 | Multi-image edit | edit_1img_1024 | 10 | 3.77 | 3.77 | 3.77 | 3.77 | 0.265 | 0 | 10 | 0 |
-| A3 | turbo | tp1 | Multi-image edit | edit_2img_1024 | 10 | 4.93 | 4.93 | 4.94 | 4.94 | 0.203 | 0 | 10 | 0 |
-| A3 | turbo | tp1 | Multi-image edit | edit_3img_1024 | 10 | 6.17 | 6.17 | 6.18 | 6.19 | 0.162 | 0 | 10 | 0 |
-| A3 | turbo | tp1 | Multi-image edit | edit_4img_1024 | 10 | 7.50 | 7.50 | 7.51 | 7.51 | 0.133 | 0 | 10 | 0 |
-| A3 | turbo | tp1 | Text-to-image | t2i_1024_square | 20 | 2.71 | 2.71 | 2.72 | 2.72 | 0.369 | 0 | 20 | 0 |
-| A3 | turbo | tp1 | Text-to-image | t2i_1280x704_banner | 20 | 2.29 | 2.29 | 2.30 | 2.30 | 0.436 | 0 | 20 | 0 |
-| A3 | turbo | tp1 | Text-to-image | t2i_1536_square | 20 | 7.27 | 7.27 | 7.28 | 7.28 | 0.138 | 0 | 20 | 0 |
-| A3 | turbo | tp1 | Text-to-image | t2i_512_square | 20 | 0.77 | 0.77 | 0.77 | 0.77 | 1.306 | 0 | 20 | 0 |
-| A3 | turbo | tp2 | Text-to-image | anchor_1024_teapot | 5 | 1.87 | 1.87 | 1.88 | 1.88 | 0.536 | 0 | 5 | 0 |
-| A3 | turbo | tp2 | Multi-image edit | edit_1img_1024 | 10 | 2.66 | 2.65 | 2.70 | 2.72 | 0.377 | 0 | 10 | 0 |
-| A3 | turbo | tp2 | Multi-image edit | edit_2img_1024 | 10 | 3.38 | 3.40 | 3.50 | 3.51 | 0.294 | 0 | 10 | 0 |
-| A3 | turbo | tp2 | Multi-image edit | edit_3img_1024 | 10 | 4.39 | 4.40 | 4.61 | 4.65 | 0.227 | 0 | 10 | 0 |
-| A3 | turbo | tp2 | Multi-image edit | edit_4img_1024 | 10 | 5.30 | 5.24 | 5.42 | 5.43 | 0.191 | 0 | 10 | 0 |
-| A3 | turbo | tp2 | Text-to-image | t2i_1024_square | 20 | 1.88 | 1.88 | 1.92 | 1.92 | 0.533 | 0 | 20 | 0 |
-| A3 | turbo | tp2 | Text-to-image | t2i_1280x704_banner | 20 | 1.70 | 1.69 | 1.76 | 1.77 | 0.593 | 0 | 20 | 0 |
-| A3 | turbo | tp2 | Text-to-image | t2i_1536_square | 20 | 4.47 | 4.46 | 4.50 | 4.52 | 0.224 | 0 | 20 | 0 |
-| A3 | turbo | tp2 | Text-to-image | t2i_512_square | 20 | 0.66 | 0.67 | 0.72 | 0.75 | 1.501 | 0 | 20 | 0 |
+| Model | Par. | Task | Workload | N | Median (s) | Mean (s) | P95 (s) | P99 (s) | QPS | Peak mem (MB) | Completed | Failed |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| base | sp2 | Text-to-image | anchor_1024_teapot | 5 | 3.98 | 4.00 | 4.07 | 4.08 | 0.250 | 0 | 5 | 0 |
+| base | sp2 | Text-to-image | anchor_1024_teapot_steps50 | 5 | 9.39 | 9.40 | 9.42 | 9.42 | 0.106 | 0 | 5 | 0 |
+| base | sp2 | Multi-image edit | edit_1img_1024 | 10 | 5.21 | 5.21 | 5.25 | 5.25 | 0.192 | 0 | 10 | 0 |
+| base | sp2 | Multi-image edit | edit_2img_1024 | 10 | 6.46 | 6.47 | 6.53 | 6.55 | 0.155 | 0 | 10 | 0 |
+| base | sp2 | Multi-image edit | edit_3img_1024 | 10 | 7.93 | 7.91 | 8.06 | 8.10 | 0.126 | 0 | 10 | 0 |
+| base | sp2 | Multi-image edit | edit_4img_1024 | 10 | 9.47 | 9.46 | 9.56 | 9.58 | 0.106 | 0 | 10 | 0 |
+| base | sp2 | Text-to-image | t2i_1024_square | 20 | 4.04 | 4.04 | 4.14 | 4.15 | 0.247 | 0 | 20 | 0 |
+| base | sp2 | Text-to-image | t2i_1280x704_banner | 20 | 3.49 | 3.48 | 3.52 | 3.55 | 0.287 | 0 | 20 | 0 |
+| base | sp2 | Text-to-image | t2i_1536_square | 20 | 9.80 | 9.80 | 9.89 | 9.91 | 0.102 | 0 | 20 | 0 |
+| base | sp2 | Text-to-image | t2i_512_square | 20 | 1.37 | 1.38 | 1.46 | 1.51 | 0.727 | 0 | 20 | 0 |
+| base | sp4 | Text-to-image | anchor_1024_teapot | 5 | 2.47 | 2.48 | 2.54 | 2.56 | 0.403 | 0 | 5 | 0 |
+| base | sp4 | Text-to-image | anchor_1024_teapot_steps50 | 5 | 5.62 | 5.62 | 5.68 | 5.69 | 0.178 | 0 | 5 | 0 |
+| base | sp4 | Multi-image edit | edit_1img_1024 | 10 | 3.55 | 3.52 | 3.73 | 3.74 | 0.284 | 0 | 10 | 0 |
+| base | sp4 | Multi-image edit | edit_2img_1024 | 10 | 6.16 | 5.84 | 6.64 | 6.67 | 0.171 | 0 | 10 | 0 |
+| base | sp4 | Multi-image edit | edit_3img_1024 | 10 | 7.11 | 6.94 | 8.32 | 8.52 | 0.144 | 0 | 10 | 0 |
+| base | sp4 | Multi-image edit | edit_4img_1024 | 10 | 8.79 | 8.79 | 9.85 | 9.88 | 0.114 | 0 | 10 | 0 |
+| base | sp4 | Text-to-image | t2i_1024_square | 20 | 2.52 | 2.53 | 2.58 | 2.58 | 0.396 | 0 | 20 | 0 |
+| base | sp4 | Text-to-image | t2i_1280x704_banner | 20 | 2.24 | 2.25 | 2.31 | 2.31 | 0.445 | 0 | 20 | 0 |
+| base | sp4 | Text-to-image | t2i_1536_square | 20 | 5.31 | 5.32 | 5.39 | 5.42 | 0.188 | 0 | 20 | 0 |
+| base | sp4 | Text-to-image | t2i_512_square | 20 | 1.40 | 1.40 | 1.50 | 1.50 | 0.714 | 0 | 20 | 0 |
+| base | tp1 | Text-to-image | anchor_1024_teapot | 5 | 6.29 | 6.29 | 6.29 | 6.29 | 0.159 | 0 | 5 | 0 |
+| base | tp1 | Text-to-image | anchor_1024_teapot_steps50 | 5 | 15.35 | 15.35 | 15.35 | 15.35 | 0.065 | 0 | 5 | 0 |
+| base | tp1 | Multi-image edit | edit_1img_1024 | 10 | 8.14 | 8.15 | 8.15 | 8.15 | 0.123 | 0 | 10 | 0 |
+| base | tp1 | Multi-image edit | edit_2img_1024 | 10 | 10.09 | 10.09 | 10.10 | 10.10 | 0.099 | 0 | 10 | 0 |
+| base | tp1 | Multi-image edit | edit_3img_1024 | 10 | 12.13 | 12.13 | 12.14 | 12.14 | 0.082 | 0 | 10 | 0 |
+| base | tp1 | Multi-image edit | edit_4img_1024 | 10 | 14.23 | 14.23 | 14.24 | 14.24 | 0.070 | 0 | 10 | 0 |
+| base | tp1 | Text-to-image | t2i_1024_square | 20 | 6.34 | 6.34 | 6.34 | 6.34 | 0.158 | 0 | 20 | 0 |
+| base | tp1 | Text-to-image | t2i_1280x704_banner | 20 | 5.35 | 5.35 | 5.36 | 5.36 | 0.187 | 0 | 20 | 0 |
+| base | tp1 | Text-to-image | t2i_1536_square | 20 | 17.19 | 17.18 | 17.20 | 17.20 | 0.058 | 0 | 20 | 0 |
+| base | tp1 | Text-to-image | t2i_512_square | 20 | 1.75 | 1.75 | 1.75 | 1.75 | 0.572 | 0 | 20 | 0 |
+| base | tp2 | Text-to-image | anchor_1024_teapot | 5 | 4.00 | 4.02 | 4.08 | 4.08 | 0.249 | 0 | 5 | 0 |
+| base | tp2 | Text-to-image | anchor_1024_teapot_steps50 | 5 | 9.37 | 9.38 | 9.40 | 9.41 | 0.107 | 0 | 5 | 0 |
+| base | tp2 | Multi-image edit | edit_1img_1024 | 10 | 5.21 | 5.21 | 5.28 | 5.30 | 0.192 | 0 | 10 | 0 |
+| base | tp2 | Multi-image edit | edit_2img_1024 | 10 | 6.39 | 6.39 | 6.51 | 6.52 | 0.156 | 0 | 10 | 0 |
+| base | tp2 | Multi-image edit | edit_3img_1024 | 10 | 7.74 | 7.73 | 7.81 | 7.82 | 0.129 | 0 | 10 | 0 |
+| base | tp2 | Multi-image edit | edit_4img_1024 | 10 | 9.03 | 9.01 | 9.15 | 9.15 | 0.111 | 0 | 10 | 0 |
+| base | tp2 | Text-to-image | t2i_1024_square | 20 | 4.06 | 4.06 | 4.13 | 4.17 | 0.247 | 0 | 20 | 0 |
+| base | tp2 | Text-to-image | t2i_1280x704_banner | 20 | 3.55 | 3.56 | 3.63 | 3.64 | 0.281 | 0 | 20 | 0 |
+| base | tp2 | Text-to-image | t2i_1536_square | 20 | 9.99 | 9.99 | 10.09 | 10.09 | 0.100 | 0 | 20 | 0 |
+| base | tp2 | Text-to-image | t2i_512_square | 20 | 1.35 | 1.36 | 1.44 | 1.45 | 0.735 | 0 | 20 | 0 |
+| turbo | sp2 | Text-to-image | anchor_1024_teapot | 5 | 1.84 | 1.84 | 1.89 | 1.89 | 0.543 | 0 | 5 | 0 |
+| turbo | sp2 | Multi-image edit | edit_1img_1024 | 10 | 2.88 | 2.87 | 2.91 | 2.92 | 0.349 | 0 | 10 | 0 |
+| turbo | sp2 | Multi-image edit | edit_2img_1024 | 10 | 3.71 | 3.70 | 3.79 | 3.80 | 0.271 | 0 | 10 | 0 |
+| turbo | sp2 | Multi-image edit | edit_3img_1024 | 10 | 4.76 | 4.75 | 4.87 | 4.89 | 0.210 | 0 | 10 | 0 |
+| turbo | sp2 | Multi-image edit | edit_4img_1024 | 10 | 5.90 | 6.13 | 7.00 | 7.06 | 0.163 | 0 | 10 | 0 |
+| turbo | sp2 | Text-to-image | t2i_1024_square | 20 | 1.89 | 1.89 | 1.96 | 1.97 | 0.530 | 0 | 20 | 0 |
+| turbo | sp2 | Text-to-image | t2i_1280x704_banner | 20 | 1.67 | 1.67 | 1.71 | 1.71 | 0.600 | 0 | 20 | 0 |
+| turbo | sp2 | Text-to-image | t2i_1536_square | 20 | 4.40 | 4.40 | 4.50 | 4.51 | 0.227 | 0 | 20 | 0 |
+| turbo | sp2 | Text-to-image | t2i_512_square | 20 | 0.70 | 0.71 | 0.79 | 0.79 | 1.410 | 0 | 20 | 0 |
+| turbo | sp4 | Text-to-image | anchor_1024_teapot | 5 | 1.22 | 1.22 | 1.24 | 1.24 | 0.817 | 0 | 5 | 0 |
+| turbo | sp4 | Multi-image edit | edit_1img_1024 | 10 | 2.10 | 2.10 | 2.17 | 2.18 | 0.477 | 0 | 10 | 0 |
+| turbo | sp4 | Multi-image edit | edit_2img_1024 | 10 | 2.93 | 2.96 | 3.14 | 3.19 | 0.338 | 0 | 10 | 0 |
+| turbo | sp4 | Multi-image edit | edit_3img_1024 | 10 | 3.78 | 3.78 | 3.90 | 3.90 | 0.265 | 0 | 10 | 0 |
+| turbo | sp4 | Multi-image edit | edit_4img_1024 | 10 | 4.58 | 4.62 | 4.82 | 4.83 | 0.216 | 0 | 10 | 0 |
+| turbo | sp4 | Text-to-image | t2i_1024_square | 20 | 1.28 | 1.29 | 1.36 | 1.38 | 0.777 | 0 | 20 | 0 |
+| turbo | sp4 | Text-to-image | t2i_1280x704_banner | 20 | 1.12 | 1.12 | 1.17 | 1.18 | 0.893 | 0 | 20 | 0 |
+| turbo | sp4 | Text-to-image | t2i_1536_square | 20 | 2.60 | 2.60 | 2.65 | 2.65 | 0.385 | 0 | 20 | 0 |
+| turbo | sp4 | Text-to-image | t2i_512_square | 20 | 0.78 | 0.78 | 0.88 | 0.90 | 1.285 | 0 | 20 | 0 |
+| turbo | tp1 | Text-to-image | anchor_1024_teapot | 5 | 2.67 | 2.67 | 2.67 | 2.67 | 0.375 | 0 | 5 | 0 |
+| turbo | tp1 | Multi-image edit | edit_1img_1024 | 10 | 3.77 | 3.77 | 3.77 | 3.77 | 0.265 | 0 | 10 | 0 |
+| turbo | tp1 | Multi-image edit | edit_2img_1024 | 10 | 4.93 | 4.93 | 4.94 | 4.94 | 0.203 | 0 | 10 | 0 |
+| turbo | tp1 | Multi-image edit | edit_3img_1024 | 10 | 6.17 | 6.17 | 6.18 | 6.19 | 0.162 | 0 | 10 | 0 |
+| turbo | tp1 | Multi-image edit | edit_4img_1024 | 10 | 7.50 | 7.50 | 7.51 | 7.51 | 0.133 | 0 | 10 | 0 |
+| turbo | tp1 | Text-to-image | t2i_1024_square | 20 | 2.71 | 2.71 | 2.72 | 2.72 | 0.369 | 0 | 20 | 0 |
+| turbo | tp1 | Text-to-image | t2i_1280x704_banner | 20 | 2.29 | 2.29 | 2.30 | 2.30 | 0.436 | 0 | 20 | 0 |
+| turbo | tp1 | Text-to-image | t2i_1536_square | 20 | 7.27 | 7.27 | 7.28 | 7.28 | 0.138 | 0 | 20 | 0 |
+| turbo | tp1 | Text-to-image | t2i_512_square | 20 | 0.77 | 0.77 | 0.77 | 0.77 | 1.306 | 0 | 20 | 0 |
+| turbo | tp2 | Text-to-image | anchor_1024_teapot | 5 | 1.87 | 1.87 | 1.88 | 1.88 | 0.536 | 0 | 5 | 0 |
+| turbo | tp2 | Multi-image edit | edit_1img_1024 | 10 | 2.66 | 2.65 | 2.70 | 2.72 | 0.377 | 0 | 10 | 0 |
+| turbo | tp2 | Multi-image edit | edit_2img_1024 | 10 | 3.38 | 3.40 | 3.50 | 3.51 | 0.294 | 0 | 10 | 0 |
+| turbo | tp2 | Multi-image edit | edit_3img_1024 | 10 | 4.39 | 4.40 | 4.61 | 4.65 | 0.227 | 0 | 10 | 0 |
+| turbo | tp2 | Multi-image edit | edit_4img_1024 | 10 | 5.30 | 5.24 | 5.42 | 5.43 | 0.191 | 0 | 10 | 0 |
+| turbo | tp2 | Text-to-image | t2i_1024_square | 20 | 1.88 | 1.88 | 1.92 | 1.92 | 0.533 | 0 | 20 | 0 |
+| turbo | tp2 | Text-to-image | t2i_1280x704_banner | 20 | 1.70 | 1.69 | 1.76 | 1.77 | 0.593 | 0 | 20 | 0 |
+| turbo | tp2 | Text-to-image | t2i_1536_square | 20 | 4.47 | 4.46 | 4.50 | 4.52 | 0.224 | 0 | 20 | 0 |
+| turbo | tp2 | Text-to-image | t2i_512_square | 20 | 0.66 | 0.67 | 0.72 | 0.75 | 1.501 | 0 | 20 | 0 |
 
 ### Missing and failed cells
 
