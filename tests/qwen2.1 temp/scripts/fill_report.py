@@ -241,6 +241,9 @@ def flatten(machine: str, rec: dict) -> dict | None:
         "par": par,
         "task": "i2i" if str(rec.get("Task")) == "i2i" else "t2i",
         "workload": workload,
+        "resolution": (
+            f"{params.get('width')}x{params.get('height')}" if params.get("width") and params.get("height") else ""
+        ),
         "conc": conc,
         "n": params.get("num-prompts"),
         "median": f("latency_median"),
@@ -379,12 +382,11 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
             return s["failed_cell"]
         return fmt_s(row[field]) if field in ("median", "mean", "p95", "p99") else str(row.get(field) or "—")
 
-    def display_name(w: str) -> str:
-        """Workload label without the task prefix (t2i_/edit_)."""
+    def load_label(w: str, meta: dict) -> str:
+        """Reader-facing load: resolution, plus condition-image count for edits."""
+        res = meta.get("resolution", "")
         imgs = re.search(r"edit_([0-9]+)img", w)
-        if imgs:
-            return f"{imgs.group(1)} img"
-        return re.sub(r"^(t2i|edit)_", "", w)
+        return f"{res}, {imgs.group(1)} img" if imgs else res
 
     out: list[str] = []
 
@@ -425,6 +427,10 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
                     {k[2] for k in expected if k[0] == model and expected[k]["task"] == task and "@c" not in k[2]}
                 )
                 for w in workloads:
+                    # The 20-step teapot anchor duplicates the 20-step 1024x1024
+                    # ladder row; keep the 50-step anchor because its steps differ.
+                    if w == "anchor_1024_teapot":
+                        continue
                     cells = [cell(m, model, p, w) for m, p in columns]
                     if all(c == "—" for c in cells):
                         continue
@@ -432,8 +438,7 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
                         (expected[(model, p, w)] for p in table_pars if (model, p, w) in expected),
                         {},
                     )
-                    label = f"{display_name(w)} ({meta.get('resolution', '')})".strip()
-                    rows.append([model, label, str(meta.get("steps") or "")] + cells)
+                    rows.append([model, load_label(w, meta), str(meta.get("steps") or "")] + cells)
             out.append(s["t2i_latency"] if task == "t2i" else s["edit_latency"])
             out.append("")
             out.append(md_table(header, rows) if rows else s["no_data"])
@@ -446,6 +451,12 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
                 {k[2] for k in expected if k[1] == par and expected[k]["task"] == task and "@c" not in k[2]}
             )
             for w in workloads:
+                if w.startswith("anchor_"):
+                    continue
+                meta = next(
+                    (expected[(model, par, w)] for model in models if (model, par, w) in expected),
+                    {},
+                )
                 cells = []
                 for machine in machines:
                     b = actual.get((machine, "base", par, w))
@@ -455,7 +466,7 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
                     cells.append(fmt_ratio(b_ok and b_ok["median"], t_ok and t_ok["median"]))
                 if all(c == "—" for c in cells):
                     continue
-                ratio_rows.append([f"{par} · {display_name(w)}"] + cells)
+                ratio_rows.append([f"{par} · {load_label(w, meta)}"] + cells)
     out.append(s["ratio"])
     out.append("")
     if multi:
@@ -475,6 +486,9 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
                         {k[2] for k in expected if k[1] == sp and expected[k]["task"] == task and "@c" not in k[2]}
                     )
                     for w in workloads:
+                        if w.startswith("anchor_"):
+                            continue
+                        meta = expected.get((model, "tp1", w), {})
                         cells = []
                         for machine in machines:
                             a = actual.get((machine, model, "tp1", w))
@@ -484,7 +498,7 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
                             cells.append(fmt_ratio(a_ok and a_ok["median"], b_ok and b_ok["median"]))
                         if all(c == "—" for c in cells):
                             continue
-                        rows.append([f"{model} · {sp.upper()} · {display_name(w)}"] + cells)
+                        rows.append([f"{model} · {sp.upper()} · {load_label(w, meta)}"] + cells)
         out.append(s["par_ratio"])
         out.append("")
         if multi:
@@ -527,7 +541,7 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
                     r["model"],
                     r["par"],
                     task_label[r["task"]],
-                    display_name(r["workload"]),
+                    load_label(r["workload"], {"resolution": r.get("resolution", "")}),
                     str(r["n"]),
                     fmt_s(r["median"]) if ok else failed,
                     fmt_s(r["mean"]) if ok else failed,
