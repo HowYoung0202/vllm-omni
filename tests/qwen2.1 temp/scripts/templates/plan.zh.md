@@ -142,7 +142,6 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
 - **采样次数**：锚点 N=5，分辨率档 N=20，编辑档 N=10。
 - **可比性**：跨机器/模型使用同一批固定输入与同一服务端配置；同机对比
   （base vs turbo、TP1 vs TP2/SP*）是严格结论；本计划只覆盖 A3。
-- **缺失即结果**：失败/OOM 单元格列在 Benchmarks 最后一节，不用其它负载的数字顶替。
 - **已知限制**：910B1 无 FP8；DiT 在 NPU 上走 eager，无可捕获的扩散图；
   文本编码器不支持 TP；首个请求为 warmup（约 3 倍稳态）；共享机器需对齐 `npu-smi`。
 - **参考基线**（NPU recipe，vLLM 0.32.0）：Turbo TP1 2.67 s、SP4 1.47 s；

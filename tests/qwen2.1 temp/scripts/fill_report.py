@@ -14,8 +14,8 @@ Each output follows the repository recipe structure: the static plan
 section. Both
 `docs/TEST_REPORT.zh.md` and `docs/TEST_REPORT.en.md` are fully regenerated on
 every run, so the script is idempotent: rerun it after each machine finishes
-and the A3 numbers land in the same tables in both languages. Missing or failed
-cells are reported explicitly instead of silently dropped.
+and the A3 numbers land in the same tables in both languages. Only fully
+successful records are accepted; missing cells are reported on the console.
 
 Usage (repo root):
   python "tests/qwen2.1 temp/scripts/fill_report.py"            # writes both languages
@@ -526,8 +526,6 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
         out.append(s["no_data"])
     out.append("")
 
-    out.append(s["gaps"])
-    out.append("")
     missing = []
     for machine in machines:
         if not (results_root / machine / "raw").is_dir():
@@ -552,15 +550,7 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
                     ]
                 )
     if missing:
-        gap_headers = s["gap_headers"]
-        if not multi:
-            gap_headers = gap_headers[1:]
-            missing = [row[1:] for row in missing]
-        out.append(md_table(gap_headers, missing))
-        out.append("")
-        out.append(s["gaps_note"])
-    else:
-        out.append(s["gaps_all"])
+        print(f"[report] missing/failed cells: {len(missing)}")
     # Results sit under "## Benchmarks (measured)", so their sections are level 3.
     return [("### " + line[3:]) if line.startswith("## ") else line for line in out]
 

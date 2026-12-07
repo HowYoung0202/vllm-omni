@@ -1,6 +1,6 @@
 # Qwen-Image-2.1 / 2.1-Turbo performance — Ascend NPU A3
 
-> Serving latency, throughput, and scaling for text-to-image and multi-image edit on one 8-card Ascend node · measured on A3 with vLLM-Omni v0.34.0 (generated 2026-12-07 15:59:01)
+> Serving latency, throughput, and scaling for text-to-image and multi-image edit on one 8-card Ascend node · measured on A3 with vLLM-Omni v0.34.0 (generated 2026-12-07 16:11:22)
 
 ## Summary
 
@@ -412,9 +412,6 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
 | turbo | tp2 | Text-to-image | t2i_1536_square | 20 | 4.47 | 4.46 | 4.50 | 4.52 | 0.224 | 0 | 20 | 0 |
 | turbo | tp2 | Text-to-image | t2i_512_square | 20 | 0.66 | 0.67 | 0.72 | 0.75 | 1.501 | 0 | 20 | 0 |
 
-### Missing and failed cells
-
-All expected cells are filled.
 
 ## Notes
 
@@ -426,8 +423,6 @@ All expected cells are filled.
 - **Comparability**: the same fixed inputs and server configuration are used across
   machines and models. Same-machine comparisons (base vs turbo, TP1 vs TP2/SP*) are
   strict conclusions; this plan covers A3 only.
-- **Missing is a result**: failed/OOM cells are listed in the last Benchmarks
-  subsection; numbers from another workload are never substituted.
 - **Known limitations**: 910B1 has no FP8; the DiT runs eager on NPU (no diffusion
   graph is captured); text-encoder TP is unsupported; the first request is a warmup
   (~3× steady state); align `npu-smi` on shared hosts.

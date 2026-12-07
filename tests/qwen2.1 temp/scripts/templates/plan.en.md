@@ -148,8 +148,6 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
 - **Comparability**: the same fixed inputs and server configuration are used across
   machines and models. Same-machine comparisons (base vs turbo, TP1 vs TP2/SP*) are
   strict conclusions; this plan covers A3 only.
-- **Missing is a result**: failed/OOM cells are listed in the last Benchmarks
-  subsection; numbers from another workload are never substituted.
 - **Known limitations**: 910B1 has no FP8; the DiT runs eager on NPU (no diffusion
   graph is captured); text-encoder TP is unsupported; the first request is a warmup
   (~3× steady state); align `npu-smi` on shared hosts.
