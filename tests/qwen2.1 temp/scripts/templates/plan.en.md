@@ -212,7 +212,8 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
 - **Memory**: the NPU response does not provide `usage.peak_memory_mb`; the
   detail column cannot support memory claims. Use the `npu-smi` baseline/peak
   method described in Reproducibility.
-- **Memory table**: values are averaged across the dies used by one test; resolution and task come from the collection parameters (no suffix means 1024² text-to-image); `Devices` is the die count; `avg delta = avg peak − avg baseline`, and delta is the number to use on shared cards.
+- **Memory table**: values are averaged across the dies used by one test; resolution and task come from the collection parameters (no suffix means 1024² text-to-image); `Devices` is the die count; `avg delta = avg peak − avg baseline`, and delta is the number to use on shared cards; Total delta is the sum across the dies of a test.
+- **Memory vs parallelism**: Ulysses (SP) shards the sequence/tokens, not the weights; every rank still holds the full text encoder/DiT/VAE. At batch 1 the activation share is small, so SP4's per-die delta is close to TP1, while TP2 is clearly lower because it shards weights. SP4 buys latency, not per-die memory; by total delta, SP2/SP4 are higher.
 - **2048² extreme tier**: run separately with `EXTREME=1`. The first base SP4 record had an abnormal tail (p95 44.8 s) caused by neighbour interference; the re-measurement gives 11.47 s for base and 5.32 s for turbo, matching the per-request evidence run. SP4 remains the fastest tier at 2048². Memory comes from `npu-smi` baseline/peak.
 - **Limits**: single machine, single measurement session, shared host;
   differences below about 5% are noise, especially the 512² four-card cell.

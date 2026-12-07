@@ -74,6 +74,7 @@ STRINGS: dict[str, dict[str, Any]] = {
         "avg_baseline": "平均基线 (MB)",
         "avg_peak": "平均峰值 (MB)",
         "avg_delta": "平均增量 (MB)",
+        "total_delta": "总增量 (MB)",
         "turbo_missing": "> 尚无 Turbo 显存证据；补采命令见 `scripts/collect_evidence.sh`："
         "`MODEL=$TURBO_MODEL MODEL_NAME=Qwen/Qwen-Image-2.1-Turbo STEPS=8 ...`。",
         "baseline_col": "基线 (MB)",
@@ -152,6 +153,7 @@ STRINGS: dict[str, dict[str, Any]] = {
         "avg_baseline": "Avg baseline (MB)",
         "avg_peak": "Avg peak (MB)",
         "avg_delta": "Avg delta (MB)",
+        "total_delta": "Total delta (MB)",
         "turbo_missing": "> No Turbo memory evidence yet; collect it with "
         "`scripts/collect_evidence.sh` using "
         "`MODEL=$TURBO_MODEL MODEL_NAME=Qwen/Qwen-Image-2.1-Turbo STEPS=8 ...`.",
@@ -617,6 +619,10 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
             elif "1280" in label:
                 resolution = "1280x704"
 
+            def total(key: str) -> int | None:
+                nums = [v.get(key) for v in values if isinstance(v.get(key), (int, float))]
+                return round(sum(nums)) if nums else None
+
             mem_groups[label] = {
                 "par": par,
                 "model": model_key,
@@ -626,6 +632,7 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
                 "baseline": avg("baseline_mb"),
                 "peak": avg("peak_mb"),
                 "delta": avg("delta_mb"),
+                "total_delta": total("delta_mb"),
             }
 
         def fmt(v: int | None) -> str:
@@ -653,6 +660,7 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
                     fmt(item["baseline"]),
                     fmt(item["peak"]),
                     fmt(item["delta"]),
+                    fmt(item["total_delta"]),
                 ]
             )
 
@@ -668,6 +676,7 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
                         s["avg_baseline"],
                         s["avg_peak"],
                         s["avg_delta"],
+                        s["total_delta"],
                     ],
                     mem_rows,
                 )
