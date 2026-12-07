@@ -1,6 +1,6 @@
 # Qwen-Image-2.1 / 2.1-Turbo performance — Ascend NPU A3
 
-> Serving latency, throughput, and scaling for text-to-image and multi-image edit on one 16-card Ascend node · measured on A3 with vLLM-Omni v0.34.0 (generated 2026-12-07 12:25:04)
+> Serving latency, throughput, and scaling for text-to-image and multi-image edit on one 16-card Ascend node · measured on A3 with vLLM-Omni v0.34.0 (generated 2026-12-07 20:31:44)
 
 ## Summary
 
@@ -242,64 +242,69 @@ that configuration.
 
 ### Text-to-image latency (s, median)
 
-| Model | Workload | Steps | N | TP1 | TP2 | SP2 | SP4 | SP8 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| base | 1024x1024 | 50 | 5 | 15.35 | 9.37 | 9.39 | 5.62 | — |
-| base | 512x512 | 20 | 20 | 1.75 | 1.35 | 1.37 | 1.40 | — |
-| base | 1024x1024 | 20 | 20 | 6.34 | 4.06 | 4.04 | 2.52 | — |
-| base | 1280x704 | 20 | 20 | 5.35 | 3.55 | 3.49 | 2.24 | — |
-| base | 1536x1536 | 20 | 20 | 17.19 | 9.99 | 9.80 | 5.31 | — |
-| turbo | 512x512 | 8 | 20 | 0.77 | 0.66 | 0.70 | 0.78 | — |
-| turbo | 1024x1024 | 8 | 20 | 2.71 | 1.88 | 1.89 | 1.28 | — |
-| turbo | 1280x704 | 8 | 20 | 2.29 | 1.70 | 1.67 | 1.12 | — |
-| turbo | 1536x1536 | 8 | 20 | 7.27 | 4.47 | 4.40 | 2.60 | — |
+| Model | Workload | Steps | N | TP1 | TP2 | SP2 | SP4 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| base | 1024x1024 | 50 | 5 | 15.35 | 9.37 | 9.39 | 5.62 |
+| base | 512x512 | 20 | 20 | 1.75 | 1.35 | 1.37 | 1.40 |
+| base | 1024x1024 | 20 | 20 | 6.34 | 4.06 | 4.04 | 2.52 |
+| base | 1280x704 | 20 | 20 | 5.35 | 3.55 | 3.49 | 2.24 |
+| base | 1536x1536 | 20 | 20 | 17.19 | 9.99 | 9.80 | 5.31 |
+| base | 2048x2048 | 20 | 5 | 39.06 | 22.09 | 21.28 | 35.15 |
+| turbo | 512x512 | 8 | 20 | 0.77 | 0.66 | 0.70 | 0.78 |
+| turbo | 1024x1024 | 8 | 20 | 2.71 | 1.88 | 1.89 | 1.28 |
+| turbo | 1280x704 | 8 | 20 | 2.29 | 1.70 | 1.67 | 1.12 |
+| turbo | 1536x1536 | 8 | 20 | 7.27 | 4.47 | 4.40 | 2.60 |
+| turbo | 2048x2048 | 8 | 5 | 16.37 | 9.65 | 9.35 | 9.55 |
 
 ### Multi-image edit latency (s, median)
 
-| Model | Workload | Steps | N | TP1 | TP2 | SP2 | SP4 | SP8 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| base | 1024x1024, 1 img | 20 | 10 | 8.14 | 5.21 | 5.21 | 3.55 | — |
-| base | 1024x1024, 2 img | 20 | 10 | 10.09 | 6.39 | 6.46 | 6.16 | — |
-| base | 1024x1024, 3 img | 20 | 10 | 12.13 | 7.74 | 7.93 | 7.11 | — |
-| base | 1024x1024, 4 img | 20 | 10 | 14.23 | 9.03 | 9.47 | 8.79 | — |
-| turbo | 1024x1024, 1 img | 8 | 10 | 3.77 | 2.66 | 2.88 | 2.10 | — |
-| turbo | 1024x1024, 2 img | 8 | 10 | 4.93 | 3.38 | 3.71 | 2.93 | — |
-| turbo | 1024x1024, 3 img | 8 | 10 | 6.17 | 4.39 | 4.76 | 3.78 | — |
-| turbo | 1024x1024, 4 img | 8 | 10 | 7.50 | 5.30 | 5.90 | 4.58 | — |
+| Model | Workload | Steps | N | TP1 | TP2 | SP2 | SP4 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| base | 1024x1024, 1 img | 20 | 10 | 8.14 | 5.21 | 5.21 | 3.55 |
+| base | 1024x1024, 2 img | 20 | 10 | 10.09 | 6.39 | 6.46 | 6.16 |
+| base | 1024x1024, 3 img | 20 | 10 | 12.13 | 7.74 | 7.93 | 7.11 |
+| base | 1024x1024, 4 img | 20 | 10 | 14.23 | 9.03 | 9.47 | 8.79 |
+| turbo | 1024x1024, 1 img | 8 | 10 | 3.77 | 2.66 | 2.88 | 2.10 |
+| turbo | 1024x1024, 2 img | 8 | 10 | 4.93 | 3.38 | 3.71 | 2.93 |
+| turbo | 1024x1024, 3 img | 8 | 10 | 6.17 | 4.39 | 4.76 | 3.78 |
+| turbo | 1024x1024, 4 img | 8 | 10 | 7.50 | 5.30 | 5.90 | 4.58 |
 
 ### base/turbo speedup (base median ÷ turbo median; >1 means turbo is faster)
 
-| Workload | Task | TP1 speedup | TP2 speedup | SP2 speedup | SP4 speedup | SP8 speedup |
-| --- | --- | --- | --- | --- | --- | --- |
-| 512x512 | Text-to-image | 2.28× | 2.05× | 1.95× | 1.80× | — |
-| 1024x1024 | Text-to-image | 2.34× | 2.16× | 2.14× | 1.97× | — |
-| 1280x704 | Text-to-image | 2.33× | 2.09× | 2.09× | 2.00× | — |
-| 1536x1536 | Text-to-image | 2.36× | 2.24× | 2.23× | 2.04× | — |
-| 1024x1024, 1 img | Multi-image edit | 2.16× | 1.96× | 1.81× | 1.69× | — |
-| 1024x1024, 2 img | Multi-image edit | 2.05× | 1.89× | 1.74× | 2.10× | — |
-| 1024x1024, 3 img | Multi-image edit | 1.97× | 1.76× | 1.66× | 1.88× | — |
-| 1024x1024, 4 img | Multi-image edit | 1.90× | 1.71× | 1.60× | 1.92× | — |
+| Workload | Task | TP1 speedup | TP2 speedup | SP2 speedup | SP4 speedup |
+| --- | --- | --- | --- | --- | --- |
+| 512x512 | Text-to-image | 2.28× | 2.05× | 1.95× | 1.80× |
+| 1024x1024 | Text-to-image | 2.34× | 2.16× | 2.14× | 1.97× |
+| 1280x704 | Text-to-image | 2.33× | 2.09× | 2.09× | 2.00× |
+| 1536x1536 | Text-to-image | 2.36× | 2.24× | 2.23× | 2.04× |
+| 2048x2048 | Text-to-image | 2.39× | 2.29× | 2.28× | 3.68× |
+| 1024x1024, 1 img | Multi-image edit | 2.16× | 1.96× | 1.81× | 1.69× |
+| 1024x1024, 2 img | Multi-image edit | 2.05× | 1.89× | 1.74× | 2.10× |
+| 1024x1024, 3 img | Multi-image edit | 1.97× | 1.76× | 1.66× | 1.88× |
+| 1024x1024, 4 img | Multi-image edit | 1.90× | 1.71× | 1.60× | 1.92× |
 
 ### TP1 ÷ TP2/SP speedup (>1 means multi-card is faster)
 
-| Model | Task | Workload | TP2 speedup | SP2 speedup | SP4 speedup | SP8 speedup |
-| --- | --- | --- | --- | --- | --- | --- |
-| base | Text-to-image | 512x512 | 1.30× | 1.28× | 1.25× | — |
-| base | Text-to-image | 1024x1024 | 1.56× | 1.57× | 2.51× | — |
-| base | Text-to-image | 1280x704 | 1.51× | 1.54× | 2.39× | — |
-| base | Text-to-image | 1536x1536 | 1.72× | 1.76× | 3.24× | — |
-| base | Multi-image edit | 1024x1024, 1 img | 1.56× | 1.56× | 2.30× | — |
-| base | Multi-image edit | 1024x1024, 2 img | 1.58× | 1.56× | 1.64× | — |
-| base | Multi-image edit | 1024x1024, 3 img | 1.57× | 1.53× | 1.71× | — |
-| base | Multi-image edit | 1024x1024, 4 img | 1.58× | 1.50× | 1.62× | — |
-| turbo | Text-to-image | 512x512 | 1.16× | 1.09× | 0.98× | — |
-| turbo | Text-to-image | 1024x1024 | 1.44× | 1.44× | 2.12× | — |
-| turbo | Text-to-image | 1280x704 | 1.35× | 1.37× | 2.05× | — |
-| turbo | Text-to-image | 1536x1536 | 1.63× | 1.65× | 2.79× | — |
-| turbo | Multi-image edit | 1024x1024, 1 img | 1.42× | 1.31× | 1.79× | — |
-| turbo | Multi-image edit | 1024x1024, 2 img | 1.46× | 1.33× | 1.68× | — |
-| turbo | Multi-image edit | 1024x1024, 3 img | 1.41× | 1.30× | 1.63× | — |
-| turbo | Multi-image edit | 1024x1024, 4 img | 1.42× | 1.27× | 1.64× | — |
+| Model | Task | Workload | TP2 speedup | SP2 speedup | SP4 speedup |
+| --- | --- | --- | --- | --- | --- |
+| base | Text-to-image | 512x512 | 1.30× | 1.28× | 1.25× |
+| base | Text-to-image | 1024x1024 | 1.56× | 1.57× | 2.51× |
+| base | Text-to-image | 1280x704 | 1.51× | 1.54× | 2.39× |
+| base | Text-to-image | 1536x1536 | 1.72× | 1.76× | 3.24× |
+| base | Text-to-image | 2048x2048 | 1.77× | 1.84× | 1.11× |
+| base | Multi-image edit | 1024x1024, 1 img | 1.56× | 1.56× | 2.30× |
+| base | Multi-image edit | 1024x1024, 2 img | 1.58× | 1.56× | 1.64× |
+| base | Multi-image edit | 1024x1024, 3 img | 1.57× | 1.53× | 1.71× |
+| base | Multi-image edit | 1024x1024, 4 img | 1.58× | 1.50× | 1.62× |
+| turbo | Text-to-image | 512x512 | 1.16× | 1.09× | 0.98× |
+| turbo | Text-to-image | 1024x1024 | 1.44× | 1.44× | 2.12× |
+| turbo | Text-to-image | 1280x704 | 1.35× | 1.37× | 2.05× |
+| turbo | Text-to-image | 1536x1536 | 1.63× | 1.65× | 2.79× |
+| turbo | Text-to-image | 2048x2048 | 1.70× | 1.75× | 1.71× |
+| turbo | Multi-image edit | 1024x1024, 1 img | 1.42× | 1.31× | 1.79× |
+| turbo | Multi-image edit | 1024x1024, 2 img | 1.46× | 1.33× | 1.68× |
+| turbo | Multi-image edit | 1024x1024, 3 img | 1.41× | 1.30× | 1.63× |
+| turbo | Multi-image edit | 1024x1024, 4 img | 1.42× | 1.27× | 1.64× |
 
 ### Memory usage (npu-smi baseline/peak)
 
@@ -337,6 +342,7 @@ that configuration.
 | base | sp2 | Text-to-image | 1024x1024 | 20 | 4.04 | 4.04 | 4.14 | 4.15 | 0.247 | 0 | 20 | 0 |
 | base | sp2 | Text-to-image | 1280x704 | 20 | 3.49 | 3.48 | 3.52 | 3.55 | 0.287 | 0 | 20 | 0 |
 | base | sp2 | Text-to-image | 1536x1536 | 20 | 9.80 | 9.80 | 9.89 | 9.91 | 0.102 | 0 | 20 | 0 |
+| base | sp2 | Text-to-image | 2048x2048 | 5 | 21.28 | 21.28 | 21.37 | 21.38 | 0.047 | 0 | 5 | 0 |
 | base | sp2 | Text-to-image | 512x512 | 20 | 1.37 | 1.38 | 1.46 | 1.51 | 0.727 | 0 | 20 | 0 |
 | base | sp4 | Text-to-image | 1024x1024 | 5 | 2.47 | 2.48 | 2.54 | 2.56 | 0.403 | 0 | 5 | 0 |
 | base | sp4 | Text-to-image | 1024x1024 | 5 | 5.62 | 5.62 | 5.68 | 5.69 | 0.178 | 0 | 5 | 0 |
@@ -347,6 +353,7 @@ that configuration.
 | base | sp4 | Text-to-image | 1024x1024 | 20 | 2.52 | 2.53 | 2.58 | 2.58 | 0.396 | 0 | 20 | 0 |
 | base | sp4 | Text-to-image | 1280x704 | 20 | 2.24 | 2.25 | 2.31 | 2.31 | 0.445 | 0 | 20 | 0 |
 | base | sp4 | Text-to-image | 1536x1536 | 20 | 5.31 | 5.32 | 5.39 | 5.42 | 0.188 | 0 | 20 | 0 |
+| base | sp4 | Text-to-image | 2048x2048 | 5 | 35.15 | 30.16 | 44.83 | 45.18 | 0.033 | 0 | 5 | 0 |
 | base | sp4 | Text-to-image | 512x512 | 20 | 1.40 | 1.40 | 1.50 | 1.50 | 0.714 | 0 | 20 | 0 |
 | base | tp1 | Text-to-image | 1024x1024 | 5 | 6.29 | 6.29 | 6.29 | 6.29 | 0.159 | 0 | 5 | 0 |
 | base | tp1 | Text-to-image | 1024x1024 | 5 | 15.35 | 15.35 | 15.35 | 15.35 | 0.065 | 0 | 5 | 0 |
@@ -357,6 +364,7 @@ that configuration.
 | base | tp1 | Text-to-image | 1024x1024 | 20 | 6.34 | 6.34 | 6.34 | 6.34 | 0.158 | 0 | 20 | 0 |
 | base | tp1 | Text-to-image | 1280x704 | 20 | 5.35 | 5.35 | 5.36 | 5.36 | 0.187 | 0 | 20 | 0 |
 | base | tp1 | Text-to-image | 1536x1536 | 20 | 17.19 | 17.18 | 17.20 | 17.20 | 0.058 | 0 | 20 | 0 |
+| base | tp1 | Text-to-image | 2048x2048 | 5 | 39.06 | 39.06 | 39.07 | 39.07 | 0.026 | 0 | 5 | 0 |
 | base | tp1 | Text-to-image | 512x512 | 20 | 1.75 | 1.75 | 1.75 | 1.75 | 0.572 | 0 | 20 | 0 |
 | base | tp2 | Text-to-image | 1024x1024 | 5 | 4.00 | 4.02 | 4.08 | 4.08 | 0.249 | 0 | 5 | 0 |
 | base | tp2 | Text-to-image | 1024x1024 | 5 | 9.37 | 9.38 | 9.40 | 9.41 | 0.107 | 0 | 5 | 0 |
@@ -367,6 +375,7 @@ that configuration.
 | base | tp2 | Text-to-image | 1024x1024 | 20 | 4.06 | 4.06 | 4.13 | 4.17 | 0.247 | 0 | 20 | 0 |
 | base | tp2 | Text-to-image | 1280x704 | 20 | 3.55 | 3.56 | 3.63 | 3.64 | 0.281 | 0 | 20 | 0 |
 | base | tp2 | Text-to-image | 1536x1536 | 20 | 9.99 | 9.99 | 10.09 | 10.09 | 0.100 | 0 | 20 | 0 |
+| base | tp2 | Text-to-image | 2048x2048 | 5 | 22.09 | 22.05 | 22.13 | 22.14 | 0.045 | 0 | 5 | 0 |
 | base | tp2 | Text-to-image | 512x512 | 20 | 1.35 | 1.36 | 1.44 | 1.45 | 0.735 | 0 | 20 | 0 |
 | turbo | sp2 | Text-to-image | 1024x1024 | 5 | 1.84 | 1.84 | 1.89 | 1.89 | 0.543 | 0 | 5 | 0 |
 | turbo | sp2 | Multi-image edit | 1024x1024, 1 img | 10 | 2.88 | 2.87 | 2.91 | 2.92 | 0.349 | 0 | 10 | 0 |
@@ -376,6 +385,7 @@ that configuration.
 | turbo | sp2 | Text-to-image | 1024x1024 | 20 | 1.89 | 1.89 | 1.96 | 1.97 | 0.530 | 0 | 20 | 0 |
 | turbo | sp2 | Text-to-image | 1280x704 | 20 | 1.67 | 1.67 | 1.71 | 1.71 | 0.600 | 0 | 20 | 0 |
 | turbo | sp2 | Text-to-image | 1536x1536 | 20 | 4.40 | 4.40 | 4.50 | 4.51 | 0.227 | 0 | 20 | 0 |
+| turbo | sp2 | Text-to-image | 2048x2048 | 5 | 9.35 | 9.35 | 9.46 | 9.48 | 0.107 | 0 | 5 | 0 |
 | turbo | sp2 | Text-to-image | 512x512 | 20 | 0.70 | 0.71 | 0.79 | 0.79 | 1.410 | 0 | 20 | 0 |
 | turbo | sp4 | Text-to-image | 1024x1024 | 5 | 1.22 | 1.22 | 1.24 | 1.24 | 0.817 | 0 | 5 | 0 |
 | turbo | sp4 | Multi-image edit | 1024x1024, 1 img | 10 | 2.10 | 2.10 | 2.17 | 2.18 | 0.477 | 0 | 10 | 0 |
@@ -385,6 +395,7 @@ that configuration.
 | turbo | sp4 | Text-to-image | 1024x1024 | 20 | 1.28 | 1.29 | 1.36 | 1.38 | 0.777 | 0 | 20 | 0 |
 | turbo | sp4 | Text-to-image | 1280x704 | 20 | 1.12 | 1.12 | 1.17 | 1.18 | 0.893 | 0 | 20 | 0 |
 | turbo | sp4 | Text-to-image | 1536x1536 | 20 | 2.60 | 2.60 | 2.65 | 2.65 | 0.385 | 0 | 20 | 0 |
+| turbo | sp4 | Text-to-image | 2048x2048 | 5 | 9.55 | 8.69 | 10.11 | 10.17 | 0.115 | 0 | 5 | 0 |
 | turbo | sp4 | Text-to-image | 512x512 | 20 | 0.78 | 0.78 | 0.88 | 0.90 | 1.285 | 0 | 20 | 0 |
 | turbo | tp1 | Text-to-image | 1024x1024 | 5 | 2.67 | 2.67 | 2.67 | 2.67 | 0.375 | 0 | 5 | 0 |
 | turbo | tp1 | Multi-image edit | 1024x1024, 1 img | 10 | 3.77 | 3.77 | 3.77 | 3.77 | 0.265 | 0 | 10 | 0 |
@@ -394,6 +405,7 @@ that configuration.
 | turbo | tp1 | Text-to-image | 1024x1024 | 20 | 2.71 | 2.71 | 2.72 | 2.72 | 0.369 | 0 | 20 | 0 |
 | turbo | tp1 | Text-to-image | 1280x704 | 20 | 2.29 | 2.29 | 2.30 | 2.30 | 0.436 | 0 | 20 | 0 |
 | turbo | tp1 | Text-to-image | 1536x1536 | 20 | 7.27 | 7.27 | 7.28 | 7.28 | 0.138 | 0 | 20 | 0 |
+| turbo | tp1 | Text-to-image | 2048x2048 | 5 | 16.37 | 16.36 | 16.38 | 16.38 | 0.061 | 0 | 5 | 0 |
 | turbo | tp1 | Text-to-image | 512x512 | 20 | 0.77 | 0.77 | 0.77 | 0.77 | 1.306 | 0 | 20 | 0 |
 | turbo | tp2 | Text-to-image | 1024x1024 | 5 | 1.87 | 1.87 | 1.88 | 1.88 | 0.536 | 0 | 5 | 0 |
 | turbo | tp2 | Multi-image edit | 1024x1024, 1 img | 10 | 2.66 | 2.65 | 2.70 | 2.72 | 0.377 | 0 | 10 | 0 |
@@ -403,6 +415,7 @@ that configuration.
 | turbo | tp2 | Text-to-image | 1024x1024 | 20 | 1.88 | 1.88 | 1.92 | 1.92 | 0.533 | 0 | 20 | 0 |
 | turbo | tp2 | Text-to-image | 1280x704 | 20 | 1.70 | 1.69 | 1.76 | 1.77 | 0.593 | 0 | 20 | 0 |
 | turbo | tp2 | Text-to-image | 1536x1536 | 20 | 4.47 | 4.46 | 4.50 | 4.52 | 0.224 | 0 | 20 | 0 |
+| turbo | tp2 | Text-to-image | 2048x2048 | 5 | 9.65 | 9.61 | 9.74 | 9.75 | 0.104 | 0 | 5 | 0 |
 | turbo | tp2 | Text-to-image | 512x512 | 20 | 0.66 | 0.67 | 0.72 | 0.75 | 1.501 | 0 | 20 | 0 |
 
 
@@ -415,7 +428,7 @@ that configuration.
 - **Memory**: the NPU response does not provide `usage.peak_memory_mb`; the
   detail column cannot support memory claims. Use the `npu-smi` baseline/peak
   method described in Reproducibility.
-- **2048² extreme tier**: run separately with `EXTREME=1`, without re-running the regular matrix; TP1/TP2 may fail on memory, failed records stay out of the tables, and memory comes from `npu-smi` baseline/peak.
+- **2048² extreme tier**: run separately with `EXTREME=1`. All four profiles completed; base was slower on SP4 than on TP2/SP2 (35.15 s vs 22.09/21.28 s), while turbo stayed close (9.35–9.65 s), so TP2/SP2 are preferable at 2048². Memory comes from `npu-smi` baseline/peak.
 - **Limits**: single machine, single measurement session, shared host;
   differences below about 5% are noise, especially the 512² four-card cell.
 - **Record selection**: raw results include multiple days and pre-fix runs; the

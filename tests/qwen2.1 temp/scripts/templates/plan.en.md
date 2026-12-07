@@ -212,7 +212,7 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
 - **Memory**: the NPU response does not provide `usage.peak_memory_mb`; the
   detail column cannot support memory claims. Use the `npu-smi` baseline/peak
   method described in Reproducibility.
-- **2048² extreme tier**: run separately with `EXTREME=1`, without re-running the regular matrix; TP1/TP2 may fail on memory, failed records stay out of the tables, and memory comes from `npu-smi` baseline/peak.
+- **2048² extreme tier**: run separately with `EXTREME=1`. All four profiles completed; base was slower on SP4 than on TP2/SP2 (35.15 s vs 22.09/21.28 s), while turbo stayed close (9.35–9.65 s), so TP2/SP2 are preferable at 2048². Memory comes from `npu-smi` baseline/peak.
 - **Limits**: single machine, single measurement session, shared host;
   differences below about 5% are noise, especially the 512² four-card cell.
 - **Record selection**: raw results include multiple days and pre-fix runs; the

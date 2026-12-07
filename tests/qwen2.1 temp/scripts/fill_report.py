@@ -38,7 +38,7 @@ DEFAULT_CONFIGS = CAMPAIGN / "configs"
 DEFAULT_RESULTS = CAMPAIGN / "results"
 DEFAULT_REPORT_DIR = CAMPAIGN / "docs"
 
-RUN_NAME_RE = re.compile(r"_((?:tp1|tp2|sp\d+))_(t2i|edit)$")
+RUN_NAME_RE = re.compile(r"_((?:tp1|tp2|sp\d+))_(t2i|edit)(?:_2048)?$")
 
 STRINGS: dict[str, dict[str, Any]] = {
     "zh": {
