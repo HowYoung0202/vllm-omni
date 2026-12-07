@@ -49,7 +49,8 @@ STRINGS: dict[str, dict[str, Any]] = {
         "env": "## 实测环境",
         "env_headers": ["机器", "硬件", "镜像", "vllm-omni tag", "commit", "CANN", "torch_npu", "测量时间"],
         "latency": "## {task}时延 · {par}（秒，中位数）",
-        "merged_latency": "## 文生图与多图编辑时延（秒，中位数）",
+        "t2i_latency": "## 文生图时延（秒，中位数）",
+        "edit_latency": "## 多图编辑时延（秒，中位数）",
         "model_col": "模型",
         "task_col": "任务",
         "steps_col": "步数",
@@ -100,7 +101,8 @@ STRINGS: dict[str, dict[str, Any]] = {
         "env": "## Measured environment",
         "env_headers": ["Machine", "Hardware", "Image", "vllm-omni tag", "commit", "CANN", "torch_npu", "Collected at"],
         "latency": "## {task} latency · {par} (s, median)",
-        "merged_latency": "## Text-to-image and multi-image edit latency (s, median)",
+        "t2i_latency": "## Text-to-image latency (s, median)",
+        "edit_latency": "## Multi-image edit latency (s, median)",
         "model_col": "Model",
         "task_col": "Task",
         "steps_col": "Steps",
@@ -406,12 +408,12 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
     table_pars = [p for p in pars if p != "tp1+step_exec"]
     if table_pars:
         columns = [(m, p) for p in table_pars for m in (machines if multi else [machines[0]])]
-        header = [s["model_col"], s["task_col"], s["workload"], s["steps_col"]] + [
+        header = [s["model_col"], s["workload"], s["steps_col"]] + [
             f"{m.upper()} {p.upper()}" if multi else p.upper() for m, p in columns
         ]
-        rows = []
-        for model in models:
-            for task in tasks:
+        for task in tasks:
+            rows = []
+            for model in models:
                 workloads = canonical_order(
                     {k[2] for k in expected if k[0] == model and expected[k]["task"] == task and "@c" not in k[2]}
                 )
@@ -427,11 +429,11 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
                     imgs = re.search(r"edit_([0-9]+)img", w)
                     if imgs:
                         label = f"{w} ({meta.get('resolution', '')}, {imgs.group(1)} img)"
-                    rows.append([model, task_label[task], label, str(meta.get("steps") or "")] + cells)
-        out.append(s["merged_latency"])
-        out.append("")
-        out.append(md_table(header, rows) if rows else s["no_data"])
-        out.append("")
+                    rows.append([model, label, str(meta.get("steps") or "")] + cells)
+            out.append(s["t2i_latency"] if task == "t2i" else s["edit_latency"])
+            out.append("")
+            out.append(md_table(header, rows) if rows else s["no_data"])
+            out.append("")
 
     ratio_rows = []
     for par in pars:

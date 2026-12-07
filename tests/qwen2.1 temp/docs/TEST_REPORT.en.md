@@ -1,6 +1,6 @@
 # Qwen-Image-2.1 / 2.1-Turbo performance — Ascend NPU A3
 
-> Serving latency, throughput, and scaling for text-to-image and multi-image edit on one 8-card Ascend node · measured on A3 with vLLM-Omni v0.34.0 (generated 2026-12-07 16:17:41)
+> Serving latency, throughput, and scaling for text-to-image and multi-image edit on one 8-card Ascend node · measured on A3 with vLLM-Omni v0.34.0 (generated 2026-12-07 16:21:48)
 
 ## Summary
 
@@ -148,29 +148,34 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
 | --- | --- | --- | --- | --- | --- | --- |
 | 910 | quay.io/ascend/vllm-omni:v0.34.0-a3 | v0.34.0 | 06a28821a7f7 | CANN 9.3.0 | 2.10.0.post7 | 2026-12-07 |
 
-### Text-to-image and multi-image edit latency (s, median)
+### Text-to-image latency (s, median)
 
-| Model | Task | Workload | Steps | TP1 | TP2 | SP2 | SP4 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| base | Text-to-image | anchor_1024_teapot (1024x1024) | 20 | 6.29 | 4.00 | 3.98 | 2.47 |
-| base | Text-to-image | anchor_1024_teapot_steps50 (1024x1024) | 50 | 15.35 | 9.37 | 9.39 | 5.62 |
-| base | Text-to-image | t2i_512_square (512x512) | 20 | 1.75 | 1.35 | 1.37 | 1.40 |
-| base | Text-to-image | t2i_1024_square (1024x1024) | 20 | 6.34 | 4.06 | 4.04 | 2.52 |
-| base | Text-to-image | t2i_1280x704_banner (1280x704) | 20 | 5.35 | 3.55 | 3.49 | 2.24 |
-| base | Text-to-image | t2i_1536_square (1536x1536) | 20 | 17.19 | 9.99 | 9.80 | 5.31 |
-| base | Multi-image edit | edit_1img_1024 (1024x1024, 1 img) | 20 | 8.14 | 5.21 | 5.21 | 3.55 |
-| base | Multi-image edit | edit_2img_1024 (1024x1024, 2 img) | 20 | 10.09 | 6.39 | 6.46 | 6.16 |
-| base | Multi-image edit | edit_3img_1024 (1024x1024, 3 img) | 20 | 12.13 | 7.74 | 7.93 | 7.11 |
-| base | Multi-image edit | edit_4img_1024 (1024x1024, 4 img) | 20 | 14.23 | 9.03 | 9.47 | 8.79 |
-| turbo | Text-to-image | anchor_1024_teapot (1024x1024) | 8 | 2.67 | 1.87 | 1.84 | 1.22 |
-| turbo | Text-to-image | t2i_512_square (512x512) | 8 | 0.77 | 0.66 | 0.70 | 0.78 |
-| turbo | Text-to-image | t2i_1024_square (1024x1024) | 8 | 2.71 | 1.88 | 1.89 | 1.28 |
-| turbo | Text-to-image | t2i_1280x704_banner (1280x704) | 8 | 2.29 | 1.70 | 1.67 | 1.12 |
-| turbo | Text-to-image | t2i_1536_square (1536x1536) | 8 | 7.27 | 4.47 | 4.40 | 2.60 |
-| turbo | Multi-image edit | edit_1img_1024 (1024x1024, 1 img) | 8 | 3.77 | 2.66 | 2.88 | 2.10 |
-| turbo | Multi-image edit | edit_2img_1024 (1024x1024, 2 img) | 8 | 4.93 | 3.38 | 3.71 | 2.93 |
-| turbo | Multi-image edit | edit_3img_1024 (1024x1024, 3 img) | 8 | 6.17 | 4.39 | 4.76 | 3.78 |
-| turbo | Multi-image edit | edit_4img_1024 (1024x1024, 4 img) | 8 | 7.50 | 5.30 | 5.90 | 4.58 |
+| Model | Workload | Steps | TP1 | TP2 | SP2 | SP4 |
+| --- | --- | --- | --- | --- | --- | --- |
+| base | anchor_1024_teapot (1024x1024) | 20 | 6.29 | 4.00 | 3.98 | 2.47 |
+| base | anchor_1024_teapot_steps50 (1024x1024) | 50 | 15.35 | 9.37 | 9.39 | 5.62 |
+| base | t2i_512_square (512x512) | 20 | 1.75 | 1.35 | 1.37 | 1.40 |
+| base | t2i_1024_square (1024x1024) | 20 | 6.34 | 4.06 | 4.04 | 2.52 |
+| base | t2i_1280x704_banner (1280x704) | 20 | 5.35 | 3.55 | 3.49 | 2.24 |
+| base | t2i_1536_square (1536x1536) | 20 | 17.19 | 9.99 | 9.80 | 5.31 |
+| turbo | anchor_1024_teapot (1024x1024) | 8 | 2.67 | 1.87 | 1.84 | 1.22 |
+| turbo | t2i_512_square (512x512) | 8 | 0.77 | 0.66 | 0.70 | 0.78 |
+| turbo | t2i_1024_square (1024x1024) | 8 | 2.71 | 1.88 | 1.89 | 1.28 |
+| turbo | t2i_1280x704_banner (1280x704) | 8 | 2.29 | 1.70 | 1.67 | 1.12 |
+| turbo | t2i_1536_square (1536x1536) | 8 | 7.27 | 4.47 | 4.40 | 2.60 |
+
+### Multi-image edit latency (s, median)
+
+| Model | Workload | Steps | TP1 | TP2 | SP2 | SP4 |
+| --- | --- | --- | --- | --- | --- | --- |
+| base | edit_1img_1024 (1024x1024, 1 img) | 20 | 8.14 | 5.21 | 5.21 | 3.55 |
+| base | edit_2img_1024 (1024x1024, 2 img) | 20 | 10.09 | 6.39 | 6.46 | 6.16 |
+| base | edit_3img_1024 (1024x1024, 3 img) | 20 | 12.13 | 7.74 | 7.93 | 7.11 |
+| base | edit_4img_1024 (1024x1024, 4 img) | 20 | 14.23 | 9.03 | 9.47 | 8.79 |
+| turbo | edit_1img_1024 (1024x1024, 1 img) | 8 | 3.77 | 2.66 | 2.88 | 2.10 |
+| turbo | edit_2img_1024 (1024x1024, 2 img) | 8 | 4.93 | 3.38 | 3.71 | 2.93 |
+| turbo | edit_3img_1024 (1024x1024, 3 img) | 8 | 6.17 | 4.39 | 4.76 | 3.78 |
+| turbo | edit_4img_1024 (1024x1024, 4 img) | 8 | 7.50 | 5.30 | 5.90 | 4.58 |
 
 ### base/turbo speedup (base median ÷ turbo median; >1 means turbo is faster)
 
