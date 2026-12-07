@@ -1,6 +1,6 @@
 # Qwen-Image-2.1 / 2.1-Turbo 性能测试 — Ascend NPU A3
 
-> 单机 8 卡昇腾 NPU 上文生图与多图编辑的时延、吞吐与伸缩参考 · 实测：A3，vLLM-Omni v0.34.0（报告生成于 2026-12-07 16:37:12）
+> 单机 8 卡昇腾 NPU 上文生图与多图编辑的时延、吞吐与伸缩参考 · 实测：A3，vLLM-Omni v0.34.0（报告生成于 2026-12-07 16:41:37）
 
 ## Summary
 
@@ -90,7 +90,16 @@ vllm serve /data/models/Qwen-Image-2.1-Turbo --omni --host 0.0.0.0 --port 8091 \
   --num-gpus 1 --enforce-eager --trust-remote-code
 
 # TP2（2 卡张量并行）
-vllm serve /data/models/Qwen-Image-2.1-Turbo --omni --host 0.0.0.0 --port 8091 \n  --served-model-name Qwen/Qwen-Image-2.1-Turbo \n  --num-gpus 2 --tensor-parallel-size 2 \n  --enforce-eager --trust-remote-code
+vllm serve /data/models/Qwen-Image-2.1-Turbo --omni --host 0.0.0.0 --port 8091 \
+  --served-model-name Qwen/Qwen-Image-2.1-Turbo \
+  --num-gpus 2 --tensor-parallel-size 2 \
+  --enforce-eager --trust-remote-code
+
+# SP2（2 卡 Ulysses）
+vllm serve /data/models/Qwen-Image-2.1-Turbo --omni --host 0.0.0.0 --port 8091 \
+  --served-model-name Qwen/Qwen-Image-2.1-Turbo \
+  --num-gpus 2 --ulysses-degree 2 --ulysses-mode strict \
+  --enforce-eager --trust-remote-code
 
 # SP4（Ulysses；按卡数替换 degree 与 num-gpus）
 vllm serve /data/models/Qwen-Image-2.1-Turbo --omni --host 0.0.0.0 --port 8091 \

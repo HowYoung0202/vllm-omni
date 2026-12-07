@@ -89,7 +89,16 @@ vllm serve /data/models/Qwen-Image-2.1-Turbo --omni --host 0.0.0.0 --port 8091 \
   --num-gpus 1 --enforce-eager --trust-remote-code
 
 # TP2 (2-card tensor parallel)
-vllm serve /data/models/Qwen-Image-2.1-Turbo --omni --host 0.0.0.0 --port 8091 \n  --served-model-name Qwen/Qwen-Image-2.1-Turbo \n  --num-gpus 2 --tensor-parallel-size 2 \n  --enforce-eager --trust-remote-code
+vllm serve /data/models/Qwen-Image-2.1-Turbo --omni --host 0.0.0.0 --port 8091 \
+  --served-model-name Qwen/Qwen-Image-2.1-Turbo \
+  --num-gpus 2 --tensor-parallel-size 2 \
+  --enforce-eager --trust-remote-code
+
+# SP2 (2-card Ulysses)
+vllm serve /data/models/Qwen-Image-2.1-Turbo --omni --host 0.0.0.0 --port 8091 \
+  --served-model-name Qwen/Qwen-Image-2.1-Turbo \
+  --num-gpus 2 --ulysses-degree 2 --ulysses-mode strict \
+  --enforce-eager --trust-remote-code
 
 # SP4 (Ulysses; change degree and num-gpus with the card count)
 vllm serve /data/models/Qwen-Image-2.1-Turbo --omni --host 0.0.0.0 --port 8091 \
