@@ -38,7 +38,7 @@ DEFAULT_CONFIGS = CAMPAIGN / "configs"
 DEFAULT_RESULTS = CAMPAIGN / "results"
 DEFAULT_REPORT_DIR = CAMPAIGN / "docs"
 
-RUN_NAME_RE = re.compile(r"_((?:tp1|sp\d+))_(t2i|edit)$")
+RUN_NAME_RE = re.compile(r"_((?:tp1|tp2|sp\d+))_(t2i|edit)$")
 
 STRINGS: dict[str, dict[str, Any]] = {
     "zh": {
@@ -214,10 +214,7 @@ def flatten(machine: str, rec: dict) -> dict | None:
     params = rec.get("benchmark_params") or {}
     name = str(params.get("name", ""))
     conc = params.get("max-concurrency")
-    if params.get("request-rate") == "inf" and conc is not None:
-        workload = f"{name}@c{conc}"
-    else:
-        workload = name
+    workload = name
     res = rec.get("result") or {}
 
     def f(key):
@@ -230,6 +227,7 @@ def flatten(machine: str, rec: dict) -> dict | None:
         "par": par,
         "task": "i2i" if str(rec.get("Task")) == "i2i" else "t2i",
         "workload": workload,
+        "conc": conc,
         "n": params.get("num-prompts"),
         "median": f("latency_median"),
         "mean": f("latency_mean"),
@@ -250,7 +248,9 @@ def is_valid(row: dict | None) -> bool:
     return row is not None and (row.get("failed") or 0) == 0 and (row.get("completed") or 0) > 0
 
 
-def load_actual(machines: list[str], results_root: Path) -> dict[tuple[str, str, str, str], dict]:
+def load_actual(
+    machines: list[str], results_root: Path, expected: dict[tuple[str, str, str], dict]
+) -> dict[tuple[str, str, str, str], dict]:
     actual: dict[tuple[str, str, str, str], dict] = {}
     for machine in machines:
         raw = results_root / machine / "raw"
@@ -261,7 +261,12 @@ def load_actual(machines: list[str], results_root: Path) -> dict[tuple[str, str,
                 row = flatten(machine, rec)
                 if row is None:
                     continue
-                key = (row["machine"], row["model"], row["par"], row["workload"])
+                model, par, workload = row["model"], row["par"], row["workload"]
+                if (model, par, workload) in expected:
+                    workload = workload
+                elif (model, par, f"{workload}@c{row.get('conc')}") in expected:
+                    workload = f"{workload}@c{row.get('conc')}"
+                key = (row["machine"], model, par, workload)
                 prev = actual.get(key)
                 if prev is None:
                     actual[key] = row
@@ -578,7 +583,7 @@ def main() -> None:
     machines = [m.strip().lower() for m in args.machines.split(",") if m.strip()]
     machine_configs = [args.results_root / m / "configs" for m in machines]
     expected = expected_cells(args.configs_dir, machine_configs)
-    actual = load_actual(machines, args.results_root)
+    actual = load_actual(machines, args.results_root, expected)
     actual = {key: row for key, row in actual.items() if (key[1], key[2], key[3]) in expected}
     envs = read_environment(machines, args.results_root, actual)
 
