@@ -59,7 +59,7 @@ inputs with `--dataset custom --dataset-path <jsonl>` (edit rows must carry
 | Image | `quay.io/ascend/vllm-omni:v0.34.0-a3` |
 | OS | Ubuntu from the image |
 | vLLM / vLLM-Ascend | 0.34.0 (in the image) |
-| vLLM-Omni | v0.34.0 (upstream `vllm-project/vllm-omni` tag `v0.34.0`, commit `06a28821a`); runtime code unchanged, the test branch `qwen21-npu-perf-v034` only adds the test package and perf-runner changes |
+| vLLM-Omni | v0.34.0 (upstream `vllm-project/vllm-omni` tag `v0.34.0`, commit `06a28821a`) |
 | Runtime | CANN 9.3.0, `torch_npu` 2.10.0.post7, PyTorch 2.10.0+cpu, `triton_ascend` 3.6.0.post2 |
 | Driver | Ascend HDK 25.5.0 |
 | Environment | `VLLM_WORKER_MULTIPROC_METHOD=spawn`, `PYTORCH_NPU_ALLOC_CONF=expandable_segments:True` |
