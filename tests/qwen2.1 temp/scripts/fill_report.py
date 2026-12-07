@@ -56,6 +56,7 @@ STRINGS: dict[str, dict[str, Any]] = {
         "steps_col": "步数",
         "workload": "负载",
         "ratio_col": "加速比",
+        "speedup_suffix": "加速比",
         "ratio": "## base/turbo 加速比（base 中位数 ÷ turbo 中位数，>1 表示 turbo 更快）",
         "par_ratio": "## TP1 ÷ TP2/SP 加速比（>1 表示多卡更快）",
         "config": "配置",
@@ -108,6 +109,7 @@ STRINGS: dict[str, dict[str, Any]] = {
         "steps_col": "Steps",
         "workload": "Workload",
         "ratio_col": "Speedup",
+        "speedup_suffix": "speedup",
         "ratio": "## base/turbo speedup (base median ÷ turbo median; >1 means turbo is faster)",
         "par_ratio": "## TP1 ÷ TP2/SP speedup (>1 means multi-card is faster)",
         "config": "Config",
@@ -444,74 +446,76 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
             out.append(md_table(header, rows) if rows else s["no_data"])
             out.append("")
 
+    ratio_pars = [p for p in pars if p != "tp1+step_exec"]
+    ratio_columns = [(m, p) for p in ratio_pars for m in (machines if multi else [machines[0]])]
+    ratio_header = [s["workload"], s["task_col"]] + [
+        f"{m.upper()} {p.upper()} {s['speedup_suffix']}" if multi else f"{p.upper()} {s['speedup_suffix']}"
+        for m, p in ratio_columns
+    ]
     ratio_rows = []
-    for par in pars:
-        for task in tasks:
-            workloads = canonical_order(
-                {k[2] for k in expected if k[1] == par and expected[k]["task"] == task and "@c" not in k[2]}
-            )
-            for w in workloads:
-                if w.startswith("anchor_"):
-                    continue
-                meta = next(
-                    (expected[(model, par, w)] for model in models if (model, par, w) in expected),
-                    {},
-                )
-                cells = []
-                for machine in machines:
-                    b = actual.get((machine, "base", par, w))
-                    t = actual.get((machine, "turbo", par, w))
-                    b_ok = b if is_valid(b) else None
-                    t_ok = t if is_valid(t) else None
-                    cells.append(fmt_ratio(b_ok and b_ok["median"], t_ok and t_ok["median"]))
-                if all(c == "—" for c in cells):
-                    continue
-                ratio_rows.append([f"{par} · {load_label(w, meta)}", task_label[task]] + cells)
+    for task in tasks:
+        workloads = canonical_order(
+            {
+                k[2]
+                for k in expected
+                if expected[k]["task"] == task and "@c" not in k[2] and not k[2].startswith("anchor_")
+            }
+        )
+        for w in workloads:
+            meta = next((v for k, v in expected.items() if k[2] == w and v["task"] == task), {})
+            cells = []
+            for m, p in ratio_columns:
+                b = actual.get((m, "base", p, w))
+                t = actual.get((m, "turbo", p, w))
+                b_ok = b if is_valid(b) else None
+                t_ok = t if is_valid(t) else None
+                cells.append(fmt_ratio(b_ok and b_ok["median"], t_ok and t_ok["median"]))
+            if all(c == "—" for c in cells):
+                continue
+            ratio_rows.append([load_label(w, meta), task_label[task]] + cells)
     out.append(s["ratio"])
     out.append("")
-    if multi:
-        ratio_table = md_table([s["workload"], s["task_col"]] + [m.upper() for m in machines], ratio_rows)
-    else:
-        ratio_table = md_table(
-            [s["workload"], s["task_col"], s["ratio_col"]],
-            [row[:3] for row in ratio_rows],
-        )
-    out.append(ratio_table if ratio_rows else s["no_data"])
+    out.append(md_table(ratio_header, ratio_rows) if ratio_rows else s["no_data"])
     out.append("")
 
     sp_pars = [p for p in pars if p.startswith("sp") or (p.startswith("tp") and p != "tp1")]
     if sp_pars:
+        tp_columns = [(m, p) for p in sp_pars for m in (machines if multi else [machines[0]])]
+        tp_header = [s["model_col"], s["task_col"], s["workload"]] + [
+            f"{m.upper()} {p.upper()} {s['speedup_suffix']}" if multi else f"{p.upper()} {s['speedup_suffix']}"
+            for m, p in tp_columns
+        ]
         rows = []
         for model in models:
             for task in tasks:
-                for sp in sp_pars:
-                    workloads = canonical_order(
-                        {k[2] for k in expected if k[1] == sp and expected[k]["task"] == task and "@c" not in k[2]}
+                workloads = canonical_order(
+                    {
+                        k[2]
+                        for k in expected
+                        if k[0] == model
+                        and expected[k]["task"] == task
+                        and "@c" not in k[2]
+                        and not k[2].startswith("anchor_")
+                    }
+                )
+                for w in workloads:
+                    meta = next(
+                        (expected[(model, p, w)] for p in sp_pars if (model, p, w) in expected),
+                        {},
                     )
-                    for w in workloads:
-                        if w.startswith("anchor_"):
-                            continue
-                        meta = expected.get((model, "tp1", w), {})
-                        cells = []
-                        for machine in machines:
-                            a = actual.get((machine, model, "tp1", w))
-                            b = actual.get((machine, model, sp, w))
-                            a_ok = a if is_valid(a) else None
-                            b_ok = b if is_valid(b) else None
-                            cells.append(fmt_ratio(a_ok and a_ok["median"], b_ok and b_ok["median"]))
-                        if all(c == "—" for c in cells):
-                            continue
-                        rows.append([f"{model} · {sp.upper()} · {load_label(w, meta)}", task_label[task]] + cells)
+                    cells = []
+                    for m, p in tp_columns:
+                        a = actual.get((m, model, "tp1", w))
+                        b = actual.get((m, model, p, w))
+                        a_ok = a if is_valid(a) else None
+                        b_ok = b if is_valid(b) else None
+                        cells.append(fmt_ratio(a_ok and a_ok["median"], b_ok and b_ok["median"]))
+                    if all(c == "—" for c in cells):
+                        continue
+                    rows.append([model, task_label[task], load_label(w, meta)] + cells)
         out.append(s["par_ratio"])
         out.append("")
-        if multi:
-            par_table = md_table([s["config"], s["task_col"]] + [m.upper() for m in machines], rows)
-        else:
-            par_table = md_table(
-                [s["config"], s["task_col"], s["ratio_col"]],
-                [row[:3] for row in rows],
-            )
-        out.append(par_table if rows else s["no_data"])
+        out.append(md_table(tp_header, rows) if rows else s["no_data"])
         out.append("")
 
     sweep_workloads = canonical_order({k[2] for k in expected if "@c" in k[2]})
