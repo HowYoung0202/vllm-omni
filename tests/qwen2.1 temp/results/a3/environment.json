@@ -3,10 +3,10 @@
   "image": "quay.io/ascend/vllm-omni:v0.34.0-a3",
   "collected_at": "2026-12-04T08:09:11Z",
   "hostname": "35bbb3a2b583",
-  "vllm_omni_commit": "c6d3de789ee31529f63409f25c7876b503651a58",
-  "vllm_omni_tag": "untagged",
+  "vllm_omni_commit": "19da6e964b4c8fe6c88de35e4dabe315747cecf2",
+  "vllm_omni_tag": "v0.34.0",
   "driver_version": "Version=25.5.0\nascendhal_version=7.35.23\naicpu_version=1.0\ntdt_version=1.0\nlog_version=1.0\nprof_version=2.0\ndvppkernels_version=1.1\ntsfw_version=1.0\nInnerversion=V100R001C23SPC005B219\ncompatible_version=[V100R001C19],[V100R001C20],[V100R001C21],[V100R001C22],[V100R001C23]\ncompatible_version_fw=[7.0.0,8.9.9]\npackage_version=25.5.0",
-  "cann_version": null,
+  "cann_version": "CANN 9.3.0",
   "torch_npu": "2.10.0.post7",
   "torch": "2.10.0+cpu",
   "pip_versions": {
@@ -30,5 +30,7 @@
     "torchvision": "0.25.0+cpu",
     "triton": "3.6.0",
     "triton_ascend": "3.6.0.post2"
-  }
+  },
+  "vllm_omni_branch": "qwen21-npu-perf-v034",
+  "measured_at": "2026-12-07"
 }

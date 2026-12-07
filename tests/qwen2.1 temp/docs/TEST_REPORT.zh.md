@@ -1,6 +1,6 @@
 # Qwen-Image-2.1 / 2.1-Turbo 性能测试 — Ascend NPU A3
 
-> 单机 8 卡昇腾 NPU 上文生图与多图编辑的时延、吞吐与伸缩参考 · 实测：A3，vLLM-Omni v0.34.0（报告生成于 2026-12-07 15:45:53）
+> 单机 8 卡昇腾 NPU 上文生图与多图编辑的时延、吞吐与伸缩参考 · 实测：A3，vLLM-Omni v0.34.0（报告生成于 2026-12-07 15:49:11）
 
 ## Summary
 
@@ -60,8 +60,9 @@ prompt、原始结果与自动化编排属于内部测试包，不随仓库同�
 | 镜像 | `quay.io/ascend/vllm-omni:v0.34.0-a3` |
 | OS | 镜像自带 Ubuntu |
 | vLLM / vLLM-Ascend | 0.34.0（镜像内） |
-| vLLM-Omni | v0.34.0（源码 tag；实测 commit 见 Benchmarks 的实测环境） |
-| 运行时 | CANN、`torch_npu`（版本见实测环境） |
+| vLLM-Omni | v0.34.0 源码基线（测试分支 `qwen21-npu-perf-v034`；测量 commit `19da6e964`） |
+| 运行时 | CANN 9.3.0、`torch_npu` 2.10.0.post7、PyTorch 2.10.0+cpu、`triton_ascend` 3.6.0.post2 |
+| 驱动 | Ascend HDK 25.5.0 |
 | 环境变量 | `VLLM_WORKER_MULTIPROC_METHOD=spawn`、`PYTORCH_NPU_ALLOC_CONF=expandable_segments:True` |
 
 ## Command
@@ -139,9 +140,9 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
 
 ### 实测环境
 
-| 机器 | 硬件 | 镜像 | vllm-omni tag | commit | CANN | torch_npu | 采集时间 |
+| 机器 | 硬件 | 镜像 | vllm-omni tag | commit | CANN | torch_npu | 测量时间 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| A3 | 910 | quay.io/ascend/vllm-omni:v0.34.0-a3 | untagged | c6d3de789ee3 | — | 2.10.0.post7 | 2026-12-04T08:09:11Z |
+| A3 | 910 | quay.io/ascend/vllm-omni:v0.34.0-a3 | v0.34.0 | 19da6e964b4c | CANN 9.3.0 | 2.10.0.post7 | 2026-12-07 |
 
 ### 文生图时延 · TP1（秒，中位数）
 

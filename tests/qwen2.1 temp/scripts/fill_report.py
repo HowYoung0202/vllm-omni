@@ -47,7 +47,7 @@ STRINGS: dict[str, dict[str, Any]] = {
         "实测：A3，vLLM-Omni v0.34.0（报告生成于 {ts}）",
         "benchmarks": "## Benchmarks (measured)",
         "env": "## 实测环境",
-        "env_headers": ["机器", "硬件", "镜像", "vllm-omni tag", "commit", "CANN", "torch_npu", "采集时间"],
+        "env_headers": ["机器", "硬件", "镜像", "vllm-omni tag", "commit", "CANN", "torch_npu", "测量时间"],
         "latency": "## {task}时延 · {par}（秒，中位数）",
         "workload": "负载",
         "ratio": "## base/turbo 加速比（base 中位数 ÷ turbo 中位数，>1 表示 turbo 更快）",
@@ -380,7 +380,7 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
                 str(env.get("vllm_omni_commit") or "—")[:12] or "—",
                 str(env.get("cann_version") or "—"),
                 str(env.get("torch_npu") or "—"),
-                str(env.get("collected_at") or "—"),
+                str(env.get("measured_at") or env.get("collected_at") or "—"),
             ]
         )
     out.append(md_table(s["env_headers"], env_rows))
