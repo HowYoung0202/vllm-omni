@@ -12,13 +12,26 @@ set -uo pipefail
 REPO_DIR=${REPO_DIR:-/data/vllm-omni}
 CAMPAIGN="$REPO_DIR/tests/qwen2.1 temp"
 EVID="$CAMPAIGN/evidence"
-T2I="$CAMPAIGN/prompts/t2i.jsonl"
-MODEL=${BASE_MODEL:?}
-MODEL_NAME="Qwen/Qwen-Image-2.1"
+MODEL=${MODEL:-${BASE_MODEL:?}}
+MODEL_NAME=${MODEL_NAME:-"Qwen/Qwen-Image-2.1"}
 SIZE=${SIZE:-1024}
+WIDTH=${WIDTH:-$SIZE}
+HEIGHT=${HEIGHT:-$SIZE}
+TASK=${TASK:-t2i}
+IMAGES=${IMAGES:-1}
+STEPS=${STEPS:-20}
 N=${N:-5}
-SUFFIX=${SUFFIX:-$([ "$SIZE" = "1024" ] && echo "" || echo "_${SIZE}")}
+if [ -z "${SUFFIX:-}" ]; then
+  SUFFIX="_${WIDTH}x${HEIGHT}_${TASK}"
+  [ "$TASK" = "i2i" ] && SUFFIX="${SUFFIX}_${IMAGES}img"
+  [ "$WIDTH" = "1024" ] && [ "$HEIGHT" = "1024" ] && [ "$TASK" = "t2i" ] && SUFFIX=""
+fi
 PORT_BASE=${PORT_BASE:-$([ "$SIZE" = "1024" ] && echo 18091 || echo 18101)}
+if [ "$TASK" = "i2i" ]; then
+  DATASET="$CAMPAIGN/prompts/edit${IMAGES}.jsonl"
+else
+  DATASET="$CAMPAIGN/prompts/t2i.jsonl"
+fi
 mkdir -p "$EVID"
 
 export VLLM_WORKER_MULTIPROC_METHOD=spawn
@@ -46,29 +59,49 @@ PY
 }
 
 send_requests() {
-  python - "$1" "$2" "$3" "$4" "$5" "$6" "$7" <<'PY'
-import base64, json, sys, time
+  python - "$1" "$2" "$3" "$4" "$5" "$6" "$7" "$8" "$9" "${10}" "${11}" <<'PY'
+import base64, json, os, sys, time
 import requests
 
-port, model, dataset, evid, label, size, n = sys.argv[1:8]
-port, size, n = int(port), int(size), int(n)
-rows = [json.loads(l) for l in open(dataset, encoding="utf-8")][: n + 1]
+(port, model, dataset, evid, label, width, height, steps, task, images, n) = sys.argv[1:12]
+port, width, height, steps, images, n = (
+    int(port), int(width), int(height), int(steps), int(images), int(n)
+)
+raw = [json.loads(l) for l in open(dataset, encoding="utf-8")]
+rows = (raw * ((n + 1) // len(raw) + 1))[: n + 1]
 out = open(f"{evid}/per_request_{label}.jsonl", "w", encoding="utf-8")
-url = f"http://127.0.0.1:{port}/v1/images/generations"
+base_url = f"http://127.0.0.1:{port}"
+url = base_url + ("/v1/images/edits" if task == "i2i" else "/v1/images/generations")
 
 def payload(row):
-    return {"model": model, "prompt": row["prompt"], "size": f"{size}x{size}",
-            "seed": row.get("seed", 42), "num_inference_steps": 20,
+    return {"model": model, "prompt": row["prompt"], "size": f"{width}x{height}",
+            "seed": row.get("seed", 42), "num_inference_steps": steps,
             "true_cfg_scale": 1.0, "response_format": "b64_json"}
 
-requests.post(url, json=payload(rows[0]), timeout=1800)  # warmup, dropped
+def send(row):
+    if task == "t2i":
+        return requests.post(url, json=payload(row), timeout=1800)
+    data = payload(row)
+    handles, files = [], []
+    try:
+        for path in row.get("image_paths", []):
+            fh = open(path, "rb")
+            handles.append(fh)
+            files.append(("image", (os.path.basename(path), fh, "image/png")))
+        return requests.post(url, data=data, files=files, timeout=1800)
+    finally:
+        for fh in handles:
+            fh.close()
+
+send(rows[0])  # warmup, dropped
 
 for i, row in enumerate(rows[1 : n + 1]):
     t0 = time.perf_counter()
-    r = requests.post(url, json=payload(row), timeout=1800)
+    r = send(row)
     dt = time.perf_counter() - t0
     out.write(json.dumps({"i": i, "status": r.status_code,
-                          "latency_s": round(dt, 4)}) + "\n")
+                          "latency_s": round(dt, 4)}) + "
+")
     out.flush()
     if i == 0 and r.ok:
         b64 = r.json()["data"][0]["b64_json"]
@@ -147,7 +180,8 @@ run_profile() {
     return 1
   fi
 
-  send_requests "$port" "$MODEL_NAME" "$T2I" "$EVID" "$label" "$SIZE" "$N"
+  send_requests "$port" "$MODEL_NAME" "$DATASET" "$EVID" "$label" \
+    "$WIDTH" "$HEIGHT" "$STEPS" "$TASK" "$IMAGES" "$N"
 
   kill "$SAMPLER_PID" 2>/dev/null || true
   wait "$SAMPLER_PID" 2>/dev/null || true
