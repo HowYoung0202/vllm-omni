@@ -12,7 +12,7 @@
 #
 # Knobs:
 #   MACHINE=a3                 result tree label (default: container hostname)
-#   PARALLELISM=tp1|sp<N>      default tp1
+#   PARALLELISM=tp1|tp2|sp<N>  default tp1
 #   DEVICES=0,1,...            default: tp1 -> 0, sp<N> -> 0..N-1
 #   MODELS=base,turbo|base|turbo
 #   TASKS=t2i,edit|t2i|edit
@@ -35,8 +35,9 @@ CONC_DEVICES="${CONC_DEVICES:-0}"
 
 case "${PARALLELISM}" in
   tp1) DEFAULT_CARDS=1 ;;
+  tp2) DEFAULT_CARDS=2 ;;
   sp*) DEFAULT_CARDS="${PARALLELISM#sp}" ;;
-  *) echo "PARALLELISM must be tp1 or sp<N>" >&2; exit 1 ;;
+  *) echo "PARALLELISM must be tp1, tp2 or sp<N>" >&2; exit 1 ;;
 esac
 if [[ -z "${DEVICES:-}" ]]; then
   DEVICES="$(seq -s, 0 $((DEFAULT_CARDS - 1)))"
