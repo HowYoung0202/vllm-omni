@@ -604,6 +604,13 @@ def load_plan(lang: str) -> str:
     return path.read_text(encoding="utf-8").rstrip()
 
 
+def load_intro(lang: str) -> str:
+    path = Path(__file__).resolve().parent / "templates" / f"benchmarks_intro.{lang}.md"
+    if not path.is_file():
+        return ""
+    return path.read_text(encoding="utf-8").strip()
+
+
 def build_document(lang: str, machines: list[str], expected, actual, envs, results_root: Path) -> list[str]:
     """Compose the single combined document: plan (static) + results (generated)."""
     s = STRINGS[lang]
@@ -621,6 +628,9 @@ def build_document(lang: str, machines: list[str], expected, actual, envs, resul
         s["benchmarks"],
         "",
     ]
+    intro = load_intro(lang)
+    if intro:
+        lines.extend([intro, ""])
     lines.extend(build_results(lang, machines, expected, actual, envs, results_root))
     if tail.strip():
         lines.extend(["", tail.strip()])

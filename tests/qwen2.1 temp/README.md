@@ -75,6 +75,7 @@ scripts/
   save_t2i_samples.sh     按需生成 t2i.jsonl 的少量文生图样图（sanity check）
   fill_report.py          原始结果 -> docs/TEST_REPORT.{zh,en}.md
   templates/plan.{zh,en}.md  合并文档第一部分（计划）的静态模板
+  templates/benchmarks_intro.{zh,en}.md  Benchmarks 开头的目的/方法/步骤说明
 results/                  每台机器的原始结果、日志、样图、环境指纹
 ```
 
