@@ -49,6 +49,10 @@ STRINGS: dict[str, dict[str, Any]] = {
         "env": "## 实测环境",
         "env_headers": ["机器", "硬件", "镜像", "vllm-omni tag", "commit", "CANN", "torch_npu", "测量时间"],
         "latency": "## {task}时延 · {par}（秒，中位数）",
+        "merged_latency": "## 文生图与多图编辑时延（秒，中位数）",
+        "model_col": "模型",
+        "task_col": "任务",
+        "steps_col": "步数",
         "workload": "负载",
         "ratio_col": "加速比",
         "ratio": "## base/turbo 加速比（base 中位数 ÷ turbo 中位数，>1 表示 turbo 更快）",
@@ -96,6 +100,10 @@ STRINGS: dict[str, dict[str, Any]] = {
         "env": "## Measured environment",
         "env_headers": ["Machine", "Hardware", "Image", "vllm-omni tag", "commit", "CANN", "torch_npu", "Collected at"],
         "latency": "## {task} latency · {par} (s, median)",
+        "merged_latency": "## Text-to-image and multi-image edit latency (s, median)",
+        "model_col": "Model",
+        "task_col": "Task",
+        "steps_col": "Steps",
         "workload": "Workload",
         "ratio_col": "Speedup",
         "ratio": "## base/turbo speedup (base median ÷ turbo median; >1 means turbo is faster)",
@@ -182,6 +190,7 @@ def expected_cells(configs_dir: Path, extra_dirs=()) -> dict[tuple[str, str, str
                                 "n": n,
                                 "conc": c,
                                 "resolution": f"{e.get('width')}x{e.get('height')}",
+                                "steps": e.get("num-inference-steps"),
                             }
                     else:
                         w = e["name"]
@@ -190,6 +199,7 @@ def expected_cells(configs_dir: Path, extra_dirs=()) -> dict[tuple[str, str, str
                             "n": e.get("num-prompts"),
                             "conc": conc,
                             "resolution": f"{e.get('width')}x{e.get('height')}",
+                            "steps": e.get("num-inference-steps"),
                         }
     return cells
 
@@ -393,29 +403,35 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
     out.append(md_table(env_headers, env_rows))
     out.append("")
 
-    for task in tasks:
-        for par in pars:
-            if par == "tp1+step_exec":
-                continue
-            workloads = canonical_order(
-                {k[2] for k in expected if k[1] == par and expected[k]["task"] == task and "@c" not in k[2]}
-            )
-            if not workloads:
-                continue
-            header = [s["workload"]] + (
-                [f"{m.upper()} {mo}" for m in machines for mo in models] if multi else list(models)
-            )
-            rows = []
-            for w in workloads:
-                cells = [cell(m, mo, par, w) for m in machines for mo in models]
-                if all(c == "—" for c in cells):
-                    continue
-                meta = expected.get((models[0], par, w), {})
-                rows.append([f"{w} ({meta.get('resolution', '')})".strip()] + cells)
-            out.append(s["latency"].format(task=task_label[task], par=par.upper()))
-            out.append("")
-            out.append(md_table(header, rows) if rows else s["no_data"])
-            out.append("")
+    table_pars = [p for p in pars if p != "tp1+step_exec"]
+    if table_pars:
+        columns = [(m, p) for p in table_pars for m in (machines if multi else [machines[0]])]
+        header = [s["model_col"], s["task_col"], s["workload"], s["steps_col"]] + [
+            f"{m.upper()} {p.upper()}" if multi else p.upper() for m, p in columns
+        ]
+        rows = []
+        for model in models:
+            for task in tasks:
+                workloads = canonical_order(
+                    {k[2] for k in expected if k[0] == model and expected[k]["task"] == task and "@c" not in k[2]}
+                )
+                for w in workloads:
+                    cells = [cell(m, model, p, w) for m, p in columns]
+                    if all(c == "—" for c in cells):
+                        continue
+                    meta: dict[str, Any] = next(
+                        (expected[(model, p, w)] for p in table_pars if (model, p, w) in expected),
+                        {},
+                    )
+                    label = f"{w} ({meta.get('resolution', '')})".strip()
+                    imgs = re.search(r"edit_([0-9]+)img", w)
+                    if imgs:
+                        label = f"{w} ({meta.get('resolution', '')}, {imgs.group(1)} img)"
+                    rows.append([model, task_label[task], label, str(meta.get("steps") or "")] + cells)
+        out.append(s["merged_latency"])
+        out.append("")
+        out.append(md_table(header, rows) if rows else s["no_data"])
+        out.append("")
 
     ratio_rows = []
     for par in pars:
