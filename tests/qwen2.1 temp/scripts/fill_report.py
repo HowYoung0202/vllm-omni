@@ -65,6 +65,11 @@ STRINGS: dict[str, dict[str, Any]] = {
         "conc": "并发",
         "qps": "QPS",
         "median_s": "中位(s)",
+        "memory": "## 显存占用（npu-smi baseline/peak）",
+        "device_col": "设备",
+        "baseline_col": "基线 (MB)",
+        "peak_col": "峰值 (MB)",
+        "delta_col": "增量 (MB)",
         "detail": "## 明细（全部已完成的单元格）",
         "detail_headers": [
             "机器",
@@ -129,6 +134,11 @@ STRINGS: dict[str, dict[str, Any]] = {
         "conc": "Conc.",
         "qps": "QPS",
         "median_s": "median (s)",
+        "memory": "## Memory usage (npu-smi baseline/peak)",
+        "device_col": "Device",
+        "baseline_col": "Baseline (MB)",
+        "peak_col": "Peak (MB)",
+        "delta_col": "Delta (MB)",
         "detail": "## Detail (all completed cells)",
         "detail_headers": [
             "Machine",
@@ -551,6 +561,41 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
             )
         )
         out.append("")
+
+    evidence_dir = Path(__file__).resolve().parent.parent / "evidence"
+    mem_files = sorted(evidence_dir.glob("npu_mem_*.json"))
+    if mem_files:
+        out.append(s["memory"])
+        out.append("")
+        mem_rows = []
+        for path in mem_files:
+            label = path.stem[len("npu_mem_") :]
+            try:
+                data = json.loads(path.read_text(encoding="utf-8"))
+            except json.JSONDecodeError:
+                continue
+            for device, item in sorted(data.items()):
+
+                def fmt(v):
+                    return "—" if v is None else str(int(v))
+
+                mem_rows.append(
+                    [
+                        label,
+                        str(device),
+                        fmt(item.get("baseline_mb")),
+                        fmt(item.get("peak_mb")),
+                        fmt(item.get("delta_mb")),
+                    ]
+                )
+        if mem_rows:
+            out.append(
+                md_table(
+                    [s["config"], s["device_col"], s["baseline_col"], s["peak_col"], s["delta_col"]],
+                    mem_rows,
+                )
+            )
+            out.append("")
 
     out.append(s["detail"])
     out.append("")

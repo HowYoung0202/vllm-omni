@@ -19,6 +19,7 @@
 #   BASE_MODEL / TURBO_MODEL   checkpoint paths
 #   RUN_CONCURRENCY=1          also run the TP1 step-execution sweep
 #   RUN_TAG=base|turbo         suffix config/log names so two models can run in parallel
+#   EXTREME=1                   only run the 2048x2048 t2i probe
 #   CONC_DEVICES=0             NPU used by the sweep
 set -uo pipefail
 
@@ -31,6 +32,7 @@ BASE_MODEL="${BASE_MODEL:-/data/models/Qwen-Image-2.1}"
 TURBO_MODEL="${TURBO_MODEL:-/data/models/Qwen-Image-2.1-Turbo}"
 RUN_CONCURRENCY="${RUN_CONCURRENCY:-0}"
 RUN_TAG="${RUN_TAG:-}"            # optional suffix, e.g. base/turbo, to isolate parallel runs
+EXTREME="${EXTREME:-0}"          # 1 = only the 2048x2048 t2i probe
 CONC_DEVICES="${CONC_DEVICES:-0}"
 
 case "${PARALLELISM}" in
@@ -56,12 +58,14 @@ export PYTORCH_NPU_ALLOC_CONF=expandable_segments:True
 
 SUFFIX=""
 [ -n "${RUN_TAG}" ] && SUFFIX="_${RUN_TAG}"
+[ "${EXTREME}" == "1" ] && SUFFIX="${SUFFIX}_extreme"
 CONFIG="${CFG_DIR}/${PARALLELISM}${SUFFIX}.json"
-python "${CAMPAIGN}/scripts/make_config.py" \
-  --parallelism "${PARALLELISM}" --devices "${DEVICES}" \
-  --models "${MODELS}" --tasks "${TASKS}" \
-  --base-model "${BASE_MODEL}" --turbo-model "${TURBO_MODEL}" \
-  --out "${CONFIG}"
+MAKE_ARGS=(--parallelism "${PARALLELISM}" --devices "${DEVICES}"
+  --models "${MODELS}" --tasks "${TASKS}"
+  --base-model "${BASE_MODEL}" --turbo-model "${TURBO_MODEL}"
+  --out "${CONFIG}")
+[ "${EXTREME}" == "1" ] && MAKE_ARGS+=(--extreme)
+python "${CAMPAIGN}/scripts/make_config.py" "${MAKE_ARGS[@]}"
 
 run_matrix() {
   local tag="$1" cfg="$2" devices="$3"

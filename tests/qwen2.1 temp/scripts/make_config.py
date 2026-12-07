@@ -163,6 +163,8 @@ def build_cases(args) -> list[dict]:
     devices = parse_devices(args.devices)
     if len(devices) != degree:
         raise SystemExit(f"--parallelism {args.parallelism} needs {degree} device(s), got {len(devices)}: {devices}")
+    if args.extreme and args.concurrency:
+        raise SystemExit("--extreme and --concurrency are separate runs")
     if args.concurrency and args.parallelism != "tp1":
         raise SystemExit("--concurrency is a TP1 single-card sweep; use --parallelism tp1")
 
@@ -191,6 +193,36 @@ def build_cases(args) -> list[dict]:
     steps_for = {"base": args.base_steps, "turbo": args.turbo_steps}
     par = args.parallelism
     cases: list[dict] = []
+
+    # --extreme emits ONLY the 2048x2048 t2i probe, so the regular matrix is
+    # not re-run just to add the high-resolution cell.
+    if args.extreme:
+        for model_key in models:
+            steps = steps_for[model_key]
+            label = "Qwen-Image-2.1-Turbo" if model_key == "turbo" else "Qwen-Image-2.1"
+            cases.append(
+                make_case(
+                    f"test_qwen21_{model_key}_{par}_t2i_2048",
+                    f"{label} {par.upper()}: extreme 2048x2048 text-to-image probe",
+                    path_for[model_key],
+                    serve_args,
+                    "/v1/images/generations",
+                    [
+                        make_entry(
+                            campaign,
+                            "t2i_2048_square",
+                            "t2i.jsonl",
+                            "t2i",
+                            5,
+                            steps,
+                            2048,
+                            2048,
+                        )
+                    ],
+                    mark=marks(degree),
+                )
+            )
+        return cases
 
     # --concurrency emits ONLY the throughput sweep: the latency matrix lives in
     # the tp1/sp4 configs and must not be duplicated by the sweep phase.
@@ -278,6 +310,7 @@ def main() -> None:
     ap.add_argument("--num-prompts-t2i", type=int, default=20)
     ap.add_argument("--num-prompts-edit", type=int, default=10)
     ap.add_argument("--concurrency", action="store_true")
+    ap.add_argument("--extreme", action="store_true", help="only the 2048x2048 t2i probe")
     ap.add_argument("--campaign-rel", default=CAMPAIGN_REL)
     ap.add_argument("--machine", default="", help="a3; enables NPU hardware marks")
     ap.add_argument("--out", required=True)

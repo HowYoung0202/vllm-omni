@@ -23,7 +23,7 @@ resolution and the condition-image count.
 | - | - |
 | Tasks | Text-to-image (t2i), multi-image edit (i2i) |
 | Condition images | 1–10 per request; this test uses the 1/2/3/4 ladder |
-| Output size | Multiples of 32; this test uses 512², 1024², 1280×704, 1536² |
+| Output size | Multiples of 32; this test uses 512², 1024², 1280×704, 1536², plus a 2048² extreme probe |
 | Steps | base 20 (plus a 50-step anchor); Turbo's fixed 8-step distilled grid |
 | CFG | `true_cfg_scale=1.0`; Turbo is not meaningful above 1 |
 | Deployment profiles | TP1 (1 card), TP2 (2-card TP), SP2, SP4 (Ulysses) |
@@ -34,6 +34,7 @@ resolution and the condition-image count.
 | Workload group | Input file | Seeds | Measured N | Warmup |
 | - | - | - | -: | -: |
 | T2I resolution ladder (512²/1024²/1280×704/1536²) | `t2i.jsonl` (20) | 42–61 | 20 | 1 |
+| 2048² extreme probe (separate run) | `t2i.jsonl` (first 5) | 42–46 | 5 | 1 |
 | Teapot anchor | `anchor_teapot.jsonl` (1) | 42 | 5 | 1 |
 | Teapot 50-step anchor (base only) | `anchor_teapot.jsonl` | 42 | 5 | 1 |
 | Multi-image edit, 1 image | `edit1.jsonl` (5) | 1234–1238 | 10 | 1 |
@@ -211,6 +212,7 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
 - **Memory**: the NPU response does not provide `usage.peak_memory_mb`; the
   detail column cannot support memory claims. Use the `npu-smi` baseline/peak
   method described in Reproducibility.
+- **2048² extreme tier**: run separately with `EXTREME=1`, without re-running the regular matrix; TP1/TP2 may fail on memory, failed records stay out of the tables, and memory comes from `npu-smi` baseline/peak.
 - **Limits**: single machine, single measurement session, shared host;
   differences below about 5% are noise, especially the 512² four-card cell.
 - **Record selection**: raw results include multiple days and pre-fix runs; the
