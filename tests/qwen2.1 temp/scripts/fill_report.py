@@ -47,13 +47,14 @@ STRINGS: dict[str, dict[str, Any]] = {
         "实测：A3，vLLM-Omni v0.34.0（报告生成于 {ts}）",
         "benchmarks": "## Benchmarks (measured)",
         "env": "## 实测环境",
-        "env_headers": ["机器", "硬件", "镜像", "vllm-omni tag", "commit", "CANN", "torch_npu", "测量时间"],
+        "env_headers": ["机器", "硬件", "镜像", "digest", "vllm-omni tag", "commit", "CANN", "torch_npu", "测量时间"],
         "latency": "## {task}时延 · {par}（秒，中位数）",
         "t2i_latency": "## 文生图时延（秒，中位数）",
         "edit_latency": "## 多图编辑时延（秒，中位数）",
         "model_col": "模型",
         "task_col": "任务",
         "steps_col": "步数",
+        "n_col": "N",
         "workload": "负载",
         "ratio_col": "加速比",
         "speedup_suffix": "加速比",
@@ -100,13 +101,24 @@ STRINGS: dict[str, dict[str, Any]] = {
         "(generated {ts})",
         "benchmarks": "## Benchmarks (measured)",
         "env": "## Measured environment",
-        "env_headers": ["Machine", "Hardware", "Image", "vllm-omni tag", "commit", "CANN", "torch_npu", "Collected at"],
+        "env_headers": [
+            "Machine",
+            "Hardware",
+            "Image",
+            "digest",
+            "vllm-omni tag",
+            "commit",
+            "CANN",
+            "torch_npu",
+            "Measured at",
+        ],
         "latency": "## {task} latency · {par} (s, median)",
         "t2i_latency": "## Text-to-image latency (s, median)",
         "edit_latency": "## Multi-image edit latency (s, median)",
         "model_col": "Model",
         "task_col": "Task",
         "steps_col": "Steps",
+        "n_col": "N",
         "workload": "Workload",
         "ratio_col": "Speedup",
         "speedup_suffix": "speedup",
@@ -402,6 +414,7 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
                 machine.upper(),
                 str(env.get("hardware_detected") or "—"),
                 str(env.get("image") or "—"),
+                (str(env.get("image_digest"))[:19] if env.get("image_digest") else "—"),
                 str(env.get("vllm_omni_tag") or "—"),
                 str(env.get("vllm_omni_commit") or "—")[:12] or "—",
                 str(env.get("cann_version") or "—"),
@@ -419,7 +432,7 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
     table_pars = [p for p in pars if p != "tp1+step_exec"]
     if table_pars:
         columns = [(m, p) for p in table_pars for m in (machines if multi else [machines[0]])]
-        header = [s["model_col"], s["workload"], s["steps_col"]] + [
+        header = [s["model_col"], s["workload"], s["steps_col"], s["n_col"]] + [
             f"{m.upper()} {p.upper()}" if multi else p.upper() for m, p in columns
         ]
         for task in tasks:
@@ -440,7 +453,9 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
                         (expected[(model, p, w)] for p in table_pars if (model, p, w) in expected),
                         {},
                     )
-                    rows.append([model, load_label(w, meta), str(meta.get("steps") or "")] + cells)
+                    rows.append(
+                        [model, load_label(w, meta), str(meta.get("steps") or ""), str(meta.get("n") or "")] + cells
+                    )
             out.append(s["t2i_latency"] if task == "t2i" else s["edit_latency"])
             out.append("")
             out.append(md_table(header, rows) if rows else s["no_data"])

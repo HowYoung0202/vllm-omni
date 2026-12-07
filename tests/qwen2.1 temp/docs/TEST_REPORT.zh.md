@@ -1,6 +1,6 @@
 # Qwen-Image-2.1 / 2.1-Turbo 性能测试 — Ascend NPU A3
 
-> 单机 8 卡昇腾 NPU 上文生图与多图编辑的时延、吞吐与伸缩参考 · 实测：A3，vLLM-Omni v0.34.0（报告生成于 2026-12-07 16:45:56）
+> 单机 8 卡昇腾 NPU 上文生图与多图编辑的时延、吞吐与伸缩参考 · 实测：A3，vLLM-Omni v0.34.0（报告生成于 2026-12-07 17:07:56）
 
 ## Summary
 
@@ -11,11 +11,14 @@
 - 模式：OpenAI 兼容在线服务（`/v1/images/generations`、`/v1/images/edits`）
 - 硬件：Atlas 800I A3，Ascend 910B 系列，64 GB HBM/卡
 - 维护者：Community
+- 测量范围：仅 A3、镜像 `quay.io/ascend/vllm-omni:v0.34.0-a3`。
+  `Qwen-Image-2.1-NPU.md` 中的 910B1 / vLLM 0.32.0 数字是历史参考，
+  **不是本镜像在本机上的测量结果**；A2/A5 不在本次范围。
 
 ## When to use this recipe
 
-用于在单台 8 卡 A3 上评估 Qwen-Image-2.1 系列的服务时延与伸缩：
-选择 base 还是 Turbo、用 1 卡还是多卡 Ulysses、分辨率与条件图数量如何影响时延。
+用于在单台 A3 上评估 Qwen-Image-2.1 系列的服务时延与伸缩：选择 base 还是 Turbo、
+1/2/4 卡及张量并行/序列并行、分辨率与条件图数量如何影响时延。
 
 ## Supported model contract
 
@@ -26,22 +29,32 @@
 | 输出尺寸 | 32 的倍数；本测试取 512²、1024²、1280×704、1536² |
 | 步数 | base 20（另测 50 步锚点）；Turbo 固定 8 步蒸馏网格 |
 | CFG | `true_cfg_scale=1.0`；Turbo 不应设置 >1 |
-| 部署档位 | TP1（1 卡）、TP2（2 卡张量并行）、SP2、SP4（Ulysses 序列并行） |
+| 部署档位 | TP1（1 卡）、TP2（2 卡张量并行）、SP2、SP4（Ulysses） |
 | 服务端 | `vllm serve <model> --omni --enforce-eager --trust-remote-code` |
 
-固定输入：20 条文生图 prompt（逐行种子 42–61）；编辑阶梯为 1/2/3/4 张条件图的
-角色分配式指令；另有一条与 NPU recipe 相同的 teapot 锚点 prompt。测试素材、
-prompt、原始结果与自动化编排属于内部测试包，不随仓库同步；下文给出用仓库自带
-`benchmarks/diffusion/diffusion_benchmark_serving.py` 复现的命令，固定输入以
-`--dataset custom --dataset-path <jsonl>` 传入（编辑行需带 `image_paths`）。
+### 固定输入与采样次数
+
+| 负载组 | 输入文件 | 种子 | 正式请求 N | warmup |
+| - | - | - | -: | -: |
+| 文生图分辨率阶梯（512²/1024²/1280×704/1536²） | `t2i.jsonl`（20 条） | 42–61 | 20 | 1 |
+| teapot 锚点 | `anchor_teapot.jsonl`（1 条） | 42 | 5 | 1 |
+| teapot 50 步锚点（仅 base） | `anchor_teapot.jsonl` | 42 | 5 | 1 |
+| 多图编辑 1 图 | `edit1.jsonl`（5 条） | 1234–1238 | 10 | 1 |
+| 多图编辑 2 图 | `edit2.jsonl`（3 条） | 1334–1336 | 10 | 1 |
+| 多图编辑 3 图 | `edit3.jsonl`（3 条） | 2334–2336 | 10 | 1 |
+| 多图编辑 4 图 | `edit4.jsonl`（3 条） | 2234–2236 | 10 | 1 |
+
+测试素材、prompt、原始结果与自动化编排属于内部测试包，不随仓库同步；本文件给出
+可复现的测量方法与证据位置。
 
 ## References
 
-- GPU recipe：[`Qwen-Image-2.1.md`](../../../recipes/Qwen/Qwen-Image-2.1.md)
-- NPU recipe：[`Qwen-Image-2.1-NPU.md`](../../../recipes/Qwen/Qwen-Image-2.1-NPU.md)
-- Benchmark client：[`diffusion_benchmark_serving.py`](../../../benchmarks/diffusion/diffusion_benchmark_serving.py)
-- 支持模型：[`supported_models.md`](../../models/supported_models.md)
-- 扩散特性矩阵：[`diffusion_features.md`](../../user_guide/diffusion_features.md)
+- GPU recipe：[`Qwen-Image-2.1.md`](/recipes/Qwen/Qwen-Image-2.1.md)
+- NPU recipe（910B1 历史参考）：[`Qwen-Image-2.1-NPU.md`](/recipes/Qwen/Qwen-Image-2.1-NPU.md)
+- Benchmark client：[`diffusion_benchmark_serving.py`](/benchmarks/diffusion/diffusion_benchmark_serving.py)
+- 支持模型：[`supported_models.md`](/docs/models/supported_models.md)
+- 扩散特性矩阵：[`diffusion_features.md`](/docs/user_guide/diffusion_features.md)
+- 测量数据：[`results/a3`](https://github.com/HowYoung0202/vllm-omni/tree/qwen21-npu-perf-v034/tests/qwen2.1%20temp/results/a3)
 
 ## Hardware
 
@@ -49,15 +62,15 @@ prompt、原始结果与自动化编排属于内部测试包，不随仓库同�
 | - | - |
 | 加速器 | Ascend A3 |
 | 单卡 HBM | 64 GB |
-| 设备数 | 8（本测试用 4–7 或按空闲卡调整） |
+| 设备数 | 8（本测试使用空闲卡，TP1=4、TP2/SP2=4,5、SP4=4–7） |
 | 设备互联 | HCCS |
-| 资格范围 | 单机、独占卡；共享机器需跑前/跑后 `npu-smi` 对齐 |
+| 资格范围 | 单机、独占所选卡；共享机器需跑前/跑后 `npu-smi` 对齐 |
 
 ## Software environment
 
 | 项 | 值 |
 | - | - |
-| 镜像 | `quay.io/ascend/vllm-omni:v0.34.0-a3` |
+| 镜像 | `quay.io/ascend/vllm-omni:v0.34.0-a3`（digest 见 Benchmarks 的实测环境） |
 | OS | 镜像自带 Ubuntu |
 | vLLM / vLLM-Ascend | 0.34.0（镜像内） |
 | vLLM-Omni | v0.34.0（官方仓库 `vllm-project/vllm-omni` tag `v0.34.0`，commit `06a28821a`） |
@@ -83,7 +96,20 @@ docker run --rm --name vllm-omni-npu --shm-size=64g \
 # 容器内安装 vLLM-Omni v0.34.0
 git clone -b v0.34.0 https://github.com/vllm-project/vllm-omni.git /data/vllm-omni
 cd /data/vllm-omni && VLLM_OMNI_TARGET_DEVICE=npu pip install -v -e . --no-build-isolation
+```
 
+### 测试档位与启动命令
+
+| 档位 | 卡号 | 关键参数 |
+| - | - | - |
+| TP1 | 4 | `--num-gpus 1` |
+| TP2 | 4,5 | `--num-gpus 2 --tensor-parallel-size 2` |
+| SP2 | 4,5 | `--num-gpus 2 --ulysses-degree 2 --ulysses-mode strict` |
+| SP4 | 4–7 | `--num-gpus 4 --ulysses-degree 4 --ulysses-mode strict` |
+
+公共参数：`--enforce-eager --trust-remote-code`。卡号按实际空闲卡调整。
+
+```bash
 # TP1（单卡）
 vllm serve /data/models/Qwen-Image-2.1-Turbo --omni --host 0.0.0.0 --port 8091 \
   --served-model-name Qwen/Qwen-Image-2.1-Turbo \
@@ -101,7 +127,7 @@ vllm serve /data/models/Qwen-Image-2.1-Turbo --omni --host 0.0.0.0 --port 8091 \
   --num-gpus 2 --ulysses-degree 2 --ulysses-mode strict \
   --enforce-eager --trust-remote-code
 
-# SP4（Ulysses；按卡数替换 degree 与 num-gpus）
+# SP4（4 卡 Ulysses）
 vllm serve /data/models/Qwen-Image-2.1-Turbo --omni --host 0.0.0.0 --port 8091 \
   --served-model-name Qwen/Qwen-Image-2.1-Turbo \
   --num-gpus 4 --ulysses-degree 4 --ulysses-mode strict \
@@ -111,8 +137,7 @@ vllm serve /data/models/Qwen-Image-2.1-Turbo --omni --host 0.0.0.0 --port 8091 \
 base 模型替换 checkpoint 路径与 `--served-model-name Qwen/Qwen-Image-2.1`，并按
 请求设置 `num_inference_steps`（20 或 50）。
 
-用仓库自带客户端测量（固定输入 JSONL 由测试包提供；编辑任务把
-`--endpoint` 换成 `/v1/images/edits`、`--task i2i`）：
+### Benchmark client
 
 ```bash
 python benchmarks/diffusion/diffusion_benchmark_serving.py \
@@ -124,7 +149,8 @@ python benchmarks/diffusion/diffusion_benchmark_serving.py \
   --output-file t2i_1024_metrics.json
 ```
 
-自动化编排（起停服务、逐档执行、结果汇总）是内部测试包的一部分，不随仓库同步。
+编辑任务把 `--endpoint` 换成 `/v1/images/edits`、`--task i2i`，输入 JSONL 行需带
+`image_paths`。
 
 ## Verification
 
@@ -144,6 +170,31 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
   -F 'prompt=Picture 1 is the subject, Picture 2 is the background. Combine them into one coherent image.' \
   -F image=@ref1.png -F image=@ref2.png -F seed=42
 ```
+
+## Reproducibility
+
+- **镜像与版本**：tag `quay.io/ascend/vllm-omni:v0.34.0-a3`，digest 见 Benchmarks
+  的实测环境；vLLM-Omni 为官方 `v0.34.0` tag（`06a28821a`），vLLM 0.34.0。
+  采集 digest：
+
+  ```bash
+  docker image inspect quay.io/ascend/vllm-omni:v0.34.0-a3 \
+    --format '{{.Id}} {{index .RepoDigests 0}}'
+  ```
+
+- **测量定义**：每个负载先发 1 次 warmup（丢弃，覆盖首次编译），再按固定输入表的
+  N 发正式请求，并发度 1；主指标为客户端端到端中位数，另记录 P95/P99、QPS；
+  服务端 `OmniTiming ... engine=` 单独提取，不与客户端口径混用。仅采用 `failed=0`
+  的完整记录。
+- **证据**：
+  - 原始聚合结果：`results/a3/raw/diffusion_result_*.json`（链接见 References），
+    每格取 timestamp 最新的成功记录；
+  - 逐请求引擎时延：phase 日志中的 `OmniTiming` 行；
+  - 逐请求客户端时延与代表性输出：见 PR 附件/证据包；
+  - 显存：`npu-smi` 每 die 的 baseline 与运行期峰值，峰值减基线得到增量
+    （共享卡必须减去基线）。
+- **范围说明**：仅 A3 在 v0.34.0 镜像上重新测量；A2/A5 与 910B1 的数字为历史参考，
+  不可读作本镜像的测量结果。
 
 ## Benchmarks (measured)
 
@@ -168,36 +219,36 @@ Qwen-Image-2.1-Turbo（固定 8 步蒸馏网格）的在线服务性能实测结
 
 ### 实测环境
 
-| 硬件 | 镜像 | vllm-omni tag | commit | CANN | torch_npu | 测量时间 |
-| --- | --- | --- | --- | --- | --- | --- |
-| 910 | quay.io/ascend/vllm-omni:v0.34.0-a3 | v0.34.0 | 06a28821a7f7 | CANN 9.3.0 | 2.10.0.post7 | 2026-12-07 |
+| 硬件 | 镜像 | digest | vllm-omni tag | commit | CANN | torch_npu | 测量时间 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 910 | quay.io/ascend/vllm-omni:v0.34.0-a3 | — | v0.34.0 | 06a28821a7f7 | CANN 9.3.0 | 2.10.0.post7 | 2026-12-07 |
 
 ### 文生图时延（秒，中位数）
 
-| 模型 | 负载 | 步数 | TP1 | TP2 | SP2 | SP4 |
-| --- | --- | --- | --- | --- | --- | --- |
-| base | 1024x1024 | 50 | 15.35 | 9.37 | 9.39 | 5.62 |
-| base | 512x512 | 20 | 1.75 | 1.35 | 1.37 | 1.40 |
-| base | 1024x1024 | 20 | 6.34 | 4.06 | 4.04 | 2.52 |
-| base | 1280x704 | 20 | 5.35 | 3.55 | 3.49 | 2.24 |
-| base | 1536x1536 | 20 | 17.19 | 9.99 | 9.80 | 5.31 |
-| turbo | 512x512 | 8 | 0.77 | 0.66 | 0.70 | 0.78 |
-| turbo | 1024x1024 | 8 | 2.71 | 1.88 | 1.89 | 1.28 |
-| turbo | 1280x704 | 8 | 2.29 | 1.70 | 1.67 | 1.12 |
-| turbo | 1536x1536 | 8 | 7.27 | 4.47 | 4.40 | 2.60 |
+| 模型 | 负载 | 步数 | N | TP1 | TP2 | SP2 | SP4 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| base | 1024x1024 | 50 | 5 | 15.35 | 9.37 | 9.39 | 5.62 |
+| base | 512x512 | 20 | 20 | 1.75 | 1.35 | 1.37 | 1.40 |
+| base | 1024x1024 | 20 | 20 | 6.34 | 4.06 | 4.04 | 2.52 |
+| base | 1280x704 | 20 | 20 | 5.35 | 3.55 | 3.49 | 2.24 |
+| base | 1536x1536 | 20 | 20 | 17.19 | 9.99 | 9.80 | 5.31 |
+| turbo | 512x512 | 8 | 20 | 0.77 | 0.66 | 0.70 | 0.78 |
+| turbo | 1024x1024 | 8 | 20 | 2.71 | 1.88 | 1.89 | 1.28 |
+| turbo | 1280x704 | 8 | 20 | 2.29 | 1.70 | 1.67 | 1.12 |
+| turbo | 1536x1536 | 8 | 20 | 7.27 | 4.47 | 4.40 | 2.60 |
 
 ### 多图编辑时延（秒，中位数）
 
-| 模型 | 负载 | 步数 | TP1 | TP2 | SP2 | SP4 |
-| --- | --- | --- | --- | --- | --- | --- |
-| base | 1024x1024, 1 img | 20 | 8.14 | 5.21 | 5.21 | 3.55 |
-| base | 1024x1024, 2 img | 20 | 10.09 | 6.39 | 6.46 | 6.16 |
-| base | 1024x1024, 3 img | 20 | 12.13 | 7.74 | 7.93 | 7.11 |
-| base | 1024x1024, 4 img | 20 | 14.23 | 9.03 | 9.47 | 8.79 |
-| turbo | 1024x1024, 1 img | 8 | 3.77 | 2.66 | 2.88 | 2.10 |
-| turbo | 1024x1024, 2 img | 8 | 4.93 | 3.38 | 3.71 | 2.93 |
-| turbo | 1024x1024, 3 img | 8 | 6.17 | 4.39 | 4.76 | 3.78 |
-| turbo | 1024x1024, 4 img | 8 | 7.50 | 5.30 | 5.90 | 4.58 |
+| 模型 | 负载 | 步数 | N | TP1 | TP2 | SP2 | SP4 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| base | 1024x1024, 1 img | 20 | 10 | 8.14 | 5.21 | 5.21 | 3.55 |
+| base | 1024x1024, 2 img | 20 | 10 | 10.09 | 6.39 | 6.46 | 6.16 |
+| base | 1024x1024, 3 img | 20 | 10 | 12.13 | 7.74 | 7.93 | 7.11 |
+| base | 1024x1024, 4 img | 20 | 10 | 14.23 | 9.03 | 9.47 | 8.79 |
+| turbo | 1024x1024, 1 img | 8 | 10 | 3.77 | 2.66 | 2.88 | 2.10 |
+| turbo | 1024x1024, 2 img | 8 | 10 | 4.93 | 3.38 | 3.71 | 2.93 |
+| turbo | 1024x1024, 3 img | 8 | 10 | 6.17 | 4.39 | 4.76 | 3.78 |
+| turbo | 1024x1024, 4 img | 8 | 10 | 7.50 | 5.30 | 5.90 | 4.58 |
 
 ### base/turbo 加速比（base 中位数 ÷ turbo 中位数，>1 表示 turbo 更快）
 
@@ -317,25 +368,32 @@ Qwen-Image-2.1-Turbo（固定 8 步蒸馏网格）的在线服务性能实测结
 
 ## Notes
 
-- **测量方法**：每个单元格先发 1 次 warmup（客户端丢弃，覆盖一次性区域算子编译），
-  再测 N 次取中位数；主指标为客户端 e2e 时延，服务端日志中的
-  `OmniTiming ... engine=` 时延另行提取，两种口径不混用。
-- **采样次数**：锚点 N=5，分辨率档 N=20，编辑档 N=10。
-- **可比性**：跨机器/模型使用同一批固定输入与同一服务端配置；同机对比
-  （base vs turbo、TP1 vs TP2/SP*）是严格结论；本计划只覆盖 A3。
-- **已知限制**：910B1 无 FP8；DiT 在 NPU 上走 eager，无可捕获的扩散图；
-  文本编码器不支持 TP；首个请求为 warmup（约 3 倍稳态）；共享机器需对齐 `npu-smi`。
-- **参考基线**（NPU recipe，vLLM 0.32.0）：Turbo TP1 2.67 s、SP4 1.47 s；
-  base 20 步 TP1 6.25 s、SP4 2.87 s（1024²，engine 口径）。
+- **TP2 观察**：本机 A3 上 TP2 相对 TP1 约 1.5×，与 910B1 recipe 中“TP2 ≈ TP1”的
+  历史结论不同；这是不同硬件/版本下的观察，若需结论应在同一机器复测。
+- **显存**：NPU 响应未提供 `usage.peak_memory_mb`，明细表该列不可用于结论；内存
+  按 `npu-smi` baseline/peak 方法评估，见 Reproducibility。
+- **测量局限**：单机、单次测量、共享主机；小于约 5% 的差异视为噪声，尤其是 512²
+  的四卡档。
+- **数据选择**：raw 中存在多天、修复前后产生的记录，报告只取每格最新的成功记录。
+- **参考基线（historical）**：`Qwen-Image-2.1-NPU.md` 的 Turbo TP1 2.67 s、
+  SP4 1.47 s，base TP1 6.25 s、SP4 2.87 s，来自 910B1 / vLLM 0.32.0，不是本镜像测量。
 
 ## Supported features
 
 | 能力 | 状态 | 说明 |
 | - | - | - |
-| TP1 / TP2 / SP2 / SP4 服务 | ✅ 已实测 | TP2 为张量并行参考档；SP2/SP4 为 Ulysses |
-| 多图编辑 1–4 张条件图 | ✅ 已实测 | pipeline 支持最多 10 张 |
-| Turbo 固定 8 步 | ✅ 已实测 | 按 checkpoint 的 `sample_sigmas` 执行 |
-| FP8 | ❌ | 910B1 无 FP8 |
+| TP1 / TP2 / SP2 / SP4 服务 | ✅ A3 已实测 | TP2 为张量并行参考档；SP2/SP4 为 Ulysses |
+| 多图编辑 1–4 张条件图 | ✅ A3 已实测 | pipeline 支持最多 10 张 |
+| Turbo 固定 8 步 | ✅ A3 已实测 | 按 checkpoint 的 `sample_sigmas` 执行 |
+| FP8 | ❌ | 910B 系列无 FP8 |
 | Cache-DiT / TeaCache | ❌ | 该 pipeline 未注册缓存加速 |
 
-通用特性说明见 [`diffusion_features.md`](../../user_guide/diffusion_features.md)。
+通用特性说明见 [`diffusion_features.md`](/docs/user_guide/diffusion_features.md)。
+
+## Additional resources
+
+- [Qwen-Image-2.1.md](/recipes/Qwen/Qwen-Image-2.1.md) — GPU 指南（CUDA Graph、FP8、前缀 KV 缓存）
+- [Qwen-Image-2.1-NPU.md](/recipes/Qwen/Qwen-Image-2.1-NPU.md) — 910B1 历史 NPU 参考
+- [MiniMax-H3-NPU.md](/recipes/MiniMaxAI/MiniMax-H3-NPU.md) — 更大规模 Ascend 部署参考
+- [NPU 安装](/docs/getting_started/installation/npu.md)
+- 测量证据：[results/a3](https://github.com/HowYoung0202/vllm-omni/tree/qwen21-npu-perf-v034/tests/qwen2.1%20temp/results/a3)

@@ -3,16 +3,19 @@
 - Vendor: Qwen
 - Model: [`Qwen/Qwen-Image-2.1`](https://huggingface.co/Qwen/Qwen-Image-2.1),
   [`Qwen/Qwen-Image-2.1-Turbo`](https://huggingface.co/Qwen/Qwen-Image-2.1-Turbo) (8-step distilled)
-- Task: text-to-image and image-conditioned generation (editing), up to 10 condition images
+- Task: text-to-image and multi-image edit (up to 10 condition images)
 - Mode: OpenAI-compatible online serving (`/v1/images/generations`, `/v1/images/edits`)
 - Hardware: Atlas 800I A3, Ascend 910B family, 64 GB HBM per device
 - Maintainer: Community
+- Measurement scope: A3 only, image `quay.io/ascend/vllm-omni:v0.34.0-a3`. The
+  910B1 / vLLM 0.32.0 numbers in `Qwen-Image-2.1-NPU.md` are historical
+  references and are **not measurements from this image**; A2/A5 are out of scope.
 
 ## When to use this recipe
 
-Use this report to evaluate serving latency and scaling of Qwen-Image-2.1 on one
-8-card A3 node: base versus Turbo, single-card TP1 versus multi-card Ulysses,
-and how resolution and the condition-image count affect latency.
+Use it to evaluate Qwen-Image-2.1 serving latency and scaling on one A3 node:
+base versus Turbo, 1/2/4-card tensor or sequence parallelism, and the effect of
+resolution and the condition-image count.
 
 ## Supported model contract
 
@@ -23,24 +26,33 @@ and how resolution and the condition-image count affect latency.
 | Output size | Multiples of 32; this test uses 512², 1024², 1280×704, 1536² |
 | Steps | base 20 (plus a 50-step anchor); Turbo's fixed 8-step distilled grid |
 | CFG | `true_cfg_scale=1.0`; Turbo is not meaningful above 1 |
-| Deployment profiles | TP1 (1 card), TP2 (2-card tensor parallel), SP2, SP4 (Ulysses) |
+| Deployment profiles | TP1 (1 card), TP2 (2-card TP), SP2, SP4 (Ulysses) |
 | Server | `vllm serve <model> --omni --enforce-eager --trust-remote-code` |
 
-Fixed inputs: 20 text-to-image prompts (per-line seeds 42–61); the edit ladder uses
-1/2/3/4 condition images with role-assignment instructions; one teapot anchor prompt
-matches the NPU recipe. Test assets, prompts, raw results, and the automation
-harness are internal and are not synced to the repository. The commands below use
-the in-repo `benchmarks/diffusion/diffusion_benchmark_serving.py`; pass the fixed
-inputs with `--dataset custom --dataset-path <jsonl>` (edit rows must carry
-`image_paths`).
+### Fixed inputs and sample counts
+
+| Workload group | Input file | Seeds | Measured N | Warmup |
+| - | - | - | -: | -: |
+| T2I resolution ladder (512²/1024²/1280×704/1536²) | `t2i.jsonl` (20) | 42–61 | 20 | 1 |
+| Teapot anchor | `anchor_teapot.jsonl` (1) | 42 | 5 | 1 |
+| Teapot 50-step anchor (base only) | `anchor_teapot.jsonl` | 42 | 5 | 1 |
+| Multi-image edit, 1 image | `edit1.jsonl` (5) | 1234–1238 | 10 | 1 |
+| Multi-image edit, 2 images | `edit2.jsonl` (3) | 1334–1336 | 10 | 1 |
+| Multi-image edit, 3 images | `edit3.jsonl` (3) | 2334–2336 | 10 | 1 |
+| Multi-image edit, 4 images | `edit4.jsonl` (3) | 2234–2236 | 10 | 1 |
+
+Test assets, prompts, raw results, and the automation harness are internal and are
+not synced to the repository; this document records the reproducible method and
+where the evidence lives.
 
 ## References
 
-- GPU recipe: [`Qwen-Image-2.1.md`](../../../recipes/Qwen/Qwen-Image-2.1.md)
-- NPU recipe: [`Qwen-Image-2.1-NPU.md`](../../../recipes/Qwen/Qwen-Image-2.1-NPU.md)
-- Benchmark client: [`diffusion_benchmark_serving.py`](../../../benchmarks/diffusion/diffusion_benchmark_serving.py)
-- Supported models: [`supported_models.md`](../../models/supported_models.md)
-- Diffusion feature matrix: [`diffusion_features.md`](../../user_guide/diffusion_features.md)
+- GPU recipe: [`Qwen-Image-2.1.md`](/recipes/Qwen/Qwen-Image-2.1.md)
+- NPU recipe (910B1 historical reference): [`Qwen-Image-2.1-NPU.md`](/recipes/Qwen/Qwen-Image-2.1-NPU.md)
+- Benchmark client: [`diffusion_benchmark_serving.py`](/benchmarks/diffusion/diffusion_benchmark_serving.py)
+- Supported models: [`supported_models.md`](/docs/models/supported_models.md)
+- Diffusion feature matrix: [`diffusion_features.md`](/docs/user_guide/diffusion_features.md)
+- Measurement data: [`results/a3`](https://github.com/HowYoung0202/vllm-omni/tree/qwen21-npu-perf-v034/tests/qwen2.1%20temp/results/a3)
 
 ## Hardware
 
@@ -48,15 +60,15 @@ inputs with `--dataset custom --dataset-path <jsonl>` (edit rows must carry
 | - | - |
 | Accelerator | Ascend A3 |
 | HBM per device | 64 GB |
-| Devices | 8 (this test uses 4–7 or free cards as available) |
+| Devices | 8 (this test uses free cards: TP1=4, TP2/SP2=4,5, SP4=4–7) |
 | Interconnect | HCCS |
-| Qualification scope | Single node, exclusive devices; align `npu-smi` before/after on shared hosts |
+| Qualification scope | Single node, exclusive selected cards; align `npu-smi` before/after on shared hosts |
 
 ## Software environment
 
 | Item | Value |
 | - | - |
-| Image | `quay.io/ascend/vllm-omni:v0.34.0-a3` |
+| Image | `quay.io/ascend/vllm-omni:v0.34.0-a3` (digest in the measured environment) |
 | OS | Ubuntu from the image |
 | vLLM / vLLM-Ascend | 0.34.0 (in the image) |
 | vLLM-Omni | v0.34.0 (upstream `vllm-project/vllm-omni` tag `v0.34.0`, commit `06a28821a`) |
@@ -82,7 +94,21 @@ docker run --rm --name vllm-omni-npu --shm-size=64g \
 # Inside the container: install vLLM-Omni v0.34.0
 git clone -b v0.34.0 https://github.com/vllm-project/vllm-omni.git /data/vllm-omni
 cd /data/vllm-omni && VLLM_OMNI_TARGET_DEVICE=npu pip install -v -e . --no-build-isolation
+```
 
+### Serve profiles
+
+| Profile | Cards | Key flags |
+| - | - | - |
+| TP1 | 4 | `--num-gpus 1` |
+| TP2 | 4,5 | `--num-gpus 2 --tensor-parallel-size 2` |
+| SP2 | 4,5 | `--num-gpus 2 --ulysses-degree 2 --ulysses-mode strict` |
+| SP4 | 4–7 | `--num-gpus 4 --ulysses-degree 4 --ulysses-mode strict` |
+
+Common flags: `--enforce-eager --trust-remote-code`. Adjust card ids to the free
+devices on the host.
+
+```bash
 # TP1 (single card)
 vllm serve /data/models/Qwen-Image-2.1-Turbo --omni --host 0.0.0.0 --port 8091 \
   --served-model-name Qwen/Qwen-Image-2.1-Turbo \
@@ -100,7 +126,7 @@ vllm serve /data/models/Qwen-Image-2.1-Turbo --omni --host 0.0.0.0 --port 8091 \
   --num-gpus 2 --ulysses-degree 2 --ulysses-mode strict \
   --enforce-eager --trust-remote-code
 
-# SP4 (Ulysses; change degree and num-gpus with the card count)
+# SP4 (4-card Ulysses)
 vllm serve /data/models/Qwen-Image-2.1-Turbo --omni --host 0.0.0.0 --port 8091 \
   --served-model-name Qwen/Qwen-Image-2.1-Turbo \
   --num-gpus 4 --ulysses-degree 4 --ulysses-mode strict \
@@ -110,8 +136,7 @@ vllm serve /data/models/Qwen-Image-2.1-Turbo --omni --host 0.0.0.0 --port 8091 \
 For the base model, change the checkpoint path and `--served-model-name
 Qwen/Qwen-Image-2.1`, and set `num_inference_steps` per request (20 or 50).
 
-Measure with the in-repo client (fixed-input JSONL comes from the test package;
-for edits use `--endpoint /v1/images/edits --task i2i`):
+### Benchmark client
 
 ```bash
 python benchmarks/diffusion/diffusion_benchmark_serving.py \
@@ -123,8 +148,8 @@ python benchmarks/diffusion/diffusion_benchmark_serving.py \
   --output-file t2i_1024_metrics.json
 ```
 
-The automation harness (server lifecycle, per-profile runs, aggregation) is part of
-the internal test package and is not synced to the repository.
+For edits use `--endpoint /v1/images/edits --task i2i`; each JSONL row must carry
+`image_paths`.
 
 ## Verification
 
@@ -145,33 +170,70 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
   -F image=@ref1.png -F image=@ref2.png -F seed=42
 ```
 
+## Reproducibility
+
+- **Image and versions**: tag `quay.io/ascend/vllm-omni:v0.34.0-a3`, digest in the
+  measured-environment table; vLLM-Omni is the upstream `v0.34.0` tag
+  (`06a28821a`), vLLM 0.34.0. Collect the digest with:
+
+  ```bash
+  docker image inspect quay.io/ascend/vllm-omni:v0.34.0-a3 \
+    --format '{{.Id}} {{index .RepoDigests 0}}'
+  ```
+
+- **Measurement definition**: one warmup request per workload (dropped; absorbs
+  first-use compilation), then N measured requests from the fixed-input table at
+  concurrency 1. The primary metric is the client-side end-to-end median, with
+  P95/P99 and QPS; engine-side `OmniTiming ... engine=` values are extracted
+  separately and never mixed with the client basis. Only fully successful
+  (`failed=0`) records are used.
+- **Evidence**:
+  - raw aggregate results: `results/a3/raw/diffusion_result_*.json` (link under
+    References); each cell uses the newest successful record;
+  - per-request engine timings: `OmniTiming` lines in the phase logs;
+  - per-request client latencies and representative outputs: PR attachment /
+    evidence bundle;
+  - memory: per-die `npu-smi` baseline and peak during the run; peak minus
+    baseline gives the increment (required on shared cards).
+- **Scope**: only A3 was remeasured on v0.34.0; A2/A5 and the 910B1 numbers are
+  historical and must not be read as measurements from this image.
+
 <!-- BENCHMARKS -->
 
 ## Notes
 
-- **Method**: each cell sends one warmup request (dropped by the client; it absorbs
-  the one-time regional kernel compile), then N measured requests; the primary
-  metric is client-side e2e median. Engine-side `OmniTiming ... engine=` timings are
-  extracted separately from the server log; the two bases are never mixed.
-- **Repeats**: anchor N=5, resolution tiers N=20, edit tiers N=10.
-- **Comparability**: the same fixed inputs and server configuration are used across
-  machines and models. Same-machine comparisons (base vs turbo, TP1 vs TP2/SP*) are
-  strict conclusions; this plan covers A3 only.
-- **Known limitations**: 910B1 has no FP8; the DiT runs eager on NPU (no diffusion
-  graph is captured); text-encoder TP is unsupported; the first request is a warmup
-  (~3× steady state); align `npu-smi` on shared hosts.
-- **Reference baseline** (NPU recipe, vLLM 0.32.0): Turbo TP1 2.67 s, SP4 1.47 s;
-  base 20 steps TP1 6.25 s, SP4 2.87 s (1024², engine basis).
+- **TP2 observation**: on this A3 node TP2 is about 1.5× faster than TP1, which
+  differs from the 910B1 recipe's historical "TP2 ≈ TP1" result; treat it as a
+  hardware/version observation and re-measure on one machine before drawing a
+  conclusion.
+- **Memory**: the NPU response does not provide `usage.peak_memory_mb`; the
+  detail column cannot support memory claims. Use the `npu-smi` baseline/peak
+  method described in Reproducibility.
+- **Limits**: single machine, single measurement session, shared host;
+  differences below about 5% are noise, especially the 512² four-card cell.
+- **Record selection**: raw results include multiple days and pre-fix runs; the
+  report uses only the newest successful record per cell.
+- **Reference baseline (historical)**: the Turbo TP1 2.67 s, SP4 1.47 s and base
+  TP1 6.25 s, SP4 2.87 s in `Qwen-Image-2.1-NPU.md` come from 910B1 / vLLM
+  0.32.0, not from this image.
 
 ## Supported features
 
 | Capability | Status | Notes |
 | - | - | - |
-| TP1 / TP2 / SP2 / SP4 serving | ✅ measured | TP2 is the tensor-parallel reference tier; SP2/SP4 are Ulysses |
-| Multi-image edit with 1–4 condition images | ✅ measured | Pipeline accepts up to 10 |
-| Turbo fixed 8-step schedule | ✅ measured | Executed from the checkpoint's `sample_sigmas` |
-| FP8 | ❌ | No FP8 on 910B1 |
+| TP1 / TP2 / SP2 / SP4 serving | ✅ measured on A3 | TP2 is the tensor-parallel reference; SP2/SP4 are Ulysses |
+| Multi-image edit with 1–4 condition images | ✅ measured on A3 | Pipeline accepts up to 10 |
+| Turbo fixed 8-step schedule | ✅ measured on A3 | Executed from the checkpoint's `sample_sigmas` |
+| FP8 | ❌ | No FP8 on 910B family |
 | Cache-DiT / TeaCache | ❌ | This pipeline registers no cache acceleration |
 
-See [`diffusion_features.md`](../../user_guide/diffusion_features.md) for the shared
+See [`diffusion_features.md`](/docs/user_guide/diffusion_features.md) for the shared
 feature guide.
+
+## Additional resources
+
+- [Qwen-Image-2.1.md](/recipes/Qwen/Qwen-Image-2.1.md) — GPU guide (CUDA graphs, FP8, prefix KV cache)
+- [Qwen-Image-2.1-NPU.md](/recipes/Qwen/Qwen-Image-2.1-NPU.md) — 910B1 historical NPU reference
+- [MiniMax-H3-NPU.md](/recipes/MiniMaxAI/MiniMax-H3-NPU.md) — larger Ascend deployment reference
+- [NPU installation](/docs/getting_started/installation/npu.md)
+- Measurement evidence: [results/a3](https://github.com/HowYoung0202/vllm-omni/tree/qwen21-npu-perf-v034/tests/qwen2.1%20temp/results/a3)

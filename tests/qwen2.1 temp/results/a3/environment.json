@@ -33,5 +33,6 @@
   },
   "vllm_omni_branch": "qwen21-npu-perf-v034",
   "measured_at": "2026-12-07",
-  "test_branch_commit": "19da6e964b4c8fe6c88de35e4dabe315747cecf2"
+  "test_branch_commit": "19da6e964b4c8fe6c88de35e4dabe315747cecf2",
+  "image_digest": null
 }
