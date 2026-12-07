@@ -53,7 +53,7 @@ prompt、原始结果与自动化编排属于内部测试包，不随仓库同�
 
 | 项 | 值 |
 | - | - |
-| 镜像 | `quay.io/atlas-ci/vllm-ascend:v0.34.0-a3` |
+| 镜像 | `quay.io/ascend/vllm-omni:v0.34.0-a3` |
 | OS | 镜像自带 Ubuntu |
 | vLLM / vLLM-Ascend | 0.34.0（镜像内） |
 | vLLM-Omni | v0.34.0（源码 tag；实测 commit 见 Benchmarks 的实测环境） |
@@ -63,7 +63,7 @@ prompt、原始结果与自动化编排属于内部测试包，不随仓库同�
 ## Command
 
 ```bash
-export IMAGE=quay.io/atlas-ci/vllm-ascend:v0.34.0    # A3: vllm-ascend:v0.34.0-a3
+export IMAGE=quay.io/ascend/vllm-omni:v0.34.0-a3
 docker run --rm --name vllm-omni-npu --shm-size=64g \
   --device /dev/davinci0 --device /dev/davinci1 --device /dev/davinci2 \
   --device /dev/davinci3 --device /dev/davinci4 --device /dev/davinci5 \

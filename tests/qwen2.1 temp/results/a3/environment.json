@@ -1,6 +1,6 @@
 {
   "machine": "a3",
-  "image": null,
+  "image": "quay.io/ascend/vllm-omni:v0.34.0-a3",
   "collected_at": "2026-12-04T08:09:11Z",
   "hostname": "35bbb3a2b583",
   "vllm_omni_commit": "c6d3de789ee31529f63409f25c7876b503651a58",

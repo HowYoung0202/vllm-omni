@@ -56,7 +56,7 @@ inputs with `--dataset custom --dataset-path <jsonl>` (edit rows must carry
 
 | Item | Value |
 | - | - |
-| Image | `quay.io/atlas-ci/vllm-ascend:v0.34.0-a3` |
+| Image | `quay.io/ascend/vllm-omni:v0.34.0-a3` |
 | OS | Ubuntu from the image |
 | vLLM / vLLM-Ascend | 0.34.0 (in the image) |
 | vLLM-Omni | v0.34.0 (source tag; measured commit in Benchmarks) |
@@ -66,7 +66,7 @@ inputs with `--dataset custom --dataset-path <jsonl>` (edit rows must carry
 ## Command
 
 ```bash
-export IMAGE=quay.io/atlas-ci/vllm-ascend:v0.34.0    # A3: vllm-ascend:v0.34.0-a3
+export IMAGE=quay.io/ascend/vllm-omni:v0.34.0-a3
 docker run --rm --name vllm-omni-npu --shm-size=64g \
   --device /dev/davinci0 --device /dev/davinci1 --device /dev/davinci2 \
   --device /dev/davinci3 --device /dev/davinci4 --device /dev/davinci5 \

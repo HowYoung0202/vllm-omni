@@ -1,6 +1,6 @@
 # Qwen-Image-2.1 / 2.1-Turbo performance — Ascend NPU A3
 
-> Serving latency, throughput, and scaling for text-to-image and multi-image edit on one 8-card Ascend node · measured on A3 with vLLM-Omni v0.34.0 (generated 2026-12-07 15:37:34)
+> Serving latency, throughput, and scaling for text-to-image and multi-image edit on one 8-card Ascend node · measured on A3 with vLLM-Omni v0.34.0 (generated 2026-12-07 15:45:53)
 
 ## Summary
 
@@ -60,7 +60,7 @@ inputs with `--dataset custom --dataset-path <jsonl>` (edit rows must carry
 
 | Item | Value |
 | - | - |
-| Image | `quay.io/atlas-ci/vllm-ascend:v0.34.0-a3` |
+| Image | `quay.io/ascend/vllm-omni:v0.34.0-a3` |
 | OS | Ubuntu from the image |
 | vLLM / vLLM-Ascend | 0.34.0 (in the image) |
 | vLLM-Omni | v0.34.0 (source tag; measured commit in Benchmarks) |
@@ -70,7 +70,7 @@ inputs with `--dataset custom --dataset-path <jsonl>` (edit rows must carry
 ## Command
 
 ```bash
-export IMAGE=quay.io/atlas-ci/vllm-ascend:v0.34.0    # A3: vllm-ascend:v0.34.0-a3
+export IMAGE=quay.io/ascend/vllm-omni:v0.34.0-a3
 docker run --rm --name vllm-omni-npu --shm-size=64g \
   --device /dev/davinci0 --device /dev/davinci1 --device /dev/davinci2 \
   --device /dev/davinci3 --device /dev/davinci4 --device /dev/davinci5 \
@@ -145,7 +145,7 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
 
 | Machine | Hardware | Image | vllm-omni tag | commit | CANN | torch_npu | Collected at |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| A3 | 910 | — | untagged | c6d3de789ee3 | — | 2.10.0.post7 | 2026-12-04T08:09:11Z |
+| A3 | 910 | quay.io/ascend/vllm-omni:v0.34.0-a3 | untagged | c6d3de789ee3 | — | 2.10.0.post7 | 2026-12-04T08:09:11Z |
 
 ### Text-to-image latency · TP1 (s, median)
 

@@ -17,7 +17,7 @@ CARDS="${CARDS:-8}"
 REPO_DIR="${REPO_DIR:-/data/vllm-omni}"
 
 case "${MACHINE}" in
-  a3) IMAGE="quay.io/atlas-ci/vllm-ascend:v0.34.0-a3" ;;
+  a3) IMAGE="quay.io/ascend/vllm-omni:v0.34.0-a3" ;;
   *)  echo "MACHINE must be 'a3' (got '${MACHINE}')" >&2; exit 1 ;;
 esac
 

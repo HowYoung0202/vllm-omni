@@ -1,6 +1,6 @@
 # Qwen-Image-2.1 / 2.1-Turbo 性能测试 — Ascend NPU A3
 
-> 单机 8 卡昇腾 NPU 上文生图与多图编辑的时延、吞吐与伸缩参考 · 实测：A3，vLLM-Omni v0.34.0（报告生成于 2026-12-07 15:37:34）
+> 单机 8 卡昇腾 NPU 上文生图与多图编辑的时延、吞吐与伸缩参考 · 实测：A3，vLLM-Omni v0.34.0（报告生成于 2026-12-07 15:45:53）
 
 ## Summary
 
@@ -57,7 +57,7 @@ prompt、原始结果与自动化编排属于内部测试包，不随仓库同�
 
 | 项 | 值 |
 | - | - |
-| 镜像 | `quay.io/atlas-ci/vllm-ascend:v0.34.0-a3` |
+| 镜像 | `quay.io/ascend/vllm-omni:v0.34.0-a3` |
 | OS | 镜像自带 Ubuntu |
 | vLLM / vLLM-Ascend | 0.34.0（镜像内） |
 | vLLM-Omni | v0.34.0（源码 tag；实测 commit 见 Benchmarks 的实测环境） |
@@ -67,7 +67,7 @@ prompt、原始结果与自动化编排属于内部测试包，不随仓库同�
 ## Command
 
 ```bash
-export IMAGE=quay.io/atlas-ci/vllm-ascend:v0.34.0    # A3: vllm-ascend:v0.34.0-a3
+export IMAGE=quay.io/ascend/vllm-omni:v0.34.0-a3
 docker run --rm --name vllm-omni-npu --shm-size=64g \
   --device /dev/davinci0 --device /dev/davinci1 --device /dev/davinci2 \
   --device /dev/davinci3 --device /dev/davinci4 --device /dev/davinci5 \
@@ -141,7 +141,7 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
 
 | 机器 | 硬件 | 镜像 | vllm-omni tag | commit | CANN | torch_npu | 采集时间 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| A3 | 910 | — | untagged | c6d3de789ee3 | — | 2.10.0.post7 | 2026-12-04T08:09:11Z |
+| A3 | 910 | quay.io/ascend/vllm-omni:v0.34.0-a3 | untagged | c6d3de789ee3 | — | 2.10.0.post7 | 2026-12-04T08:09:11Z |
 
 ### 文生图时延 · TP1（秒，中位数）
 
