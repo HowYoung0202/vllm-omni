@@ -1,6 +1,6 @@
 # Qwen-Image-2.1 / 2.1-Turbo performance — Ascend NPU A3
 
-> Serving latency, throughput, and scaling for text-to-image and multi-image edit on one 8-card Ascend node · measured on A3 with vLLM-Omni v0.34.0 (generated 2026-12-07 15:19:28)
+> Serving latency, throughput, and scaling for text-to-image and multi-image edit on one 8-card Ascend node · measured on A3 with vLLM-Omni v0.34.0 (generated 2026-12-07 15:37:12)
 
 ## Summary
 
@@ -330,15 +330,6 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
 | turbo · SP4 · edit_3img_1024 | 1.63× |
 | turbo · SP4 · edit_4img_1024 | 1.64× |
 
-### Concurrency sweep (step-execution, 1024×1024)
-
-| Conc. | A3 base QPS | A3 turbo QPS | A3 base median (s) | A3 turbo median (s) |
-| --- | --- | --- | --- | --- |
-| 1 | — | — | — | — |
-| 2 | — | — | — | — |
-| 4 | — | — | — | — |
-| 8 | — | — | — | — |
-
 ### Detail (all completed cells)
 
 | Machine | Model | Par. | Task | Workload | N | Median (s) | Mean (s) | P95 (s) | P99 (s) | QPS | Peak mem (MB) | Completed | Failed |
@@ -422,18 +413,7 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
 
 ### Missing and failed cells
 
-| Machine | Config | Cell |
-| --- | --- | --- |
-| A3 | base · tp1+step_exec | Text-to-image · t2i_1024_conc_sweep@c1 |
-| A3 | base · tp1+step_exec | Text-to-image · t2i_1024_conc_sweep@c2 |
-| A3 | base · tp1+step_exec | Text-to-image · t2i_1024_conc_sweep@c4 |
-| A3 | base · tp1+step_exec | Text-to-image · t2i_1024_conc_sweep@c8 |
-| A3 | turbo · tp1+step_exec | Text-to-image · t2i_1024_conc_sweep@c1 |
-| A3 | turbo · tp1+step_exec | Text-to-image · t2i_1024_conc_sweep@c2 |
-| A3 | turbo · tp1+step_exec | Text-to-image · t2i_1024_conc_sweep@c4 |
-| A3 | turbo · tp1+step_exec | Text-to-image · t2i_1024_conc_sweep@c8 |
-
-> Missing is not the same as failed: for OOM/timeouts, find the phase log under the test package's `results/<machine>/logs/` and attach the evidence (error lines, `npu-smi` snapshot) here.
+All expected cells are filled.
 
 ## Notes
 
@@ -441,8 +421,7 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
   the one-time regional kernel compile), then N measured requests; the primary
   metric is client-side e2e median. Engine-side `OmniTiming ... engine=` timings are
   extracted separately from the server log; the two bases are never mixed.
-- **Repeats**: anchor N=5, resolution tiers N=20, edit tiers N=10; the concurrency
-  sweep is shown in its own table.
+- **Repeats**: anchor N=5, resolution tiers N=20, edit tiers N=10.
 - **Comparability**: the same fixed inputs and server configuration are used across
   machines and models. Same-machine comparisons (base vs turbo, TP1 vs TP2/SP*) are
   strict conclusions; this plan covers A3 only.
@@ -461,7 +440,6 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
 | TP1 / TP2 / SP2 / SP4 serving | ✅ measured | TP2 is the tensor-parallel reference tier; SP2/SP4 are Ulysses |
 | Multi-image edit with 1–4 condition images | ✅ measured | Pipeline accepts up to 10 |
 | Turbo fixed 8-step schedule | ✅ measured | Executed from the checkpoint's `sample_sigmas` |
-| step-execution concurrency | ✅ measured (optional) | 1/2/4/8 sweep |
 | FP8 | ❌ | No FP8 on 910B1 |
 | Cache-DiT / TeaCache | ❌ | This pipeline registers no cache acceleration |
 

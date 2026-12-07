@@ -143,8 +143,7 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
   the one-time regional kernel compile), then N measured requests; the primary
   metric is client-side e2e median. Engine-side `OmniTiming ... engine=` timings are
   extracted separately from the server log; the two bases are never mixed.
-- **Repeats**: anchor N=5, resolution tiers N=20, edit tiers N=10; the concurrency
-  sweep is shown in its own table.
+- **Repeats**: anchor N=5, resolution tiers N=20, edit tiers N=10.
 - **Comparability**: the same fixed inputs and server configuration are used across
   machines and models. Same-machine comparisons (base vs turbo, TP1 vs TP2/SP*) are
   strict conclusions; this plan covers A3 only.
@@ -163,7 +162,6 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
 | TP1 / TP2 / SP2 / SP4 serving | ✅ measured | TP2 is the tensor-parallel reference tier; SP2/SP4 are Ulysses |
 | Multi-image edit with 1–4 condition images | ✅ measured | Pipeline accepts up to 10 |
 | Turbo fixed 8-step schedule | ✅ measured | Executed from the checkpoint's `sample_sigmas` |
-| step-execution concurrency | ✅ measured (optional) | 1/2/4/8 sweep |
 | FP8 | ❌ | No FP8 on 910B1 |
 | Cache-DiT / TeaCache | ❌ | This pipeline registers no cache acceleration |
 

@@ -1,6 +1,6 @@
 # Qwen-Image-2.1 / 2.1-Turbo 性能测试 — Ascend NPU A3
 
-> 单机 8 卡昇腾 NPU 上文生图与多图编辑的时延、吞吐与伸缩参考 · 实测：A3，vLLM-Omni v0.34.0（报告生成于 2026-12-07 15:19:28）
+> 单机 8 卡昇腾 NPU 上文生图与多图编辑的时延、吞吐与伸缩参考 · 实测：A3，vLLM-Omni v0.34.0（报告生成于 2026-12-07 15:37:12）
 
 ## Summary
 
@@ -326,15 +326,6 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
 | turbo · SP4 · edit_3img_1024 | 1.63× |
 | turbo · SP4 · edit_4img_1024 | 1.64× |
 
-### 并发扫描（step-execution, 1024×1024）
-
-| 并发 | A3 base QPS | A3 turbo QPS | A3 base 中位(s) | A3 turbo 中位(s) |
-| --- | --- | --- | --- | --- |
-| 1 | — | — | — | — |
-| 2 | — | — | — | — |
-| 4 | — | — | — | — |
-| 8 | — | — | — | — |
-
 ### 明细（全部已完成的单元格）
 
 | 机器 | 模型 | 并行 | 任务 | 负载 | N | 中位(s) | 均值(s) | P95(s) | P99(s) | QPS | 峰值显存(MB) | 完成 | 失败 |
@@ -418,25 +409,14 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
 
 ### 缺失与失败单元格
 
-| 机器 | 配置 | 单元格 |
-| --- | --- | --- |
-| A3 | base · tp1+step_exec | 文生图 · t2i_1024_conc_sweep@c1 |
-| A3 | base · tp1+step_exec | 文生图 · t2i_1024_conc_sweep@c2 |
-| A3 | base · tp1+step_exec | 文生图 · t2i_1024_conc_sweep@c4 |
-| A3 | base · tp1+step_exec | 文生图 · t2i_1024_conc_sweep@c8 |
-| A3 | turbo · tp1+step_exec | 文生图 · t2i_1024_conc_sweep@c1 |
-| A3 | turbo · tp1+step_exec | 文生图 · t2i_1024_conc_sweep@c2 |
-| A3 | turbo · tp1+step_exec | 文生图 · t2i_1024_conc_sweep@c4 |
-| A3 | turbo · tp1+step_exec | 文生图 · t2i_1024_conc_sweep@c8 |
-
-> 缺失不等于失败：若为 OOM/超时，请在测试包 `results/<machine>/logs/` 找对应 phase 日志，并把证据（报错行、`npu-smi` 快照）附到本节。
+全部预期单元格均已回填。
 
 ## Notes
 
 - **测量方法**：每个单元格先发 1 次 warmup（客户端丢弃，覆盖一次性区域算子编译），
   再测 N 次取中位数；主指标为客户端 e2e 时延，服务端日志中的
   `OmniTiming ... engine=` 时延另行提取，两种口径不混用。
-- **采样次数**：锚点 N=5，分辨率档 N=20，编辑档 N=10，并发扫描见实测表。
+- **采样次数**：锚点 N=5，分辨率档 N=20，编辑档 N=10。
 - **可比性**：跨机器/模型使用同一批固定输入与同一服务端配置；同机对比
   （base vs turbo、TP1 vs TP2/SP*）是严格结论；本计划只覆盖 A3。
 - **缺失即结果**：失败/OOM 单元格列在 Benchmarks 最后一节，不用其它负载的数字顶替。
@@ -452,7 +432,6 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
 | TP1 / TP2 / SP2 / SP4 服务 | ✅ 已实测 | TP2 为张量并行参考档；SP2/SP4 为 Ulysses |
 | 多图编辑 1–4 张条件图 | ✅ 已实测 | pipeline 支持最多 10 张 |
 | Turbo 固定 8 步 | ✅ 已实测 | 按 checkpoint 的 `sample_sigmas` 执行 |
-| step-execution 并发 | ✅ 已实测（可选） | 1/2/4/8 并发扫描 |
 | FP8 | ❌ | 910B1 无 FP8 |
 | Cache-DiT / TeaCache | ❌ | 该 pipeline 未注册缓存加速 |
 

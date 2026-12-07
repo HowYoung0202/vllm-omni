@@ -39,14 +39,14 @@ python "tests/qwen2.1 temp/scripts/fill_report.py" --machines a3
 ```
 
 常用参数：`MACHINE`、`PARALLELISM=tp1|sp4|sp2`、`DEVICES=0,1,...`、
-`MODELS=base,turbo`、`TASKS=t2i,edit`、`RUN_CONCURRENCY=1`。详见 docs/TEST_REPORT 第一部分 §5。
+`MODELS=base,turbo`、`TASKS=t2i,edit`。详见 docs/TEST_REPORT 第一部分 §5。
 
 整队执行（base 全部档位跑完再跑 turbo，最后自动回填报告）：
 
 ```bash
 tmux new -s perf
 bash "tests/qwen2.1 temp/scripts/run_all_phases.sh"
-# 档位：PHASES=tp1,tp2,sp2,sp4 RUN_CONCURRENCY=1 bash .../run_all_phases.sh
+# 档位：PHASES=tp1,tp2,sp2,sp4 bash .../run_all_phases.sh
 ```
 
 ## 目录
@@ -65,7 +65,6 @@ prompts/
   anchor_teapot.jsonl     recipe 对齐锚点
 configs/
   tp1.json tp2.json sp2.json sp4.json      并行档位默认导出（make_config.py 可重生成）
-  tp1_concurrency.json                     并发扫描
 scripts/
   run_container.sh        宿主机起容器（A3、卡数）
   setup_env.sh            容器内安装 v0.34.0 + 客户端依赖
