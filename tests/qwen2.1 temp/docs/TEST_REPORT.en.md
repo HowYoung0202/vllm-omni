@@ -1,6 +1,6 @@
 # Qwen-Image-2.1 / 2.1-Turbo performance — Ascend NPU A3
 
-> Serving latency, throughput, and scaling for text-to-image and multi-image edit on one 8-card Ascend node · measured on A3 with vLLM-Omni v0.34.0 (generated 2026-12-07 16:30:36)
+> Serving latency, throughput, and scaling for text-to-image and multi-image edit on one 8-card Ascend node · measured on A3 with vLLM-Omni v0.34.0 (generated 2026-12-07 16:34:31)
 
 ## Summary
 
@@ -177,93 +177,93 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
 
 ### base/turbo speedup (base median ÷ turbo median; >1 means turbo is faster)
 
-| Workload | Speedup |
-| --- | --- |
-| tp1 · 512x512 | 2.28× |
-| tp1 · 1024x1024 | 2.34× |
-| tp1 · 1280x704 | 2.33× |
-| tp1 · 1536x1536 | 2.36× |
-| tp1 · 1024x1024, 1 img | 2.16× |
-| tp1 · 1024x1024, 2 img | 2.05× |
-| tp1 · 1024x1024, 3 img | 1.97× |
-| tp1 · 1024x1024, 4 img | 1.90× |
-| tp2 · 512x512 | 2.05× |
-| tp2 · 1024x1024 | 2.16× |
-| tp2 · 1280x704 | 2.09× |
-| tp2 · 1536x1536 | 2.24× |
-| tp2 · 1024x1024, 1 img | 1.96× |
-| tp2 · 1024x1024, 2 img | 1.89× |
-| tp2 · 1024x1024, 3 img | 1.76× |
-| tp2 · 1024x1024, 4 img | 1.71× |
-| sp2 · 512x512 | 1.95× |
-| sp2 · 1024x1024 | 2.14× |
-| sp2 · 1280x704 | 2.09× |
-| sp2 · 1536x1536 | 2.23× |
-| sp2 · 1024x1024, 1 img | 1.81× |
-| sp2 · 1024x1024, 2 img | 1.74× |
-| sp2 · 1024x1024, 3 img | 1.66× |
-| sp2 · 1024x1024, 4 img | 1.60× |
-| sp4 · 512x512 | 1.80× |
-| sp4 · 1024x1024 | 1.97× |
-| sp4 · 1280x704 | 2.00× |
-| sp4 · 1536x1536 | 2.04× |
-| sp4 · 1024x1024, 1 img | 1.69× |
-| sp4 · 1024x1024, 2 img | 2.10× |
-| sp4 · 1024x1024, 3 img | 1.88× |
-| sp4 · 1024x1024, 4 img | 1.92× |
+| Workload | Task | Speedup |
+| --- | --- | --- |
+| tp1 · 512x512 | Text-to-image | 2.28× |
+| tp1 · 1024x1024 | Text-to-image | 2.34× |
+| tp1 · 1280x704 | Text-to-image | 2.33× |
+| tp1 · 1536x1536 | Text-to-image | 2.36× |
+| tp1 · 1024x1024, 1 img | Multi-image edit | 2.16× |
+| tp1 · 1024x1024, 2 img | Multi-image edit | 2.05× |
+| tp1 · 1024x1024, 3 img | Multi-image edit | 1.97× |
+| tp1 · 1024x1024, 4 img | Multi-image edit | 1.90× |
+| tp2 · 512x512 | Text-to-image | 2.05× |
+| tp2 · 1024x1024 | Text-to-image | 2.16× |
+| tp2 · 1280x704 | Text-to-image | 2.09× |
+| tp2 · 1536x1536 | Text-to-image | 2.24× |
+| tp2 · 1024x1024, 1 img | Multi-image edit | 1.96× |
+| tp2 · 1024x1024, 2 img | Multi-image edit | 1.89× |
+| tp2 · 1024x1024, 3 img | Multi-image edit | 1.76× |
+| tp2 · 1024x1024, 4 img | Multi-image edit | 1.71× |
+| sp2 · 512x512 | Text-to-image | 1.95× |
+| sp2 · 1024x1024 | Text-to-image | 2.14× |
+| sp2 · 1280x704 | Text-to-image | 2.09× |
+| sp2 · 1536x1536 | Text-to-image | 2.23× |
+| sp2 · 1024x1024, 1 img | Multi-image edit | 1.81× |
+| sp2 · 1024x1024, 2 img | Multi-image edit | 1.74× |
+| sp2 · 1024x1024, 3 img | Multi-image edit | 1.66× |
+| sp2 · 1024x1024, 4 img | Multi-image edit | 1.60× |
+| sp4 · 512x512 | Text-to-image | 1.80× |
+| sp4 · 1024x1024 | Text-to-image | 1.97× |
+| sp4 · 1280x704 | Text-to-image | 2.00× |
+| sp4 · 1536x1536 | Text-to-image | 2.04× |
+| sp4 · 1024x1024, 1 img | Multi-image edit | 1.69× |
+| sp4 · 1024x1024, 2 img | Multi-image edit | 2.10× |
+| sp4 · 1024x1024, 3 img | Multi-image edit | 1.88× |
+| sp4 · 1024x1024, 4 img | Multi-image edit | 1.92× |
 
 ### TP1 ÷ TP2/SP speedup (>1 means multi-card is faster)
 
-| Config | Speedup |
-| --- | --- |
-| base · TP2 · 512x512 | 1.30× |
-| base · TP2 · 1024x1024 | 1.56× |
-| base · TP2 · 1280x704 | 1.51× |
-| base · TP2 · 1536x1536 | 1.72× |
-| base · SP2 · 512x512 | 1.28× |
-| base · SP2 · 1024x1024 | 1.57× |
-| base · SP2 · 1280x704 | 1.54× |
-| base · SP2 · 1536x1536 | 1.76× |
-| base · SP4 · 512x512 | 1.25× |
-| base · SP4 · 1024x1024 | 2.51× |
-| base · SP4 · 1280x704 | 2.39× |
-| base · SP4 · 1536x1536 | 3.24× |
-| base · TP2 · 1024x1024, 1 img | 1.56× |
-| base · TP2 · 1024x1024, 2 img | 1.58× |
-| base · TP2 · 1024x1024, 3 img | 1.57× |
-| base · TP2 · 1024x1024, 4 img | 1.58× |
-| base · SP2 · 1024x1024, 1 img | 1.56× |
-| base · SP2 · 1024x1024, 2 img | 1.56× |
-| base · SP2 · 1024x1024, 3 img | 1.53× |
-| base · SP2 · 1024x1024, 4 img | 1.50× |
-| base · SP4 · 1024x1024, 1 img | 2.30× |
-| base · SP4 · 1024x1024, 2 img | 1.64× |
-| base · SP4 · 1024x1024, 3 img | 1.71× |
-| base · SP4 · 1024x1024, 4 img | 1.62× |
-| turbo · TP2 · 512x512 | 1.16× |
-| turbo · TP2 · 1024x1024 | 1.44× |
-| turbo · TP2 · 1280x704 | 1.35× |
-| turbo · TP2 · 1536x1536 | 1.63× |
-| turbo · SP2 · 512x512 | 1.09× |
-| turbo · SP2 · 1024x1024 | 1.44× |
-| turbo · SP2 · 1280x704 | 1.37× |
-| turbo · SP2 · 1536x1536 | 1.65× |
-| turbo · SP4 · 512x512 | 0.98× |
-| turbo · SP4 · 1024x1024 | 2.12× |
-| turbo · SP4 · 1280x704 | 2.05× |
-| turbo · SP4 · 1536x1536 | 2.79× |
-| turbo · TP2 · 1024x1024, 1 img | 1.42× |
-| turbo · TP2 · 1024x1024, 2 img | 1.46× |
-| turbo · TP2 · 1024x1024, 3 img | 1.41× |
-| turbo · TP2 · 1024x1024, 4 img | 1.42× |
-| turbo · SP2 · 1024x1024, 1 img | 1.31× |
-| turbo · SP2 · 1024x1024, 2 img | 1.33× |
-| turbo · SP2 · 1024x1024, 3 img | 1.30× |
-| turbo · SP2 · 1024x1024, 4 img | 1.27× |
-| turbo · SP4 · 1024x1024, 1 img | 1.79× |
-| turbo · SP4 · 1024x1024, 2 img | 1.68× |
-| turbo · SP4 · 1024x1024, 3 img | 1.63× |
-| turbo · SP4 · 1024x1024, 4 img | 1.64× |
+| Config | Task | Speedup |
+| --- | --- | --- |
+| base · TP2 · 512x512 | Text-to-image | 1.30× |
+| base · TP2 · 1024x1024 | Text-to-image | 1.56× |
+| base · TP2 · 1280x704 | Text-to-image | 1.51× |
+| base · TP2 · 1536x1536 | Text-to-image | 1.72× |
+| base · SP2 · 512x512 | Text-to-image | 1.28× |
+| base · SP2 · 1024x1024 | Text-to-image | 1.57× |
+| base · SP2 · 1280x704 | Text-to-image | 1.54× |
+| base · SP2 · 1536x1536 | Text-to-image | 1.76× |
+| base · SP4 · 512x512 | Text-to-image | 1.25× |
+| base · SP4 · 1024x1024 | Text-to-image | 2.51× |
+| base · SP4 · 1280x704 | Text-to-image | 2.39× |
+| base · SP4 · 1536x1536 | Text-to-image | 3.24× |
+| base · TP2 · 1024x1024, 1 img | Multi-image edit | 1.56× |
+| base · TP2 · 1024x1024, 2 img | Multi-image edit | 1.58× |
+| base · TP2 · 1024x1024, 3 img | Multi-image edit | 1.57× |
+| base · TP2 · 1024x1024, 4 img | Multi-image edit | 1.58× |
+| base · SP2 · 1024x1024, 1 img | Multi-image edit | 1.56× |
+| base · SP2 · 1024x1024, 2 img | Multi-image edit | 1.56× |
+| base · SP2 · 1024x1024, 3 img | Multi-image edit | 1.53× |
+| base · SP2 · 1024x1024, 4 img | Multi-image edit | 1.50× |
+| base · SP4 · 1024x1024, 1 img | Multi-image edit | 2.30× |
+| base · SP4 · 1024x1024, 2 img | Multi-image edit | 1.64× |
+| base · SP4 · 1024x1024, 3 img | Multi-image edit | 1.71× |
+| base · SP4 · 1024x1024, 4 img | Multi-image edit | 1.62× |
+| turbo · TP2 · 512x512 | Text-to-image | 1.16× |
+| turbo · TP2 · 1024x1024 | Text-to-image | 1.44× |
+| turbo · TP2 · 1280x704 | Text-to-image | 1.35× |
+| turbo · TP2 · 1536x1536 | Text-to-image | 1.63× |
+| turbo · SP2 · 512x512 | Text-to-image | 1.09× |
+| turbo · SP2 · 1024x1024 | Text-to-image | 1.44× |
+| turbo · SP2 · 1280x704 | Text-to-image | 1.37× |
+| turbo · SP2 · 1536x1536 | Text-to-image | 1.65× |
+| turbo · SP4 · 512x512 | Text-to-image | 0.98× |
+| turbo · SP4 · 1024x1024 | Text-to-image | 2.12× |
+| turbo · SP4 · 1280x704 | Text-to-image | 2.05× |
+| turbo · SP4 · 1536x1536 | Text-to-image | 2.79× |
+| turbo · TP2 · 1024x1024, 1 img | Multi-image edit | 1.42× |
+| turbo · TP2 · 1024x1024, 2 img | Multi-image edit | 1.46× |
+| turbo · TP2 · 1024x1024, 3 img | Multi-image edit | 1.41× |
+| turbo · TP2 · 1024x1024, 4 img | Multi-image edit | 1.42× |
+| turbo · SP2 · 1024x1024, 1 img | Multi-image edit | 1.31× |
+| turbo · SP2 · 1024x1024, 2 img | Multi-image edit | 1.33× |
+| turbo · SP2 · 1024x1024, 3 img | Multi-image edit | 1.30× |
+| turbo · SP2 · 1024x1024, 4 img | Multi-image edit | 1.27× |
+| turbo · SP4 · 1024x1024, 1 img | Multi-image edit | 1.79× |
+| turbo · SP4 · 1024x1024, 2 img | Multi-image edit | 1.68× |
+| turbo · SP4 · 1024x1024, 3 img | Multi-image edit | 1.63× |
+| turbo · SP4 · 1024x1024, 4 img | Multi-image edit | 1.64× |
 
 ### Detail (all completed cells)
 

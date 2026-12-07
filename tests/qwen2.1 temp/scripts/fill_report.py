@@ -466,13 +466,16 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
                     cells.append(fmt_ratio(b_ok and b_ok["median"], t_ok and t_ok["median"]))
                 if all(c == "—" for c in cells):
                     continue
-                ratio_rows.append([f"{par} · {load_label(w, meta)}"] + cells)
+                ratio_rows.append([f"{par} · {load_label(w, meta)}", task_label[task]] + cells)
     out.append(s["ratio"])
     out.append("")
     if multi:
-        ratio_table = md_table([s["workload"]] + [m.upper() for m in machines], ratio_rows)
+        ratio_table = md_table([s["workload"], s["task_col"]] + [m.upper() for m in machines], ratio_rows)
     else:
-        ratio_table = md_table([s["workload"], s["ratio_col"]], [row[:2] for row in ratio_rows])
+        ratio_table = md_table(
+            [s["workload"], s["task_col"], s["ratio_col"]],
+            [row[:3] for row in ratio_rows],
+        )
     out.append(ratio_table if ratio_rows else s["no_data"])
     out.append("")
 
@@ -498,13 +501,16 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
                             cells.append(fmt_ratio(a_ok and a_ok["median"], b_ok and b_ok["median"]))
                         if all(c == "—" for c in cells):
                             continue
-                        rows.append([f"{model} · {sp.upper()} · {load_label(w, meta)}"] + cells)
+                        rows.append([f"{model} · {sp.upper()} · {load_label(w, meta)}", task_label[task]] + cells)
         out.append(s["par_ratio"])
         out.append("")
         if multi:
-            par_table = md_table([s["config"]] + [m.upper() for m in machines], rows)
+            par_table = md_table([s["config"], s["task_col"]] + [m.upper() for m in machines], rows)
         else:
-            par_table = md_table([s["config"], s["ratio_col"]], [row[:2] for row in rows])
+            par_table = md_table(
+                [s["config"], s["task_col"], s["ratio_col"]],
+                [row[:3] for row in rows],
+            )
         out.append(par_table if rows else s["no_data"])
         out.append("")
 
