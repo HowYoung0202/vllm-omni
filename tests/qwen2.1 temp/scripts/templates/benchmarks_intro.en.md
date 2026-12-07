@@ -1,5 +1,5 @@
-This section reports measured online-serving performance on one A3 node (8 Ascend
-NPUs) for Qwen-Image-2.1 (20 steps) and Qwen-Image-2.1-Turbo (fixed 8-step
+This section reports measured online-serving performance on one A3 node (16 Ascend
+NPUs; the test uses a subset of free cards) for Qwen-Image-2.1 (20 steps) and Qwen-Image-2.1-Turbo (fixed 8-step
 distilled schedule).
 
 **Purpose**: quantify text-to-image and multi-image edit latency and speedups

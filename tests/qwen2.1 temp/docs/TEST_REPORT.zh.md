@@ -1,6 +1,6 @@
 # Qwen-Image-2.1 / 2.1-Turbo 性能测试 — Ascend NPU A3
 
-> 单机 8 卡昇腾 NPU 上文生图与多图编辑的时延、吞吐与伸缩参考 · 实测：A3，vLLM-Omni v0.34.0（报告生成于 2026-12-07 17:07:56）
+> 单机 16 卡昇腾 NPU 上文生图与多图编辑的时延、吞吐与伸缩参考 · 实测：A3，vLLM-Omni v0.34.0（报告生成于 2026-12-07 17:14:11）
 
 ## Summary
 
@@ -62,7 +62,7 @@
 | - | - |
 | 加速器 | Ascend A3 |
 | 单卡 HBM | 64 GB |
-| 设备数 | 8（本测试使用空闲卡，TP1=4、TP2/SP2=4,5、SP4=4–7） |
+| 设备数 | 16（本测试使用空闲卡，TP1=4、TP2/SP2=4,5、SP4=4–7） |
 | 设备互联 | HCCS |
 | 资格范围 | 单机、独占所选卡；共享机器需跑前/跑后 `npu-smi` 对齐 |
 
@@ -97,6 +97,8 @@ docker run --rm --name vllm-omni-npu --shm-size=64g \
 git clone -b v0.34.0 https://github.com/vllm-project/vllm-omni.git /data/vllm-omni
 cd /data/vllm-omni && VLLM_OMNI_TARGET_DEVICE=npu pip install -v -e . --no-build-isolation
 ```
+
+容器示例挂载 0–7；本机共有 16 卡，测试使用其中的 4–7，实际按空闲卡调整 `--device`。
 
 ### 测试档位与启动命令
 
@@ -198,7 +200,7 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
 
 ## Benchmarks (measured)
 
-本节给出在单台 A3（8 卡昇腾 NPU）上，对 Qwen-Image-2.1（20 步）与
+本节给出在单台 A3（16 卡昇腾 NPU，测试使用其中的空闲卡）上，对 Qwen-Image-2.1（20 步）与
 Qwen-Image-2.1-Turbo（固定 8 步蒸馏网格）的在线服务性能实测结果。
 
 **测试目的**：量化文生图与多图编辑在 TP1、TP2、SP2、SP4 四种并行配置下的时延与加速比，

@@ -60,7 +60,7 @@ where the evidence lives.
 | - | - |
 | Accelerator | Ascend A3 |
 | HBM per device | 64 GB |
-| Devices | 8 (this test uses free cards: TP1=4, TP2/SP2=4,5, SP4=4–7) |
+| Devices | 16 (this test uses free cards: TP1=4, TP2/SP2=4,5, SP4=4–7) |
 | Interconnect | HCCS |
 | Qualification scope | Single node, exclusive selected cards; align `npu-smi` before/after on shared hosts |
 
@@ -95,6 +95,8 @@ docker run --rm --name vllm-omni-npu --shm-size=64g \
 git clone -b v0.34.0 https://github.com/vllm-project/vllm-omni.git /data/vllm-omni
 cd /data/vllm-omni && VLLM_OMNI_TARGET_DEVICE=npu pip install -v -e . --no-build-isolation
 ```
+
+The example mounts cards 0–7; the node has 16 cards, and this test uses 4–7. Adjust `--device` to the free cards on the host.
 
 ### Serve profiles
 

@@ -1,6 +1,6 @@
 # Qwen-Image-2.1 / 2.1-Turbo performance — Ascend NPU A3
 
-> Serving latency, throughput, and scaling for text-to-image and multi-image edit on one 8-card Ascend node · measured on A3 with vLLM-Omni v0.34.0 (generated 2026-12-07 17:07:57)
+> Serving latency, throughput, and scaling for text-to-image and multi-image edit on one 16-card Ascend node · measured on A3 with vLLM-Omni v0.34.0 (generated 2026-12-07 17:14:11)
 
 ## Summary
 
@@ -64,7 +64,7 @@ where the evidence lives.
 | - | - |
 | Accelerator | Ascend A3 |
 | HBM per device | 64 GB |
-| Devices | 8 (this test uses free cards: TP1=4, TP2/SP2=4,5, SP4=4–7) |
+| Devices | 16 (this test uses free cards: TP1=4, TP2/SP2=4,5, SP4=4–7) |
 | Interconnect | HCCS |
 | Qualification scope | Single node, exclusive selected cards; align `npu-smi` before/after on shared hosts |
 
@@ -99,6 +99,8 @@ docker run --rm --name vllm-omni-npu --shm-size=64g \
 git clone -b v0.34.0 https://github.com/vllm-project/vllm-omni.git /data/vllm-omni
 cd /data/vllm-omni && VLLM_OMNI_TARGET_DEVICE=npu pip install -v -e . --no-build-isolation
 ```
+
+The example mounts cards 0–7; the node has 16 cards, and this test uses 4–7. Adjust `--device` to the free cards on the host.
 
 ### Serve profiles
 
@@ -204,8 +206,8 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
 
 ## Benchmarks (measured)
 
-This section reports measured online-serving performance on one A3 node (8 Ascend
-NPUs) for Qwen-Image-2.1 (20 steps) and Qwen-Image-2.1-Turbo (fixed 8-step
+This section reports measured online-serving performance on one A3 node (16 Ascend
+NPUs; the test uses a subset of free cards) for Qwen-Image-2.1 (20 steps) and Qwen-Image-2.1-Turbo (fixed 8-step
 distilled schedule).
 
 **Purpose**: quantify text-to-image and multi-image edit latency and speedups

@@ -43,7 +43,7 @@ RUN_NAME_RE = re.compile(r"_((?:tp1|tp2|sp\d+))_(t2i|edit)$")
 STRINGS: dict[str, dict[str, Any]] = {
     "zh": {
         "doc_title": "# Qwen-Image-2.1 / 2.1-Turbo 性能测试 — Ascend NPU A3",
-        "doc_meta": "> 单机 8 卡昇腾 NPU 上文生图与多图编辑的时延、吞吐与伸缩参考 · "
+        "doc_meta": "> 单机 16 卡昇腾 NPU 上文生图与多图编辑的时延、吞吐与伸缩参考 · "
         "实测：A3，vLLM-Omni v0.34.0（报告生成于 {ts}）",
         "benchmarks": "## Benchmarks (measured)",
         "env": "## 实测环境",
@@ -97,7 +97,7 @@ STRINGS: dict[str, dict[str, Any]] = {
     "en": {
         "doc_title": "# Qwen-Image-2.1 / 2.1-Turbo performance — Ascend NPU A3",
         "doc_meta": "> Serving latency, throughput, and scaling for text-to-image and multi-image edit "
-        "on one 8-card Ascend node · measured on A3 with vLLM-Omni v0.34.0 "
+        "on one 16-card Ascend node · measured on A3 with vLLM-Omni v0.34.0 "
         "(generated {ts})",
         "benchmarks": "## Benchmarks (measured)",
         "env": "## Measured environment",

@@ -58,7 +58,7 @@
 | - | - |
 | 加速器 | Ascend A3 |
 | 单卡 HBM | 64 GB |
-| 设备数 | 8（本测试使用空闲卡，TP1=4、TP2/SP2=4,5、SP4=4–7） |
+| 设备数 | 16（本测试使用空闲卡，TP1=4、TP2/SP2=4,5、SP4=4–7） |
 | 设备互联 | HCCS |
 | 资格范围 | 单机、独占所选卡；共享机器需跑前/跑后 `npu-smi` 对齐 |
 
@@ -93,6 +93,8 @@ docker run --rm --name vllm-omni-npu --shm-size=64g \
 git clone -b v0.34.0 https://github.com/vllm-project/vllm-omni.git /data/vllm-omni
 cd /data/vllm-omni && VLLM_OMNI_TARGET_DEVICE=npu pip install -v -e . --no-build-isolation
 ```
+
+容器示例挂载 0–7；本机共有 16 卡，测试使用其中的 4–7，实际按空闲卡调整 `--device`。
 
 ### 测试档位与启动命令
 
