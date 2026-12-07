@@ -1,6 +1,6 @@
 # Qwen-Image-2.1 / 2.1-Turbo performance — Ascend NPU A3
 
-> Serving latency, throughput, and scaling for text-to-image and multi-image edit on one 16-card Ascend node · measured on A3 with vLLM-Omni v0.34.0 (generated 2026-12-07 20:31:44)
+> Serving latency, throughput, and scaling for text-to-image and multi-image edit on one 16-card Ascend node · measured on A3 with vLLM-Omni v0.34.0 (generated 2026-12-07 20:37:11)
 
 ## Summary
 
@@ -428,7 +428,7 @@ that configuration.
 - **Memory**: the NPU response does not provide `usage.peak_memory_mb`; the
   detail column cannot support memory claims. Use the `npu-smi` baseline/peak
   method described in Reproducibility.
-- **2048² extreme tier**: run separately with `EXTREME=1`. All four profiles completed; base was slower on SP4 than on TP2/SP2 (35.15 s vs 22.09/21.28 s), while turbo stayed close (9.35–9.65 s), so TP2/SP2 are preferable at 2048². Memory comes from `npu-smi` baseline/peak.
+- **2048² extreme tier**: run separately with `EXTREME=1`. The first base SP4 record had an abnormal tail (p95 44.8 s vs median 35.2 s), suggesting neighbour interference; use the latest successful re-measurement and decide the 2048² parallelism from that. Memory comes from `npu-smi` baseline/peak.
 - **Limits**: single machine, single measurement session, shared host;
   differences below about 5% are noise, especially the 512² four-card cell.
 - **Record selection**: raw results include multiple days and pre-fix runs; the
