@@ -100,8 +100,7 @@ for i, row in enumerate(rows[1 : n + 1]):
     r = send(row)
     dt = time.perf_counter() - t0
     out.write(json.dumps({"i": i, "status": r.status_code,
-                          "latency_s": round(dt, 4)}) + "
-")
+                          "latency_s": round(dt, 4)}) + "\n")
     out.flush()
     if i == 0 and r.ok:
         b64 = r.json()["data"][0]["b64_json"]
