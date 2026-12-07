@@ -1,6 +1,6 @@
 # Qwen-Image-2.1 / 2.1-Turbo performance — Ascend NPU A3
 
-> Serving latency, throughput, and scaling for text-to-image and multi-image edit on one 16-card Ascend node · measured on A3 with vLLM-Omni v0.34.0 (generated 2026-12-07 21:03:53)
+> Serving latency, throughput, and scaling for text-to-image and multi-image edit on one 16-card Ascend node · measured on A3 with vLLM-Omni v0.34.0 (generated 2026-12-07 21:09:42)
 
 ## Summary
 
@@ -308,7 +308,7 @@ that configuration.
 
 ### Memory usage (npu-smi baseline/peak)
 
-| Config | Device | Baseline (MB) | Peak (MB) | Delta (MB) |
+| Evidence label | Device | Baseline (MB) | Peak (MB) | Delta (MB) |
 | --- | --- | --- | --- | --- |
 | sp2 | 4 | 6317 | 41301 | 34984 |
 | sp2 | 5 | 2897 | 41017 | 38120 |
@@ -428,6 +428,7 @@ that configuration.
 - **Memory**: the NPU response does not provide `usage.peak_memory_mb`; the
   detail column cannot support memory claims. Use the `npu-smi` baseline/peak
   method described in Reproducibility.
+- **Memory-table labels**: `tp1/tp2/sp2/sp4` are 1024² text-to-image (base, 20 steps); `_2048` is 2048²; `_turbo` is Turbo (8 steps); `_edit4img` is the 4-image edit; `_512_t2i`/`_1536_t2i` name the resolution. "Device" is the davinci/NPU id, and baseline/peak are that die's own `npu-smi` totals.
 - **2048² extreme tier**: run separately with `EXTREME=1`. The first base SP4 record had an abnormal tail (p95 44.8 s) caused by neighbour interference; the re-measurement gives 11.47 s for base and 5.32 s for turbo, matching the per-request evidence run. SP4 remains the fastest tier at 2048². Memory comes from `npu-smi` baseline/peak.
 - **Limits**: single machine, single measurement session, shared host;
   differences below about 5% are noise, especially the 512² four-card cell.

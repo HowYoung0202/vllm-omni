@@ -67,6 +67,7 @@ STRINGS: dict[str, dict[str, Any]] = {
         "median_s": "中位(s)",
         "memory": "## 显存占用（npu-smi baseline/peak）",
         "device_col": "设备",
+        "evidence_label": "证据标签",
         "baseline_col": "基线 (MB)",
         "peak_col": "峰值 (MB)",
         "delta_col": "增量 (MB)",
@@ -136,6 +137,7 @@ STRINGS: dict[str, dict[str, Any]] = {
         "median_s": "median (s)",
         "memory": "## Memory usage (npu-smi baseline/peak)",
         "device_col": "Device",
+        "evidence_label": "Evidence label",
         "baseline_col": "Baseline (MB)",
         "peak_col": "Peak (MB)",
         "delta_col": "Delta (MB)",
@@ -591,7 +593,7 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
         if mem_rows:
             out.append(
                 md_table(
-                    [s["config"], s["device_col"], s["baseline_col"], s["peak_col"], s["delta_col"]],
+                    [s["evidence_label"], s["device_col"], s["baseline_col"], s["peak_col"], s["delta_col"]],
                     mem_rows,
                 )
             )
