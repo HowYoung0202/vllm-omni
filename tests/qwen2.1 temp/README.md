@@ -1,9 +1,9 @@
 # tests/qwen2.1 temp — Qwen-Image-2.1 NPU 性能测试包
 
-在 **A2 / A3** 远程昇腾机器上，用 **vllm-omni v0.34.0** 容器测
+在 **A3** 远程昇腾机器上，用 **vllm-omni v0.34.0** 容器测
 `Qwen-Image-2.1` 与 `Qwen-Image-2.1-Turbo` 的文生图、多图编辑性能。
 输入固定（本目录预置的图片与 prompts）；测试计划与测试结果合并在
-[docs/TEST_REPORT.zh.md](docs/TEST_REPORT.zh.md) / [docs/TEST_REPORT.en.md](docs/TEST_REPORT.en.md) 中，A2/A3 × base/turbo × tp1/tp2/sp2/sp4 可横向对比。
+[docs/TEST_REPORT.zh.md](docs/TEST_REPORT.zh.md) / [docs/TEST_REPORT.en.md](docs/TEST_REPORT.en.md) 中，A3 × base/turbo × tp1/tp2/sp2/sp4 可横向对比。
 
 ## 文档
 
@@ -18,9 +18,9 @@
 ## 快速开始
 
 ```bash
-# 宿主机（A2；A3 用 MACHINE=a3）
-MACHINE=a2 bash "tests/qwen2.1 temp/scripts/run_container.sh"
-docker exec -it qwen21-perf-a2 bash
+# 宿主机
+MACHINE=a3 bash "tests/qwen2.1 temp/scripts/run_container.sh"
+docker exec -it qwen21-perf-a3 bash
 
 # 容器内
 cd /data/vllm-omni
@@ -35,7 +35,7 @@ PARALLELISM=tp2 DEVICES=0,1 bash "tests/qwen2.1 temp/scripts/run_campaign.sh"
 PARALLELISM=sp2 DEVICES=0,1 bash "tests/qwen2.1 temp/scripts/run_campaign.sh"
 
 # 回填报告（两台机器结果回传后一起执行）
-python "tests/qwen2.1 temp/scripts/fill_report.py" --machines a2,a3
+python "tests/qwen2.1 temp/scripts/fill_report.py" --machines a3
 ```
 
 常用参数：`MACHINE`、`PARALLELISM=tp1|sp4|sp2`、`DEVICES=0,1,...`、
@@ -58,7 +58,7 @@ docs/
   TEST_REPORT.en.md       Test plan + report, English (Part 2 auto-generated)
 assets/
   ref1.png … ref4.png     预置条件图（多图编辑）
-  SHA256SUMS.txt          图片与 prompts 的指纹（跨机器校验）
+  SHA256SUMS.txt          图片与 prompts 的指纹（跑前校验）
 prompts/
   t2i.jsonl               20 条文生图固定 prompt（seed 42–61）
   edit1…edit4.jsonl       多图编辑阶梯 1/2/3/4 张（已绑定 image_paths）
@@ -67,7 +67,7 @@ configs/
   tp1.json tp2.json sp2.json sp4.json      并行档位默认导出（make_config.py 可重生成）
   tp1_concurrency.json                     并发扫描
 scripts/
-  run_container.sh        宿主机起容器（A2/A3、卡数）
+  run_container.sh        宿主机起容器（A3、卡数）
   setup_env.sh            容器内安装 v0.34.0 + 客户端依赖
   collect_env.sh          软硬件指纹 + npu-smi 快照
   make_config.py          按设备/并行/模型/任务生成 runner 配置

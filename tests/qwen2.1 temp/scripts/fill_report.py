@@ -14,7 +14,7 @@ Each output follows the repository recipe structure: the static plan
 section. Both
 `docs/TEST_REPORT.zh.md` and `docs/TEST_REPORT.en.md` are fully regenerated on
 every run, so the script is idempotent: rerun it after each machine finishes
-and the A2/A3 numbers land in the same tables in both languages. Missing or failed
+and the A3 numbers land in the same tables in both languages. Missing or failed
 cells are reported explicitly instead of silently dropped.
 
 Usage (repo root):
@@ -42,9 +42,9 @@ RUN_NAME_RE = re.compile(r"_((?:tp1|sp\d+))_(t2i|edit)$")
 
 STRINGS: dict[str, dict[str, Any]] = {
     "zh": {
-        "doc_title": "# Qwen-Image-2.1 / 2.1-Turbo 性能测试 — Ascend NPU A2/A3",
+        "doc_title": "# Qwen-Image-2.1 / 2.1-Turbo 性能测试 — Ascend NPU A3",
         "doc_meta": "> 单机 8 卡昇腾 NPU 上文生图与多图编辑的时延、吞吐与伸缩参考 · "
-        "实测：A2 与 A3，vLLM-Omni v0.34.0（报告生成于 {ts}）",
+        "实测：A3，vLLM-Omni v0.34.0（报告生成于 {ts}）",
         "benchmarks": "## Benchmarks (measured)",
         "env": "## 实测环境",
         "env_headers": ["机器", "硬件", "镜像", "vllm-omni tag", "commit", "CANN", "torch_npu", "采集时间"],
@@ -87,9 +87,9 @@ STRINGS: dict[str, dict[str, Any]] = {
         "failed_cell": "失败",
     },
     "en": {
-        "doc_title": "# Qwen-Image-2.1 / 2.1-Turbo performance — Ascend NPU A2/A3",
+        "doc_title": "# Qwen-Image-2.1 / 2.1-Turbo performance — Ascend NPU A3",
         "doc_meta": "> Serving latency, throughput, and scaling for text-to-image and multi-image edit "
-        "on one 8-card Ascend node · measured on A2 and A3 with vLLM-Omni v0.34.0 "
+        "on one 8-card Ascend node · measured on A3 with vLLM-Omni v0.34.0 "
         "(generated {ts})",
         "benchmarks": "## Benchmarks (measured)",
         "env": "## Measured environment",
@@ -572,7 +572,7 @@ def main() -> None:
     ap.add_argument("--output-dir", type=Path, default=DEFAULT_REPORT_DIR)
     ap.add_argument("--lang", choices=["zh", "en", "both"], default="both")
     ap.add_argument("--output", type=Path, help="single output file (with --lang zh|en)")
-    ap.add_argument("--machines", default="a2,a3")
+    ap.add_argument("--machines", default="a3")
     args = ap.parse_args()
 
     machines = [m.strip().lower() for m in args.machines.split(",") if m.strip()]

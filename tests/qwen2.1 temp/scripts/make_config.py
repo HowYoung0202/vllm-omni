@@ -3,8 +3,8 @@
 # SPDX-FileCopyrightText: Copyright contributors to the vLLM-Omni project
 """Generate a run_diffusion_benchmark.py config for one device/parallelism setup.
 
-The same generator is used for A2 and A3, so the workload matrix is identical
-across machines by construction.
+The generator targets the A3 node; the workload matrix stays identical if the
+same flags are reused.
 
 Examples (run from the vllm-omni repo root):
   # single card, both models, both tasks
@@ -175,7 +175,7 @@ def build_cases(args) -> list[dict]:
         if t not in ("t2i", "edit"):
             raise SystemExit(f"unknown task {t!r}; choose from t2i,edit")
 
-    sku = {"a2": "A2", "a3": "A3"}.get(args.machine.strip().lower())
+    sku = {"a3": "A3"}.get(args.machine.strip().lower())
 
     def marks(num_cards):
         if not sku:
@@ -279,7 +279,7 @@ def main() -> None:
     ap.add_argument("--num-prompts-edit", type=int, default=10)
     ap.add_argument("--concurrency", action="store_true")
     ap.add_argument("--campaign-rel", default=CAMPAIGN_REL)
-    ap.add_argument("--machine", default="", help="a2|a3; enables NPU hardware marks")
+    ap.add_argument("--machine", default="", help="a3; enables NPU hardware marks")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: Copyright contributors to the vLLM-Omni project
-# Host side: launch the vLLM-Ascend v0.34.0 container on an A2 or A3 machine.
+# Host side: launch the vLLM-Ascend v0.34.0 container on an A3 machine.
 #
 # Usage (on the remote machine):
-#   MACHINE=a2 bash "tests/qwen2.1 temp/scripts/run_container.sh"
+#   MACHINE=a3 bash "tests/qwen2.1 temp/scripts/run_container.sh"
 #   MACHINE=a3 CARDS=8   bash "tests/qwen2.1 temp/scripts/run_container.sh"
 #
 # Mounts:
@@ -12,14 +12,13 @@
 #   /data/models      Qwen-Image-2.1 and Qwen-Image-2.1-Turbo checkpoints
 set -euo pipefail
 
-MACHINE="${MACHINE:-a2}"
+MACHINE="${MACHINE:-a3}"
 CARDS="${CARDS:-8}"
 REPO_DIR="${REPO_DIR:-/data/vllm-omni}"
 
 case "${MACHINE}" in
-  a2) IMAGE="quay.io/atlas-ci/vllm-ascend:v0.34.0" ;;
   a3) IMAGE="quay.io/atlas-ci/vllm-ascend:v0.34.0-a3" ;;
-  *)  echo "MACHINE must be 'a2' or 'a3' (got '${MACHINE}')" >&2; exit 1 ;;
+  *)  echo "MACHINE must be 'a3' (got '${MACHINE}')" >&2; exit 1 ;;
 esac
 
 CONTAINER="qwen21-perf-${MACHINE}"

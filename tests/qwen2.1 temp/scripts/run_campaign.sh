@@ -11,7 +11,7 @@
 #   RUN_CONCURRENCY=1 bash .../run_campaign.sh                              # + throughput sweep
 #
 # Knobs:
-#   MACHINE=a2|a3              result tree label (default: container hostname)
+#   MACHINE=a3                 result tree label (default: container hostname)
 #   PARALLELISM=tp1|sp<N>      default tp1
 #   DEVICES=0,1,...            default: tp1 -> 0, sp<N> -> 0..N-1
 #   MODELS=base,turbo|base|turbo
@@ -103,7 +103,7 @@ Logs (incl. OmniTiming engine timings): ${LOG_DIR}/
 Fill the report (per machine, then once more for the combined view):
   python "${CAMPAIGN}/scripts/fill_report.py" --machines ${MACHINE}
   # after syncing both machines' results back to one tree:
-  python "${CAMPAIGN}/scripts/fill_report.py" --machines a2,a3
+  python "${CAMPAIGN}/scripts/fill_report.py" --machines a3
 EOF
 
 exit "${RC}"

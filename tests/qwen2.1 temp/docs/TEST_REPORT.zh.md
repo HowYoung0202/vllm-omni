@@ -1,6 +1,6 @@
-# Qwen-Image-2.1 / 2.1-Turbo 性能测试 — Ascend NPU A2/A3
+# Qwen-Image-2.1 / 2.1-Turbo 性能测试 — Ascend NPU A3
 
-> 单机 8 卡昇腾 NPU 上文生图与多图编辑的时延、吞吐与伸缩参考 · 实测：A2 与 A3，vLLM-Omni v0.34.0（报告生成于 2026-12-07 11:48:31）
+> 单机 8 卡昇腾 NPU 上文生图与多图编辑的时延、吞吐与伸缩参考 · 实测：A3，vLLM-Omni v0.34.0（报告生成于 2026-12-07 11:54:53）
 
 ## Summary
 
@@ -9,17 +9,13 @@
   [`Qwen/Qwen-Image-2.1-Turbo`](https://huggingface.co/Qwen/Qwen-Image-2.1-Turbo)（8 步蒸馏）
 - 任务：文生图、多图编辑（单请求最多 10 张条件图）
 - 模式：OpenAI 兼容在线服务（`/v1/images/generations`、`/v1/images/edits`）
-- 硬件：Atlas 800I A2 / A3，Ascend 910B 系列，64 GB HBM/卡
+- 硬件：Atlas 800I A3，Ascend 910B 系列，64 GB HBM/卡
 - 维护者：Community
 
 ## When to use this recipe
 
-用于在单台 8 卡 A2 或 A3 上评估 Qwen-Image-2.1 系列的服务时延与伸缩：
+用于在单台 8 卡 A3 上评估 Qwen-Image-2.1 系列的服务时延与伸缩：
 选择 base 还是 Turbo、用 1 卡还是多卡 Ulysses、分辨率与条件图数量如何影响时延。
-结果按 A2/A3 两列并排记录。
-
-按 recipe 模板"一文一硬件"的约定，本文件同时覆盖 A2 与 A3 两个硬件档用于横向对比；
-每档的结论以各自列内的数字为准，不把两档合并成单一结论。
 
 ## Supported model contract
 
@@ -49,19 +45,19 @@ prompt、原始结果与自动化编排属于内部测试包，不随仓库同�
 
 ## Hardware
 
-| 项 | A2 | A3 |
-| - | - | - |
-| 加速器 | Ascend 910B 系列 | Ascend A3 |
-| 单卡 HBM | 64 GB | 64 GB |
-| 设备数 | 8（本测试用 0–7） | ≥8（本测试用 0–7） |
-| 设备互联 | HCCS | HCCS |
+| 项 | A3 |
+| - | - |
+| 加速器 | Ascend A3 |
+| 单卡 HBM | 64 GB |
+| 设备数 | 8（本测试用 4–7 或按空闲卡调整） |
+| 设备互联 | HCCS |
 | 资格范围 | 单机、独占卡；共享机器需跑前/跑后 `npu-smi` 对齐 |
 
 ## Software environment
 
 | 项 | 值 |
 | - | - |
-| 镜像 | A2 `quay.io/atlas-ci/vllm-ascend:v0.34.0`；A3 `quay.io/atlas-ci/vllm-ascend:v0.34.0-a3` |
+| 镜像 | `quay.io/atlas-ci/vllm-ascend:v0.34.0-a3` |
 | OS | 镜像自带 Ubuntu |
 | vLLM / vLLM-Ascend | 0.34.0（镜像内） |
 | vLLM-Omni | v0.34.0（源码 tag；实测 commit 见 Benchmarks 的实测环境） |
@@ -145,7 +141,6 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
 
 | 机器 | 硬件 | 镜像 | vllm-omni tag | commit | CANN | torch_npu | 采集时间 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| A2 | — | — | — | — | — | — | — |
 | A3 | — | — | — | — | — | — | — |
 
 ### 文生图时延 · TP1（秒，中位数）
@@ -190,12 +185,12 @@ _尚无数据。_
 
 ### 并发扫描（step-execution, 1024×1024）
 
-| 并发 | A2 base QPS | A2 turbo QPS | A3 base QPS | A3 turbo QPS | A2 base 中位(s) | A2 turbo 中位(s) | A3 base 中位(s) | A3 turbo 中位(s) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | — | — | — | — | — | — | — | — |
-| 2 | — | — | — | — | — | — | — | — |
-| 4 | — | — | — | — | — | — | — | — |
-| 8 | — | — | — | — | — | — | — | — |
+| 并发 | A3 base QPS | A3 turbo QPS | A3 base 中位(s) | A3 turbo 中位(s) |
+| --- | --- | --- | --- | --- |
+| 1 | — | — | — | — |
+| 2 | — | — | — | — |
+| 4 | — | — | — | — |
+| 8 | — | — | — | — |
 
 ### 明细（全部已完成的单元格）
 
@@ -205,7 +200,6 @@ _尚无数据。_
 
 | 机器 | 配置 | 单元格 |
 | --- | --- | --- |
-| A2 | （整机未回传） | 该机器 results 目录不存在 |
 | A3 | （整机未回传） | 该机器 results 目录不存在 |
 
 > 缺失不等于失败：若为 OOM/超时，请在测试包 `results/<machine>/logs/` 找对应 phase 日志，并把证据（报错行、`npu-smi` 快照）附到本节。
@@ -217,7 +211,7 @@ _尚无数据。_
   `OmniTiming ... engine=` 时延另行提取，两种口径不混用。
 - **采样次数**：锚点 N=5，分辨率档 N=20，编辑档 N=10，并发扫描见实测表。
 - **可比性**：跨机器/模型使用同一批固定输入与同一服务端配置；同机对比
-  （base vs turbo、TP1 vs TP2/SP*）是严格结论，A2 vs A3 因硬件不同只作描述性对比。
+  （base vs turbo、TP1 vs TP2/SP*）是严格结论；本计划只覆盖 A3。
 - **缺失即结果**：失败/OOM 单元格列在 Benchmarks 最后一节，不用其它负载的数字顶替。
 - **已知限制**：910B1 无 FP8；DiT 在 NPU 上走 eager，无可捕获的扩散图；
   文本编码器不支持 TP；首个请求为 warmup（约 3 倍稳态）；共享机器需对齐 `npu-smi`。

@@ -1,6 +1,6 @@
-# Qwen-Image-2.1 / 2.1-Turbo performance — Ascend NPU A2/A3
+# Qwen-Image-2.1 / 2.1-Turbo performance — Ascend NPU A3
 
-> Serving latency, throughput, and scaling for text-to-image and multi-image edit on one 8-card Ascend node · measured on A2 and A3 with vLLM-Omni v0.34.0 (generated 2026-12-07 11:48:31)
+> Serving latency, throughput, and scaling for text-to-image and multi-image edit on one 8-card Ascend node · measured on A3 with vLLM-Omni v0.34.0 (generated 2026-12-07 11:54:53)
 
 ## Summary
 
@@ -9,19 +9,14 @@
   [`Qwen/Qwen-Image-2.1-Turbo`](https://huggingface.co/Qwen/Qwen-Image-2.1-Turbo) (8-step distilled)
 - Task: text-to-image and image-conditioned generation (editing), up to 10 condition images
 - Mode: OpenAI-compatible online serving (`/v1/images/generations`, `/v1/images/edits`)
-- Hardware: Atlas 800I A2 / A3, Ascend 910B family, 64 GB HBM per device
+- Hardware: Atlas 800I A3, Ascend 910B family, 64 GB HBM per device
 - Maintainer: Community
 
 ## When to use this recipe
 
 Use this report to evaluate serving latency and scaling of Qwen-Image-2.1 on one
-8-card A2 or A3 node: base versus Turbo, single-card TP1 versus multi-card
-Ulysses, and how resolution and the condition-image count affect latency. Results
-are recorded side by side for A2 and A3.
-
-Following the recipe template's one-hardware-per-file convention, this file covers
-two hardware profiles (A2, A3) for comparison; conclusions for each profile rest
-on the numbers in its own column and are not merged into a single claim.
+8-card A3 node: base versus Turbo, single-card TP1 versus multi-card Ulysses,
+and how resolution and the condition-image count affect latency.
 
 ## Supported model contract
 
@@ -53,19 +48,19 @@ inputs with `--dataset custom --dataset-path <jsonl>` (edit rows must carry
 
 ## Hardware
 
-| Item | A2 | A3 |
-| - | - | - |
-| Accelerator | Ascend 910B family | Ascend A3 |
-| HBM per device | 64 GB | 64 GB |
-| Devices | 8 (this test uses 0–7) | ≥8 (this test uses 0–7) |
-| Interconnect | HCCS | HCCS |
+| Item | A3 |
+| - | - |
+| Accelerator | Ascend A3 |
+| HBM per device | 64 GB |
+| Devices | 8 (this test uses 4–7 or free cards as available) |
+| Interconnect | HCCS |
 | Qualification scope | Single node, exclusive devices; align `npu-smi` before/after on shared hosts |
 
 ## Software environment
 
 | Item | Value |
 | - | - |
-| Image | A2 `quay.io/atlas-ci/vllm-ascend:v0.34.0`; A3 `quay.io/atlas-ci/vllm-ascend:v0.34.0-a3` |
+| Image | `quay.io/atlas-ci/vllm-ascend:v0.34.0-a3` |
 | OS | Ubuntu from the image |
 | vLLM / vLLM-Ascend | 0.34.0 (in the image) |
 | vLLM-Omni | v0.34.0 (source tag; measured commit in Benchmarks) |
@@ -150,7 +145,6 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
 
 | Machine | Hardware | Image | vllm-omni tag | commit | CANN | torch_npu | Collected at |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| A2 | — | — | — | — | — | — | — |
 | A3 | — | — | — | — | — | — | — |
 
 ### Text-to-image latency · TP1 (s, median)
@@ -195,12 +189,12 @@ _No data yet._
 
 ### Concurrency sweep (step-execution, 1024×1024)
 
-| Conc. | A2 base QPS | A2 turbo QPS | A3 base QPS | A3 turbo QPS | A2 base median (s) | A2 turbo median (s) | A3 base median (s) | A3 turbo median (s) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | — | — | — | — | — | — | — | — |
-| 2 | — | — | — | — | — | — | — | — |
-| 4 | — | — | — | — | — | — | — | — |
-| 8 | — | — | — | — | — | — | — | — |
+| Conc. | A3 base QPS | A3 turbo QPS | A3 base median (s) | A3 turbo median (s) |
+| --- | --- | --- | --- | --- |
+| 1 | — | — | — | — |
+| 2 | — | — | — | — |
+| 4 | — | — | — | — |
+| 8 | — | — | — | — |
 
 ### Detail (all completed cells)
 
@@ -210,7 +204,6 @@ _No data yet._
 
 | Machine | Config | Cell |
 | --- | --- | --- |
-| A2 | (machine not uploaded) | machine results directory not found |
 | A3 | (machine not uploaded) | machine results directory not found |
 
 > Missing is not the same as failed: for OOM/timeouts, find the phase log under the test package's `results/<machine>/logs/` and attach the evidence (error lines, `npu-smi` snapshot) here.
@@ -225,7 +218,7 @@ _No data yet._
   sweep is shown in its own table.
 - **Comparability**: the same fixed inputs and server configuration are used across
   machines and models. Same-machine comparisons (base vs turbo, TP1 vs TP2/SP*) are
-  strict conclusions; A2 vs A3 differs in hardware and is descriptive only.
+  strict conclusions; this plan covers A3 only.
 - **Missing is a result**: failed/OOM cells are listed in the last Benchmarks
   subsection; numbers from another workload are never substituted.
 - **Known limitations**: 910B1 has no FP8; the DiT runs eager on NPU (no diffusion
