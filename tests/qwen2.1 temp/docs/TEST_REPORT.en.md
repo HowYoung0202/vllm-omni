@@ -1,6 +1,6 @@
 # Qwen-Image-2.1 / 2.1-Turbo performance — Ascend NPU A3
 
-> Serving latency, throughput, and scaling for text-to-image and multi-image edit on one 8-card Ascend node · measured on A3 with vLLM-Omni v0.34.0 (generated 2026-12-07 11:54:53)
+> Serving latency, throughput, and scaling for text-to-image and multi-image edit on one 8-card Ascend node · measured on A3 with vLLM-Omni v0.34.0 (generated 2026-12-07 07:14:46)
 
 ## Summary
 
@@ -145,7 +145,7 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
 
 | Machine | Hardware | Image | vllm-omni tag | commit | CANN | torch_npu | Collected at |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| A3 | — | — | — | — | — | — | — |
+| A3 | — | — | untagged | c6d3de789ee3 | — | 2.10.0.post7 | 2026-12-04T08:09:11Z |
 
 ### Text-to-image latency · TP1 (s, median)
 
@@ -163,6 +163,10 @@ _No data yet._
 
 _No data yet._
 
+### Text-to-image latency · SP8 (s, median)
+
+_No data yet._
+
 ### Multi-image edit latency · TP1 (s, median)
 
 _No data yet._
@@ -176,6 +180,10 @@ _No data yet._
 _No data yet._
 
 ### Multi-image edit latency · SP4 (s, median)
+
+_No data yet._
+
+### Multi-image edit latency · SP8 (s, median)
 
 _No data yet._
 
@@ -204,7 +212,100 @@ _No data yet._
 
 | Machine | Config | Cell |
 | --- | --- | --- |
-| A3 | (machine not uploaded) | machine results directory not found |
+| A3 | base · sp2 | Text-to-image · anchor_1024_teapot |
+| A3 | base · sp2 | Text-to-image · anchor_1024_teapot_steps50 |
+| A3 | base · sp2 | Multi-image edit · edit_1img_1024 |
+| A3 | base · sp2 | Multi-image edit · edit_2img_1024 |
+| A3 | base · sp2 | Multi-image edit · edit_3img_1024 |
+| A3 | base · sp2 | Multi-image edit · edit_4img_1024 |
+| A3 | base · sp2 | Text-to-image · t2i_1024_square |
+| A3 | base · sp2 | Text-to-image · t2i_1280x704_banner |
+| A3 | base · sp2 | Text-to-image · t2i_1536_square |
+| A3 | base · sp2 | Text-to-image · t2i_512_square |
+| A3 | base · sp4 | Text-to-image · anchor_1024_teapot |
+| A3 | base · sp4 | Text-to-image · anchor_1024_teapot_steps50 |
+| A3 | base · sp4 | Multi-image edit · edit_1img_1024 |
+| A3 | base · sp4 | Multi-image edit · edit_2img_1024 |
+| A3 | base · sp4 | Multi-image edit · edit_3img_1024 |
+| A3 | base · sp4 | Multi-image edit · edit_4img_1024 |
+| A3 | base · sp4 | Text-to-image · t2i_1024_square |
+| A3 | base · sp4 | Text-to-image · t2i_1280x704_banner |
+| A3 | base · sp4 | Text-to-image · t2i_1536_square |
+| A3 | base · sp4 | Text-to-image · t2i_512_square |
+| A3 | base · sp8 | Text-to-image · anchor_1024_teapot |
+| A3 | base · sp8 | Text-to-image · anchor_1024_teapot_steps50 |
+| A3 | base · sp8 | Multi-image edit · edit_1img_1024 |
+| A3 | base · sp8 | Multi-image edit · edit_2img_1024 |
+| A3 | base · sp8 | Multi-image edit · edit_3img_1024 |
+| A3 | base · sp8 | Multi-image edit · edit_4img_1024 |
+| A3 | base · sp8 | Text-to-image · t2i_1024_square |
+| A3 | base · sp8 | Text-to-image · t2i_1280x704_banner |
+| A3 | base · sp8 | Text-to-image · t2i_1536_square |
+| A3 | base · sp8 | Text-to-image · t2i_512_square |
+| A3 | base · tp1 | Text-to-image · anchor_1024_teapot |
+| A3 | base · tp1 | Text-to-image · anchor_1024_teapot_steps50 |
+| A3 | base · tp1 | Multi-image edit · edit_1img_1024 |
+| A3 | base · tp1 | Multi-image edit · edit_2img_1024 |
+| A3 | base · tp1 | Multi-image edit · edit_3img_1024 |
+| A3 | base · tp1 | Multi-image edit · edit_4img_1024 |
+| A3 | base · tp1 | Text-to-image · t2i_1024_square |
+| A3 | base · tp1 | Text-to-image · t2i_1280x704_banner |
+| A3 | base · tp1 | Text-to-image · t2i_1536_square |
+| A3 | base · tp1 | Text-to-image · t2i_512_square |
+| A3 | base · tp1+step_exec | Text-to-image · t2i_1024_conc_sweep@c1 |
+| A3 | base · tp1+step_exec | Text-to-image · t2i_1024_conc_sweep@c2 |
+| A3 | base · tp1+step_exec | Text-to-image · t2i_1024_conc_sweep@c4 |
+| A3 | base · tp1+step_exec | Text-to-image · t2i_1024_conc_sweep@c8 |
+| A3 | base · tp2 | Text-to-image · anchor_1024_teapot |
+| A3 | base · tp2 | Text-to-image · anchor_1024_teapot_steps50 |
+| A3 | base · tp2 | Multi-image edit · edit_1img_1024 |
+| A3 | base · tp2 | Multi-image edit · edit_2img_1024 |
+| A3 | base · tp2 | Multi-image edit · edit_3img_1024 |
+| A3 | base · tp2 | Multi-image edit · edit_4img_1024 |
+| A3 | base · tp2 | Text-to-image · t2i_1024_square |
+| A3 | base · tp2 | Text-to-image · t2i_1280x704_banner |
+| A3 | base · tp2 | Text-to-image · t2i_1536_square |
+| A3 | base · tp2 | Text-to-image · t2i_512_square |
+| A3 | turbo · sp2 | Text-to-image · anchor_1024_teapot |
+| A3 | turbo · sp2 | Multi-image edit · edit_1img_1024 |
+| A3 | turbo · sp2 | Multi-image edit · edit_2img_1024 |
+| A3 | turbo · sp2 | Multi-image edit · edit_3img_1024 |
+| A3 | turbo · sp2 | Multi-image edit · edit_4img_1024 |
+| A3 | turbo · sp2 | Text-to-image · t2i_1024_square |
+| A3 | turbo · sp2 | Text-to-image · t2i_1280x704_banner |
+| A3 | turbo · sp2 | Text-to-image · t2i_1536_square |
+| A3 | turbo · sp2 | Text-to-image · t2i_512_square |
+| A3 | turbo · sp4 | Text-to-image · anchor_1024_teapot |
+| A3 | turbo · sp4 | Multi-image edit · edit_1img_1024 |
+| A3 | turbo · sp4 | Multi-image edit · edit_2img_1024 |
+| A3 | turbo · sp4 | Multi-image edit · edit_3img_1024 |
+| A3 | turbo · sp4 | Multi-image edit · edit_4img_1024 |
+| A3 | turbo · sp4 | Text-to-image · t2i_1024_square |
+| A3 | turbo · sp4 | Text-to-image · t2i_1280x704_banner |
+| A3 | turbo · sp4 | Text-to-image · t2i_1536_square |
+| A3 | turbo · sp4 | Text-to-image · t2i_512_square |
+| A3 | turbo · tp1 | Text-to-image · anchor_1024_teapot |
+| A3 | turbo · tp1 | Multi-image edit · edit_1img_1024 |
+| A3 | turbo · tp1 | Multi-image edit · edit_2img_1024 |
+| A3 | turbo · tp1 | Multi-image edit · edit_3img_1024 |
+| A3 | turbo · tp1 | Multi-image edit · edit_4img_1024 |
+| A3 | turbo · tp1 | Text-to-image · t2i_1024_square |
+| A3 | turbo · tp1 | Text-to-image · t2i_1280x704_banner |
+| A3 | turbo · tp1 | Text-to-image · t2i_1536_square |
+| A3 | turbo · tp1 | Text-to-image · t2i_512_square |
+| A3 | turbo · tp1+step_exec | Text-to-image · t2i_1024_conc_sweep@c1 |
+| A3 | turbo · tp1+step_exec | Text-to-image · t2i_1024_conc_sweep@c2 |
+| A3 | turbo · tp1+step_exec | Text-to-image · t2i_1024_conc_sweep@c4 |
+| A3 | turbo · tp1+step_exec | Text-to-image · t2i_1024_conc_sweep@c8 |
+| A3 | turbo · tp2 | Text-to-image · anchor_1024_teapot |
+| A3 | turbo · tp2 | Multi-image edit · edit_1img_1024 |
+| A3 | turbo · tp2 | Multi-image edit · edit_2img_1024 |
+| A3 | turbo · tp2 | Multi-image edit · edit_3img_1024 |
+| A3 | turbo · tp2 | Multi-image edit · edit_4img_1024 |
+| A3 | turbo · tp2 | Text-to-image · t2i_1024_square |
+| A3 | turbo · tp2 | Text-to-image · t2i_1280x704_banner |
+| A3 | turbo · tp2 | Text-to-image · t2i_1536_square |
+| A3 | turbo · tp2 | Text-to-image · t2i_512_square |
 
 > Missing is not the same as failed: for OOM/timeouts, find the phase log under the test package's `results/<machine>/logs/` and attach the evidence (error lines, `npu-smi` snapshot) here.
 

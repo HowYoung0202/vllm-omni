@@ -1,6 +1,6 @@
 # Qwen-Image-2.1 / 2.1-Turbo 性能测试 — Ascend NPU A3
 
-> 单机 8 卡昇腾 NPU 上文生图与多图编辑的时延、吞吐与伸缩参考 · 实测：A3，vLLM-Omni v0.34.0（报告生成于 2026-12-07 11:54:53）
+> 单机 8 卡昇腾 NPU 上文生图与多图编辑的时延、吞吐与伸缩参考 · 实测：A3，vLLM-Omni v0.34.0（报告生成于 2026-12-07 07:14:46）
 
 ## Summary
 
@@ -141,7 +141,7 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
 
 | 机器 | 硬件 | 镜像 | vllm-omni tag | commit | CANN | torch_npu | 采集时间 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| A3 | — | — | — | — | — | — | — |
+| A3 | — | — | untagged | c6d3de789ee3 | — | 2.10.0.post7 | 2026-12-04T08:09:11Z |
 
 ### 文生图时延 · TP1（秒，中位数）
 
@@ -159,6 +159,10 @@ _尚无数据。_
 
 _尚无数据。_
 
+### 文生图时延 · SP8（秒，中位数）
+
+_尚无数据。_
+
 ### 多图编辑时延 · TP1（秒，中位数）
 
 _尚无数据。_
@@ -172,6 +176,10 @@ _尚无数据。_
 _尚无数据。_
 
 ### 多图编辑时延 · SP4（秒，中位数）
+
+_尚无数据。_
+
+### 多图编辑时延 · SP8（秒，中位数）
 
 _尚无数据。_
 
@@ -200,7 +208,100 @@ _尚无数据。_
 
 | 机器 | 配置 | 单元格 |
 | --- | --- | --- |
-| A3 | （整机未回传） | 该机器 results 目录不存在 |
+| A3 | base · sp2 | 文生图 · anchor_1024_teapot |
+| A3 | base · sp2 | 文生图 · anchor_1024_teapot_steps50 |
+| A3 | base · sp2 | 多图编辑 · edit_1img_1024 |
+| A3 | base · sp2 | 多图编辑 · edit_2img_1024 |
+| A3 | base · sp2 | 多图编辑 · edit_3img_1024 |
+| A3 | base · sp2 | 多图编辑 · edit_4img_1024 |
+| A3 | base · sp2 | 文生图 · t2i_1024_square |
+| A3 | base · sp2 | 文生图 · t2i_1280x704_banner |
+| A3 | base · sp2 | 文生图 · t2i_1536_square |
+| A3 | base · sp2 | 文生图 · t2i_512_square |
+| A3 | base · sp4 | 文生图 · anchor_1024_teapot |
+| A3 | base · sp4 | 文生图 · anchor_1024_teapot_steps50 |
+| A3 | base · sp4 | 多图编辑 · edit_1img_1024 |
+| A3 | base · sp4 | 多图编辑 · edit_2img_1024 |
+| A3 | base · sp4 | 多图编辑 · edit_3img_1024 |
+| A3 | base · sp4 | 多图编辑 · edit_4img_1024 |
+| A3 | base · sp4 | 文生图 · t2i_1024_square |
+| A3 | base · sp4 | 文生图 · t2i_1280x704_banner |
+| A3 | base · sp4 | 文生图 · t2i_1536_square |
+| A3 | base · sp4 | 文生图 · t2i_512_square |
+| A3 | base · sp8 | 文生图 · anchor_1024_teapot |
+| A3 | base · sp8 | 文生图 · anchor_1024_teapot_steps50 |
+| A3 | base · sp8 | 多图编辑 · edit_1img_1024 |
+| A3 | base · sp8 | 多图编辑 · edit_2img_1024 |
+| A3 | base · sp8 | 多图编辑 · edit_3img_1024 |
+| A3 | base · sp8 | 多图编辑 · edit_4img_1024 |
+| A3 | base · sp8 | 文生图 · t2i_1024_square |
+| A3 | base · sp8 | 文生图 · t2i_1280x704_banner |
+| A3 | base · sp8 | 文生图 · t2i_1536_square |
+| A3 | base · sp8 | 文生图 · t2i_512_square |
+| A3 | base · tp1 | 文生图 · anchor_1024_teapot |
+| A3 | base · tp1 | 文生图 · anchor_1024_teapot_steps50 |
+| A3 | base · tp1 | 多图编辑 · edit_1img_1024 |
+| A3 | base · tp1 | 多图编辑 · edit_2img_1024 |
+| A3 | base · tp1 | 多图编辑 · edit_3img_1024 |
+| A3 | base · tp1 | 多图编辑 · edit_4img_1024 |
+| A3 | base · tp1 | 文生图 · t2i_1024_square |
+| A3 | base · tp1 | 文生图 · t2i_1280x704_banner |
+| A3 | base · tp1 | 文生图 · t2i_1536_square |
+| A3 | base · tp1 | 文生图 · t2i_512_square |
+| A3 | base · tp1+step_exec | 文生图 · t2i_1024_conc_sweep@c1 |
+| A3 | base · tp1+step_exec | 文生图 · t2i_1024_conc_sweep@c2 |
+| A3 | base · tp1+step_exec | 文生图 · t2i_1024_conc_sweep@c4 |
+| A3 | base · tp1+step_exec | 文生图 · t2i_1024_conc_sweep@c8 |
+| A3 | base · tp2 | 文生图 · anchor_1024_teapot |
+| A3 | base · tp2 | 文生图 · anchor_1024_teapot_steps50 |
+| A3 | base · tp2 | 多图编辑 · edit_1img_1024 |
+| A3 | base · tp2 | 多图编辑 · edit_2img_1024 |
+| A3 | base · tp2 | 多图编辑 · edit_3img_1024 |
+| A3 | base · tp2 | 多图编辑 · edit_4img_1024 |
+| A3 | base · tp2 | 文生图 · t2i_1024_square |
+| A3 | base · tp2 | 文生图 · t2i_1280x704_banner |
+| A3 | base · tp2 | 文生图 · t2i_1536_square |
+| A3 | base · tp2 | 文生图 · t2i_512_square |
+| A3 | turbo · sp2 | 文生图 · anchor_1024_teapot |
+| A3 | turbo · sp2 | 多图编辑 · edit_1img_1024 |
+| A3 | turbo · sp2 | 多图编辑 · edit_2img_1024 |
+| A3 | turbo · sp2 | 多图编辑 · edit_3img_1024 |
+| A3 | turbo · sp2 | 多图编辑 · edit_4img_1024 |
+| A3 | turbo · sp2 | 文生图 · t2i_1024_square |
+| A3 | turbo · sp2 | 文生图 · t2i_1280x704_banner |
+| A3 | turbo · sp2 | 文生图 · t2i_1536_square |
+| A3 | turbo · sp2 | 文生图 · t2i_512_square |
+| A3 | turbo · sp4 | 文生图 · anchor_1024_teapot |
+| A3 | turbo · sp4 | 多图编辑 · edit_1img_1024 |
+| A3 | turbo · sp4 | 多图编辑 · edit_2img_1024 |
+| A3 | turbo · sp4 | 多图编辑 · edit_3img_1024 |
+| A3 | turbo · sp4 | 多图编辑 · edit_4img_1024 |
+| A3 | turbo · sp4 | 文生图 · t2i_1024_square |
+| A3 | turbo · sp4 | 文生图 · t2i_1280x704_banner |
+| A3 | turbo · sp4 | 文生图 · t2i_1536_square |
+| A3 | turbo · sp4 | 文生图 · t2i_512_square |
+| A3 | turbo · tp1 | 文生图 · anchor_1024_teapot |
+| A3 | turbo · tp1 | 多图编辑 · edit_1img_1024 |
+| A3 | turbo · tp1 | 多图编辑 · edit_2img_1024 |
+| A3 | turbo · tp1 | 多图编辑 · edit_3img_1024 |
+| A3 | turbo · tp1 | 多图编辑 · edit_4img_1024 |
+| A3 | turbo · tp1 | 文生图 · t2i_1024_square |
+| A3 | turbo · tp1 | 文生图 · t2i_1280x704_banner |
+| A3 | turbo · tp1 | 文生图 · t2i_1536_square |
+| A3 | turbo · tp1 | 文生图 · t2i_512_square |
+| A3 | turbo · tp1+step_exec | 文生图 · t2i_1024_conc_sweep@c1 |
+| A3 | turbo · tp1+step_exec | 文生图 · t2i_1024_conc_sweep@c2 |
+| A3 | turbo · tp1+step_exec | 文生图 · t2i_1024_conc_sweep@c4 |
+| A3 | turbo · tp1+step_exec | 文生图 · t2i_1024_conc_sweep@c8 |
+| A3 | turbo · tp2 | 文生图 · anchor_1024_teapot |
+| A3 | turbo · tp2 | 多图编辑 · edit_1img_1024 |
+| A3 | turbo · tp2 | 多图编辑 · edit_2img_1024 |
+| A3 | turbo · tp2 | 多图编辑 · edit_3img_1024 |
+| A3 | turbo · tp2 | 多图编辑 · edit_4img_1024 |
+| A3 | turbo · tp2 | 文生图 · t2i_1024_square |
+| A3 | turbo · tp2 | 文生图 · t2i_1280x704_banner |
+| A3 | turbo · tp2 | 文生图 · t2i_1536_square |
+| A3 | turbo · tp2 | 文生图 · t2i_512_square |
 
 > 缺失不等于失败：若为 OOM/超时，请在测试包 `results/<machine>/logs/` 找对应 phase 日志，并把证据（报错行、`npu-smi` 快照）附到本节。
 
