@@ -5,15 +5,15 @@
 # requested parallelism phase in order, then fill the report.
 #
 #   bash "tests/qwen2.1 temp/scripts/run_all_phases.sh"
-#   MODELS=base PHASES=tp1,sp4 RUN_REPORT=0 bash ...
+#   MODELS=base PHASES=tp1,tp2,sp2,sp4 RUN_REPORT=0 bash ...
 #
 # Knobs:
 #   MODELS=base,turbo        model order; each model runs all PHASES first
-#   PHASES=tp1,sp4           parallelism order; add sp2,sp8 as needed
+#   PHASES=tp1,tp2,sp2,sp4   parallelism order (recipe matrix)
 #   DEVICES_TP1=0            device ids per phase (must match the degree)
+#   DEVICES_TP2=0,1
 #   DEVICES_SP2=0,1
 #   DEVICES_SP4=0,1,2,3
-#   DEVICES_SP8=0,1,2,3,4,5,6,7
 #   RUN_CONCURRENCY=0        set 1 to append a sweep after each model
 #   CONC_DEVICES=0
 #   RUN_REPORT=1             run fill_report.py at the end
@@ -24,7 +24,7 @@ REPO_DIR="${REPO_DIR:-/data/vllm-omni}"
 MACHINE="${MACHINE:-$(hostname | tr 'A-Z' 'a-z')}"
 CAMPAIGN="tests/qwen2.1 temp"
 MODELS="${MODELS:-base,turbo}"
-PHASES="${PHASES:-tp1,sp4}"
+PHASES="${PHASES:-tp1,tp2,sp2,sp4}"
 RUN_CONCURRENCY="${RUN_CONCURRENCY:-0}"
 CONC_DEVICES="${CONC_DEVICES:-0}"
 RUN_REPORT="${RUN_REPORT:-1}"
@@ -40,9 +40,9 @@ log() { echo "[$(date +%Y-%m-%d\ %H:%M:%S)] $*" | tee -a "${ORCH_LOG}"; }
 devices_for() {
   case "$1" in
     tp1) echo "${DEVICES_TP1:-0}" ;;
+    tp2) echo "${DEVICES_TP2:-0,1}" ;;
     sp2) echo "${DEVICES_SP2:-0,1}" ;;
     sp4) echo "${DEVICES_SP4:-0,1,2,3}" ;;
-    sp8) echo "${DEVICES_SP8:-0,1,2,3,4,5,6,7}" ;;
     *)   echo "" ;;
   esac
 }

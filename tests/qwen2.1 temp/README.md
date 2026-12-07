@@ -3,7 +3,7 @@
 在 **A2 / A3** 远程昇腾机器上，用 **vllm-omni v0.34.0** 容器测
 `Qwen-Image-2.1` 与 `Qwen-Image-2.1-Turbo` 的文生图、多图编辑性能。
 输入固定（本目录预置的图片与 prompts）；测试计划与测试结果合并在
-[docs/TEST_REPORT.zh.md](docs/TEST_REPORT.zh.md) / [docs/TEST_REPORT.en.md](docs/TEST_REPORT.en.md) 中，A2/A3 × base/turbo × 1/2/4/8 卡可横向对比。
+[docs/TEST_REPORT.zh.md](docs/TEST_REPORT.zh.md) / [docs/TEST_REPORT.en.md](docs/TEST_REPORT.en.md) 中，A2/A3 × base/turbo × tp1/tp2/sp2/sp4 可横向对比。
 
 ## 文档
 
@@ -30,9 +30,9 @@ bash "tests/qwen2.1 temp/scripts/collect_env.sh"
 # 单卡矩阵，再 4 卡 Ulysses（必跑）
 bash "tests/qwen2.1 temp/scripts/run_campaign.sh"
 PARALLELISM=sp4 DEVICES=0,1,2,3 bash "tests/qwen2.1 temp/scripts/run_campaign.sh"
-# 可选：补全 1/2/4/8 卡伸缩曲线（同一代码/镜像，仅启动参数不同）
+# 2 卡：张量并行（tp2）与序列并行（sp2）
+PARALLELISM=tp2 DEVICES=0,1 bash "tests/qwen2.1 temp/scripts/run_campaign.sh"
 PARALLELISM=sp2 DEVICES=0,1 bash "tests/qwen2.1 temp/scripts/run_campaign.sh"
-PARALLELISM=sp8 DEVICES=0,1,2,3,4,5,6,7 bash "tests/qwen2.1 temp/scripts/run_campaign.sh"
 
 # 回填报告（两台机器结果回传后一起执行）
 python "tests/qwen2.1 temp/scripts/fill_report.py" --machines a2,a3
@@ -46,7 +46,7 @@ python "tests/qwen2.1 temp/scripts/fill_report.py" --machines a2,a3
 ```bash
 tmux new -s perf
 bash "tests/qwen2.1 temp/scripts/run_all_phases.sh"
-# 可选档位：PHASES=tp1,sp2,sp4,sp8 RUN_CONCURRENCY=1 bash .../run_all_phases.sh
+# 档位：PHASES=tp1,tp2,sp2,sp4 RUN_CONCURRENCY=1 bash .../run_all_phases.sh
 ```
 
 ## 目录
@@ -64,7 +64,7 @@ prompts/
   edit1…edit4.jsonl       多图编辑阶梯 1/2/3/4 张（已绑定 image_paths）
   anchor_teapot.jsonl     recipe 对齐锚点
 configs/
-  tp1.json sp2.json sp4.json sp8.json      并行档位默认导出（make_config.py 可重生成）
+  tp1.json tp2.json sp2.json sp4.json      并行档位默认导出（make_config.py 可重生成）
   tp1_concurrency.json                     并发扫描
 scripts/
   run_container.sh        宿主机起容器（A2/A3、卡数）

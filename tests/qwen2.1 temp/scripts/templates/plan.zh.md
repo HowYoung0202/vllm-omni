@@ -26,7 +26,7 @@
 | 输出尺寸 | 32 的倍数；本测试取 512²、1024²、1280×704、1536² |
 | 步数 | base 20（另测 50 步锚点）；Turbo 固定 8 步蒸馏网格 |
 | CFG | `true_cfg_scale=1.0`；Turbo 不应设置 >1 |
-| 部署档位 | TP1（1 卡）、SP2、SP4、SP8（Ulysses 序列并行） |
+| 部署档位 | TP1（1 卡）、TP2（2 卡张量并行）、SP2、SP4（Ulysses 序列并行） |
 | 服务端 | `vllm serve <model> --omni --enforce-eager --trust-remote-code` |
 
 固定输入：20 条文生图 prompt（逐行种子 42–61）；编辑阶梯为 1/2/3/4 张条件图的
@@ -88,7 +88,10 @@ vllm serve /data/models/Qwen-Image-2.1-Turbo --omni --host 0.0.0.0 --port 8091 \
   --served-model-name Qwen/Qwen-Image-2.1-Turbo \
   --num-gpus 1 --enforce-eager --trust-remote-code
 
-# SP4 / SP8（Ulysses；按卡数替换 degree 与 num-gpus）
+# TP2（2 卡张量并行）
+vllm serve /data/models/Qwen-Image-2.1-Turbo --omni --host 0.0.0.0 --port 8091 \n  --served-model-name Qwen/Qwen-Image-2.1-Turbo \n  --num-gpus 2 --tensor-parallel-size 2 \n  --enforce-eager --trust-remote-code
+
+# SP4（Ulysses；按卡数替换 degree 与 num-gpus）
 vllm serve /data/models/Qwen-Image-2.1-Turbo --omni --host 0.0.0.0 --port 8091 \
   --served-model-name Qwen/Qwen-Image-2.1-Turbo \
   --num-gpus 4 --ulysses-degree 4 --ulysses-mode strict \
@@ -141,7 +144,7 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
   `OmniTiming ... engine=` 时延另行提取，两种口径不混用。
 - **采样次数**：锚点 N=5，分辨率档 N=20，编辑档 N=10，并发扫描见实测表。
 - **可比性**：跨机器/模型使用同一批固定输入与同一服务端配置；同机对比
-  （base vs turbo、TP1 vs SP*）是严格结论，A2 vs A3 因硬件不同只作描述性对比。
+  （base vs turbo、TP1 vs TP2/SP*）是严格结论，A2 vs A3 因硬件不同只作描述性对比。
 - **缺失即结果**：失败/OOM 单元格列在 Benchmarks 最后一节，不用其它负载的数字顶替。
 - **已知限制**：910B1 无 FP8；DiT 在 NPU 上走 eager，无可捕获的扩散图；
   文本编码器不支持 TP；首个请求为 warmup（约 3 倍稳态）；共享机器需对齐 `npu-smi`。
@@ -152,7 +155,7 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
 
 | 能力 | 状态 | 说明 |
 | - | - | - |
-| TP1 / SP2 / SP4 / SP8 服务 | ✅ 已实测 | Ulysses 序列并行；SP2/SP8 为可选档 |
+| TP1 / TP2 / SP2 / SP4 服务 | ✅ 已实测 | TP2 为张量并行参考档；SP2/SP4 为 Ulysses |
 | 多图编辑 1–4 张条件图 | ✅ 已实测 | pipeline 支持最多 10 张 |
 | Turbo 固定 8 步 | ✅ 已实测 | 按 checkpoint 的 `sample_sigmas` 执行 |
 | step-execution 并发 | ✅ 已实测（可选） | 1/2/4/8 并发扫描 |

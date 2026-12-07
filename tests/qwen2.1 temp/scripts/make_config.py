@@ -13,6 +13,8 @@ Examples (run from the vllm-omni repo root):
 
   # 4-card Ulysses on devices 4-7
   python .../make_config.py --parallelism sp4 --devices 4,5,6,7 --out .../sp4.json
+  # 2-card tensor parallel
+  python .../make_config.py --parallelism tp2 --devices 4,5 --out .../tp2.json
 
   # add the optional step-execution throughput sweep (TP1 only)
   python .../make_config.py --parallelism tp1 --devices 0 --concurrency \
@@ -52,15 +54,21 @@ def parse_devices(raw: str) -> list[str]:
 def parse_degree(parallelism: str) -> int:
     if parallelism == "tp1":
         return 1
+    if parallelism == "tp2":
+        return 2
     if parallelism.startswith("sp") and parallelism[2:].isdigit():
         return int(parallelism[2:])
-    raise SystemExit(f"--parallelism must be 'tp1' or 'sp<N>', got {parallelism!r}")
+    raise SystemExit(f"--parallelism must be 'tp1', 'tp2' or 'sp<N>', got {parallelism!r}")
 
 
 def serve_args_for(parallelism: str, degree: int) -> dict:
     common = {"enforce-eager": True, "trust-remote-code": True}
-    if degree == 1:
+    if parallelism == "tp1":
         return {"num-gpus": 1, **common}
+    if parallelism == "tp2":
+        # Tensor parallel shards the DiT weights; per the NPU recipe it is
+        # latency-neutral at batch 1 and is measured as a reference tier.
+        return {"num-gpus": 2, "tensor-parallel-size": 2, **common}
     return {"num-gpus": degree, "ulysses-degree": degree, "ulysses-mode": "strict", **common}
 
 

@@ -28,7 +28,7 @@ on the numbers in its own column and are not merged into a single claim.
 | Output size | Multiples of 32; this test uses 512², 1024², 1280×704, 1536² |
 | Steps | base 20 (plus a 50-step anchor); Turbo's fixed 8-step distilled grid |
 | CFG | `true_cfg_scale=1.0`; Turbo is not meaningful above 1 |
-| Deployment profiles | TP1 (1 card), SP2, SP4, SP8 (Ulysses sequence parallel) |
+| Deployment profiles | TP1 (1 card), TP2 (2-card tensor parallel), SP2, SP4 (Ulysses) |
 | Server | `vllm serve <model> --omni --enforce-eager --trust-remote-code` |
 
 Fixed inputs: 20 text-to-image prompts (per-line seeds 42–61); the edit ladder uses
@@ -92,7 +92,10 @@ vllm serve /data/models/Qwen-Image-2.1-Turbo --omni --host 0.0.0.0 --port 8091 \
   --served-model-name Qwen/Qwen-Image-2.1-Turbo \
   --num-gpus 1 --enforce-eager --trust-remote-code
 
-# SP4 / SP8 (Ulysses; change degree and num-gpus with the card count)
+# TP2 (2-card tensor parallel)
+vllm serve /data/models/Qwen-Image-2.1-Turbo --omni --host 0.0.0.0 --port 8091 \n  --served-model-name Qwen/Qwen-Image-2.1-Turbo \n  --num-gpus 2 --tensor-parallel-size 2 \n  --enforce-eager --trust-remote-code
+
+# SP4 (Ulysses; change degree and num-gpus with the card count)
 vllm serve /data/models/Qwen-Image-2.1-Turbo --omni --host 0.0.0.0 --port 8091 \
   --served-model-name Qwen/Qwen-Image-2.1-Turbo \
   --num-gpus 4 --ulysses-degree 4 --ulysses-mode strict \
@@ -148,7 +151,7 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
 - **Repeats**: anchor N=5, resolution tiers N=20, edit tiers N=10; the concurrency
   sweep is shown in its own table.
 - **Comparability**: the same fixed inputs and server configuration are used across
-  machines and models. Same-machine comparisons (base vs turbo, TP1 vs SP*) are
+  machines and models. Same-machine comparisons (base vs turbo, TP1 vs TP2/SP*) are
   strict conclusions; A2 vs A3 differs in hardware and is descriptive only.
 - **Missing is a result**: failed/OOM cells are listed in the last Benchmarks
   subsection; numbers from another workload are never substituted.
@@ -162,7 +165,7 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
 
 | Capability | Status | Notes |
 | - | - | - |
-| TP1 / SP2 / SP4 / SP8 serving | ✅ measured | Ulysses sequence parallel; SP2/SP8 optional |
+| TP1 / TP2 / SP2 / SP4 serving | ✅ measured | TP2 is the tensor-parallel reference tier; SP2/SP4 are Ulysses |
 | Multi-image edit with 1–4 condition images | ✅ measured | Pipeline accepts up to 10 |
 | Turbo fixed 8-step schedule | ✅ measured | Executed from the checkpoint's `sample_sigmas` |
 | step-execution concurrency | ✅ measured (optional) | 1/2/4/8 sweep |

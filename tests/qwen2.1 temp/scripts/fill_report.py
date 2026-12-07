@@ -51,7 +51,7 @@ STRINGS: dict[str, dict[str, Any]] = {
         "latency": "## {task}时延 · {par}（秒，中位数）",
         "workload": "负载",
         "ratio": "## base/turbo 加速比（base 中位数 ÷ turbo 中位数，>1 表示 turbo 更快）",
-        "par_ratio": "## TP1 ÷ SP 加速比（>1 表示多卡更快）",
+        "par_ratio": "## TP1 ÷ TP2/SP 加速比（>1 表示多卡更快）",
         "config": "配置",
         "sweep": "## 并发扫描（step-execution, 1024×1024）",
         "conc": "并发",
@@ -97,7 +97,7 @@ STRINGS: dict[str, dict[str, Any]] = {
         "latency": "## {task} latency · {par} (s, median)",
         "workload": "Workload",
         "ratio": "## base/turbo speedup (base median ÷ turbo median; >1 means turbo is faster)",
-        "par_ratio": "## TP1 ÷ SP speedup (>1 means multi-card is faster)",
+        "par_ratio": "## TP1 ÷ TP2/SP speedup (>1 means multi-card is faster)",
         "config": "Config",
         "sweep": "## Concurrency sweep (step-execution, 1024×1024)",
         "conc": "Conc.",
@@ -145,6 +145,8 @@ def parallelism_of(serve_args: dict) -> str:
         return "tp1+step_exec"
     if "ulysses-degree" in serve_args:
         return f"sp{serve_args['ulysses-degree']}"
+    if "tensor-parallel-size" in serve_args:
+        return f"tp{serve_args['tensor-parallel-size']}"
     return "tp1"
 
 
@@ -345,7 +347,8 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
     s = STRINGS[lang]
     task_label = s["task"]
     models = sorted({k[0] for k in expected}, key=lambda m: (m != "base", m))
-    pars = sorted({k[1] for k in expected}, key=lambda p: (p != "tp1", p != "tp1+step_exec", p))
+    par_order = {"tp1": 0, "tp2": 1, "sp2": 2, "sp4": 3, "tp1+step_exec": 9}
+    pars = sorted({k[1] for k in expected}, key=lambda p: par_order.get(p, 5))
     tasks = ["t2i", "i2i"]
 
     def cell(machine: str, model: str, par: str, workload: str, field: str = "median") -> str:
@@ -422,7 +425,7 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
     out.append(md_table([s["workload"]] + [m.upper() for m in machines], ratio_rows) if ratio_rows else s["no_data"])
     out.append("")
 
-    sp_pars = [p for p in pars if p.startswith("sp")]
+    sp_pars = [p for p in pars if p.startswith("sp") or (p.startswith("tp") and p != "tp1")]
     if sp_pars:
         rows = []
         for model in models:
@@ -576,6 +579,7 @@ def main() -> None:
     machine_configs = [args.results_root / m / "configs" for m in machines]
     expected = expected_cells(args.configs_dir, machine_configs)
     actual = load_actual(machines, args.results_root)
+    actual = {key: row for key, row in actual.items() if (key[1], key[2], key[3]) in expected}
     envs = read_environment(machines, args.results_root, actual)
 
     langs = ["zh", "en"] if args.lang == "both" else [args.lang]
