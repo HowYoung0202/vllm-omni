@@ -224,6 +224,5 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
 
 - [Qwen-Image-2.1.md](/recipes/Qwen/Qwen-Image-2.1.md) — GPU 指南（CUDA Graph、FP8、前缀 KV 缓存）
 - [Qwen-Image-2.1-NPU.md](/recipes/Qwen/Qwen-Image-2.1-NPU.md) — 910B1 历史 NPU 参考
-- [MiniMax-H3-NPU.md](/recipes/MiniMaxAI/MiniMax-H3-NPU.md) — 更大规模 Ascend 部署参考
 - [NPU 安装](/docs/getting_started/installation/npu.md)
 - 测量证据：[results/a3](https://github.com/HowYoung0202/vllm-omni/tree/qwen21-npu-perf-v034/tests/qwen2.1%20temp/results/a3)

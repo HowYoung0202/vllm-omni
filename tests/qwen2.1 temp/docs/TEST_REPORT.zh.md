@@ -1,6 +1,6 @@
 # Qwen-Image-2.1 / 2.1-Turbo 性能测试 — Ascend NPU A3
 
-> 单机 16 卡昇腾 NPU 上文生图与多图编辑的时延、吞吐与伸缩参考 · 实测：A3，vLLM-Omni v0.34.0（报告生成于 2026-12-07 17:14:11）
+> 单机 16 卡昇腾 NPU 上文生图与多图编辑的时延、吞吐与伸缩参考 · 实测：A3，vLLM-Omni v0.34.0（报告生成于 2026-12-07 17:16:28）
 
 ## Summary
 
@@ -396,6 +396,5 @@ Qwen-Image-2.1-Turbo（固定 8 步蒸馏网格）的在线服务性能实测结
 
 - [Qwen-Image-2.1.md](/recipes/Qwen/Qwen-Image-2.1.md) — GPU 指南（CUDA Graph、FP8、前缀 KV 缓存）
 - [Qwen-Image-2.1-NPU.md](/recipes/Qwen/Qwen-Image-2.1-NPU.md) — 910B1 历史 NPU 参考
-- [MiniMax-H3-NPU.md](/recipes/MiniMaxAI/MiniMax-H3-NPU.md) — 更大规模 Ascend 部署参考
 - [NPU 安装](/docs/getting_started/installation/npu.md)
 - 测量证据：[results/a3](https://github.com/HowYoung0202/vllm-omni/tree/qwen21-npu-perf-v034/tests/qwen2.1%20temp/results/a3)
