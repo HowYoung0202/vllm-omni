@@ -1,6 +1,6 @@
 # Qwen-Image-2.1 / 2.1-Turbo 性能测试 — Ascend NPU A3
 
-> 单机 8 卡昇腾 NPU 上文生图与多图编辑的时延、吞吐与伸缩参考 · 实测：A3，vLLM-Omni v0.34.0（报告生成于 2026-12-07 15:37:12）
+> 单机 8 卡昇腾 NPU 上文生图与多图编辑的时延、吞吐与伸缩参考 · 实测：A3，vLLM-Omni v0.34.0（报告生成于 2026-12-07 15:37:34）
 
 ## Summary
 
@@ -109,7 +109,7 @@ python benchmarks/diffusion/diffusion_benchmark_serving.py \
   --host 127.0.0.1 --port 8091 --model Qwen/Qwen-Image-2.1-Turbo \
   --endpoint /v1/images/generations --task t2i \
   --dataset custom --dataset-path fixed_inputs.jsonl \
-  --num-prompts 20 --max-concurrency 1 --warmup-requests 1 \
+  --num-prompts 20 --warmup-requests 1 \
   --width 1024 --height 1024 --num-inference-steps 8 --seed 42 \
   --output-file t2i_1024_metrics.json
 ```
