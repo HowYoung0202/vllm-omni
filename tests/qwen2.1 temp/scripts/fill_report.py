@@ -379,6 +379,13 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
             return s["failed_cell"]
         return fmt_s(row[field]) if field in ("median", "mean", "p95", "p99") else str(row.get(field) or "—")
 
+    def display_name(w: str) -> str:
+        """Workload label without the task prefix (t2i_/edit_)."""
+        imgs = re.search(r"edit_([0-9]+)img", w)
+        if imgs:
+            return f"{imgs.group(1)} img"
+        return re.sub(r"^(t2i|edit)_", "", w)
+
     out: list[str] = []
 
     out.append(s["env"])
@@ -425,10 +432,7 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
                         (expected[(model, p, w)] for p in table_pars if (model, p, w) in expected),
                         {},
                     )
-                    label = f"{w} ({meta.get('resolution', '')})".strip()
-                    imgs = re.search(r"edit_([0-9]+)img", w)
-                    if imgs:
-                        label = f"{w} ({meta.get('resolution', '')}, {imgs.group(1)} img)"
+                    label = f"{display_name(w)} ({meta.get('resolution', '')})".strip()
                     rows.append([model, label, str(meta.get("steps") or "")] + cells)
             out.append(s["t2i_latency"] if task == "t2i" else s["edit_latency"])
             out.append("")
@@ -451,7 +455,7 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
                     cells.append(fmt_ratio(b_ok and b_ok["median"], t_ok and t_ok["median"]))
                 if all(c == "—" for c in cells):
                     continue
-                ratio_rows.append([f"{par} · {task_label[task]} · {w}"] + cells)
+                ratio_rows.append([f"{par} · {display_name(w)}"] + cells)
     out.append(s["ratio"])
     out.append("")
     if multi:
@@ -480,7 +484,7 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
                             cells.append(fmt_ratio(a_ok and a_ok["median"], b_ok and b_ok["median"]))
                         if all(c == "—" for c in cells):
                             continue
-                        rows.append([f"{model} · {sp.upper()} · {w}"] + cells)
+                        rows.append([f"{model} · {sp.upper()} · {display_name(w)}"] + cells)
         out.append(s["par_ratio"])
         out.append("")
         if multi:
@@ -523,7 +527,7 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
                     r["model"],
                     r["par"],
                     task_label[r["task"]],
-                    r["workload"],
+                    display_name(r["workload"]),
                     str(r["n"]),
                     fmt_s(r["median"]) if ok else failed,
                     fmt_s(r["mean"]) if ok else failed,
