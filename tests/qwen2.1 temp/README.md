@@ -73,6 +73,7 @@ scripts/
   make_config.py          按设备/并行/模型/任务生成 runner 配置
   run_campaign.sh         跑矩阵并收日志（设备号、模型、任务可配）
   run_all_phases.sh       按模型/档位顺序排队执行全部 phase 并回填报告
+  save_t2i_samples.sh     按需生成 t2i.jsonl 的少量文生图样图（sanity check）
   fill_report.py          原始结果 -> docs/TEST_REPORT.{zh,en}.md
   templates/plan.{zh,en}.md  合并文档第一部分（计划）的静态模板
 results/                  每台机器的原始结果、日志、样图、环境指纹
