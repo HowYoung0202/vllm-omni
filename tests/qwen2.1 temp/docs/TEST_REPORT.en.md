@@ -1,6 +1,6 @@
 # Qwen-Image-2.1 / 2.1-Turbo performance — Ascend NPU A3
 
-> Serving latency, throughput, and scaling for text-to-image and multi-image edit on one 16-card Ascend node · measured on A3 with vLLM-Omni v0.34.0 (generated 2026-12-07 21:00:06)
+> Serving latency, throughput, and scaling for text-to-image and multi-image edit on one 16-card Ascend node · measured on A3 with vLLM-Omni v0.34.0 (generated 2026-12-07 21:03:53)
 
 ## Summary
 
@@ -238,7 +238,7 @@ that configuration.
 
 | Hardware | Image | digest | vllm-omni tag | commit | CANN | torch_npu | Measured at |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 910 | quay.io/ascend/vllm-omni:v0.34.0-a3 | — | v0.34.0 | 06a28821a7f7 | CANN 9.3.0 | 2.10.0.post7 | 2026-12-07 |
+| 910 | quay.io/ascend/vllm-omni:v0.34.0-a3 | sha256:584e105786b3 | v0.34.0 | 06a28821a7f7 | CANN 9.3.0 | 2.10.0.post7 | 2026-12-07 |
 
 ### Text-to-image latency (s, median)
 
