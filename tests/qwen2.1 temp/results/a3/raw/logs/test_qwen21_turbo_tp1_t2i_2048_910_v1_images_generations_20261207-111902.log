@@ -1,0 +1,28 @@
+cmd: /usr/local/python3.12.13/bin/python -u /vllm-workspace/vllm-omni/benchmarks/diffusion/diffusion_benchmark_serving.py --host 127.0.0.1 --port 49821 --model /root/.cache/models/Qwen-Image-2.1-Turbo --endpoint /v1/images/generations --dataset custom --task t2i --output-file /tmp/diffusion_bench_tmp_1wopz_w9.json --dataset-path qwen2.1 temp/prompts/t2i.jsonl --warmup-requests 1 --width 2048 --height 2048 --num-inference-steps 8 --seed 42 --extra-body {"true_cfg_scale":1.0} --num-prompts 5 --request-rate inf --max-concurrency 1
+
+Loaded 20 requests from qwen2.1 temp/prompts/t2i.jsonl
+Loading requests...
+Prepared 5 requests from custom dataset.
+  0%|          | 0/5 [00:00<?, ?it/s]Running 1 warmup request(s) with num_inference_steps=2 and warmup_concurrency=1...
+ 20%|██        | 1/5 [00:33<02:12, 33.23s/it] 40%|████      | 2/5 [00:49<01:09, 23.31s/it] 60%|██████    | 3/5 [01:05<00:40, 20.15s/it] 80%|████████  | 4/5 [01:22<00:18, 18.66s/it]100%|██████████| 5/5 [01:38<00:00, 17.83s/it]100%|██████████| 5/5 [01:38<00:00, 19.75s/it]
+
+============ Serving Benchmark Result ============
+Endpoint:                                /v1/images/generations
+Model:                                   /root/.cache/models/Qwen-Image-2.1-Turbo
+Dataset:                                 custom         
+Task:                                    t2i            
+--------------------------------------------------
+Benchmark duration (s):                  81.82          
+Request rate:                            inf            
+Max request concurrency:                 1              
+Successful requests:                     5/5              
+Failed requests:                         0              
+--------------------------------------------------
+Request throughput (req/s):              0.06           
+Latency Mean (s):                        16.3638        
+Latency Median (s):                      16.3745        
+Latency P99 (s):                         16.3761        
+Latency P95 (s):                         16.3759        
+
+============================================================
+Metrics saved to /tmp/diffusion_bench_tmp_1wopz_w9.json

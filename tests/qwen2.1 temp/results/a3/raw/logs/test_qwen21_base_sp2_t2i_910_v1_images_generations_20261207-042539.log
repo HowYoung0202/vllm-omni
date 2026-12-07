@@ -1,0 +1,28 @@
+cmd: /usr/local/python3.12.13/bin/python -u /vllm-workspace/vllm-omni/benchmarks/diffusion/diffusion_benchmark_serving.py --host 127.0.0.1 --port 40015 --model /root/.cache/huggingface/hub/models--Qwen--Qwen-Image-2.1/snapshots/b3179ad355be050328e483a9dfdd9e60cd62adfa --endpoint /v1/images/generations --dataset custom --task t2i --output-file /tmp/diffusion_bench_tmp_ebstsh5a.json --dataset-path qwen2.1 temp/prompts/anchor_teapot.jsonl --warmup-requests 1 --width 1024 --height 1024 --num-inference-steps 20 --seed 42 --extra-body {"true_cfg_scale":1.0} --save-dir qwen2.1 temp/results/samples/base_sp2_anchor --num-prompts 5 --request-rate inf --max-concurrency 1
+
+Loaded 1 requests from qwen2.1 temp/prompts/anchor_teapot.jsonl
+Loading requests...
+Prepared 5 requests from custom dataset.
+  0%|          | 0/5 [00:00<?, ?it/s]Running 1 warmup request(s) with num_inference_steps=2 and warmup_concurrency=1...
+ 20%|██        | 1/5 [00:05<00:22,  5.72s/it] 40%|████      | 2/5 [00:09<00:14,  4.68s/it] 60%|██████    | 3/5 [00:13<00:08,  4.36s/it] 80%|████████  | 4/5 [00:17<00:04,  4.25s/it]100%|██████████| 5/5 [00:21<00:00,  4.17s/it]100%|██████████| 5/5 [00:21<00:00,  4.35s/it]
+
+============ Serving Benchmark Result ============
+Endpoint:                                /v1/images/generations
+Model:                                   /root/.cache/huggingface/hub/models--Qwen--Qwen-Image-2.1/snapshots/b3179ad355be050328e483a9dfdd9e60cd62adfa
+Dataset:                                 custom         
+Task:                                    t2i            
+--------------------------------------------------
+Benchmark duration (s):                  20.02          
+Request rate:                            inf            
+Max request concurrency:                 1              
+Successful requests:                     5/5              
+Failed requests:                         0              
+--------------------------------------------------
+Request throughput (req/s):              0.25           
+Latency Mean (s):                        4.0040         
+Latency Median (s):                      3.9806         
+Latency P99 (s):                         4.0814         
+Latency P95 (s):                         4.0727         
+
+============================================================
+Metrics saved to /tmp/diffusion_bench_tmp_ebstsh5a.json

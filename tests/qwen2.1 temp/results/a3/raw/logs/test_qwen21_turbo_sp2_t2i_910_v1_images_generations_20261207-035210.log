@@ -1,0 +1,28 @@
+cmd: /usr/local/python3.12.13/bin/python -u /vllm-workspace/vllm-omni/benchmarks/diffusion/diffusion_benchmark_serving.py --host 127.0.0.1 --port 39601 --model /root/.cache/models/Qwen-Image-2.1-Turbo --endpoint /v1/images/generations --dataset custom --task t2i --output-file /tmp/diffusion_bench_tmp_ftuqqf86.json --dataset-path qwen2.1 temp/prompts/t2i.jsonl --warmup-requests 1 --width 512 --height 512 --num-inference-steps 8 --seed 42 --extra-body {"true_cfg_scale":1.0} --num-prompts 20 --request-rate inf --max-concurrency 1
+
+Loaded 20 requests from qwen2.1 temp/prompts/t2i.jsonl
+Loading requests...
+Prepared 20 requests from custom dataset.
+  0%|          | 0/20 [00:00<?, ?it/s]Running 1 warmup request(s) with num_inference_steps=2 and warmup_concurrency=1...
+  5%|▌         | 1/20 [00:01<00:25,  1.35s/it] 10%|█         | 2/20 [00:02<00:17,  1.04it/s] 15%|█▌        | 3/20 [00:02<00:14,  1.18it/s] 20%|██        | 4/20 [00:03<00:12,  1.30it/s] 25%|██▌       | 5/20 [00:04<00:11,  1.33it/s] 30%|███       | 6/20 [00:04<00:10,  1.34it/s] 35%|███▌      | 7/20 [00:05<00:09,  1.34it/s] 40%|████      | 8/20 [00:06<00:08,  1.35it/s] 45%|████▌     | 9/20 [00:07<00:08,  1.37it/s] 50%|█████     | 10/20 [00:07<00:07,  1.36it/s] 55%|█████▌    | 11/20 [00:08<00:06,  1.38it/s] 60%|██████    | 12/20 [00:09<00:05,  1.38it/s] 65%|██████▌   | 13/20 [00:09<00:05,  1.38it/s] 70%|███████   | 14/20 [00:10<00:04,  1.39it/s] 75%|███████▌  | 15/20 [00:11<00:03,  1.36it/s] 80%|████████  | 16/20 [00:12<00:02,  1.37it/s] 85%|████████▌ | 17/20 [00:12<00:02,  1.37it/s] 90%|█████████ | 18/20 [00:13<00:01,  1.37it/s] 95%|█████████▌| 19/20 [00:14<00:00,  1.35it/s]100%|██████████| 20/20 [00:15<00:00,  1.38it/s]100%|██████████| 20/20 [00:15<00:00,  1.33it/s]
+
+============ Serving Benchmark Result ============
+Endpoint:                                /v1/images/generations
+Model:                                   /root/.cache/models/Qwen-Image-2.1-Turbo
+Dataset:                                 custom         
+Task:                                    t2i            
+--------------------------------------------------
+Benchmark duration (s):                  14.30          
+Request rate:                            inf            
+Max request concurrency:                 1              
+Successful requests:                     20/20             
+Failed requests:                         0              
+--------------------------------------------------
+Request throughput (req/s):              1.40           
+Latency Mean (s):                        0.7149         
+Latency Median (s):                      0.7208         
+Latency P99 (s):                         0.7726         
+Latency P95 (s):                         0.7719         
+
+============================================================
+Metrics saved to /tmp/diffusion_bench_tmp_ftuqqf86.json

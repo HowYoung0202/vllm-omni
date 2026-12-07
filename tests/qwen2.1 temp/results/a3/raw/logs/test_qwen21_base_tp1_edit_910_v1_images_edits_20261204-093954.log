@@ -1,0 +1,28 @@
+cmd: /usr/local/python3.12.13/bin/python -u /vllm-workspace/vllm-omni/benchmarks/diffusion/diffusion_benchmark_serving.py --host 127.0.0.1 --port 49185 --model /root/.cache/huggingface/hub/models--Qwen--Qwen-Image-2.1/snapshots/b3179ad355be050328e483a9dfdd9e60cd62adfa --endpoint /v1/images/edits --dataset custom --task i2i --output-file /tmp/diffusion_bench_tmp_57jr932r.json --dataset-path qwen2.1 temp/prompts/edit4.jsonl --warmup-requests 1 --width 1024 --height 1024 --num-inference-steps 20 --seed 42 --extra-body {"true_cfg_scale":1.0} --save-dir qwen2.1 temp/results/samples/base_tp1_edit4img --num-prompts 10 --request-rate inf --max-concurrency 1
+
+Loaded 3 requests from qwen2.1 temp/prompts/edit4.jsonl
+Loading requests...
+Prepared 10 requests from custom dataset.
+  0%|          | 0/10 [00:00<?, ?it/s]Running 1 warmup request(s) with num_inference_steps=2 and warmup_concurrency=1...
+ 10%|█         | 1/10 [00:58<08:49, 58.88s/it] 20%|██        | 2/10 [01:13<04:20, 32.62s/it] 30%|███       | 3/10 [01:27<02:49, 24.22s/it] 40%|████      | 4/10 [01:41<02:01, 20.28s/it] 50%|█████     | 5/10 [01:55<01:30, 18.10s/it] 60%|██████    | 6/10 [02:10<01:07, 16.79s/it] 70%|███████   | 7/10 [02:24<00:47, 15.96s/it] 80%|████████  | 8/10 [02:38<00:30, 15.41s/it] 90%|█████████ | 9/10 [02:52<00:15, 15.04s/it]100%|██████████| 10/10 [03:07<00:00, 14.79s/it]100%|██████████| 10/10 [03:07<00:00, 18.70s/it]
+
+============ Serving Benchmark Result ============
+Endpoint:                                /v1/images/edits
+Model:                                   /root/.cache/huggingface/hub/models--Qwen--Qwen-Image-2.1/snapshots/b3179ad355be050328e483a9dfdd9e60cd62adfa
+Dataset:                                 custom         
+Task:                                    i2i            
+--------------------------------------------------
+Benchmark duration (s):                  155.71         
+Request rate:                            inf            
+Max request concurrency:                 1              
+Successful requests:                     10/10             
+Failed requests:                         0              
+--------------------------------------------------
+Request throughput (req/s):              0.06           
+Latency Mean (s):                        15.5706        
+Latency Median (s):                      14.2366        
+Latency P99 (s):                         26.3769        
+Latency P95 (s):                         21.5776        
+
+============================================================
+Metrics saved to /tmp/diffusion_bench_tmp_57jr932r.json

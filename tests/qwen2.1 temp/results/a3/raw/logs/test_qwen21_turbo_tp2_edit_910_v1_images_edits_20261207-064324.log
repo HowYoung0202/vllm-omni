@@ -1,0 +1,28 @@
+cmd: /usr/local/python3.12.13/bin/python -u /vllm-workspace/vllm-omni/benchmarks/diffusion/diffusion_benchmark_serving.py --host 127.0.0.1 --port 34591 --model /root/.cache/models/Qwen-Image-2.1-Turbo --endpoint /v1/images/edits --dataset custom --task i2i --output-file /tmp/diffusion_bench_tmp_0zhsyzje.json --dataset-path qwen2.1 temp/prompts/edit2.jsonl --warmup-requests 1 --width 1024 --height 1024 --num-inference-steps 8 --seed 42 --extra-body {"true_cfg_scale":1.0} --num-prompts 10 --request-rate inf --max-concurrency 1
+
+Loaded 3 requests from qwen2.1 temp/prompts/edit2.jsonl
+Loading requests...
+Prepared 10 requests from custom dataset.
+  0%|          | 0/10 [00:00<?, ?it/s]Running 1 warmup request(s) with num_inference_steps=2 and warmup_concurrency=1...
+ 10%|█         | 1/10 [00:06<01:01,  6.82s/it] 20%|██        | 2/10 [00:10<00:38,  4.78s/it] 30%|███       | 3/10 [00:13<00:29,  4.16s/it] 40%|████      | 4/10 [00:16<00:23,  3.84s/it] 50%|█████     | 5/10 [00:20<00:18,  3.68s/it] 60%|██████    | 6/10 [00:23<00:14,  3.61s/it] 70%|███████   | 7/10 [00:27<00:10,  3.58s/it] 80%|████████  | 8/10 [00:30<00:07,  3.53s/it] 90%|█████████ | 9/10 [00:34<00:03,  3.48s/it]100%|██████████| 10/10 [00:37<00:00,  3.45s/it]100%|██████████| 10/10 [00:37<00:00,  3.75s/it]
+
+============ Serving Benchmark Result ============
+Endpoint:                                /v1/images/edits
+Model:                                   /root/.cache/models/Qwen-Image-2.1-Turbo
+Dataset:                                 custom         
+Task:                                    i2i            
+--------------------------------------------------
+Benchmark duration (s):                  34.03          
+Request rate:                            inf            
+Max request concurrency:                 1              
+Successful requests:                     10/10             
+Failed requests:                         0              
+--------------------------------------------------
+Request throughput (req/s):              0.29           
+Latency Mean (s):                        3.4023         
+Latency Median (s):                      3.3814         
+Latency P99 (s):                         3.5065         
+Latency P95 (s):                         3.4994         
+
+============================================================
+Metrics saved to /tmp/diffusion_bench_tmp_0zhsyzje.json

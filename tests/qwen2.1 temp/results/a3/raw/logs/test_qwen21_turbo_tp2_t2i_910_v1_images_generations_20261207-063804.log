@@ -1,0 +1,28 @@
+cmd: /usr/local/python3.12.13/bin/python -u /vllm-workspace/vllm-omni/benchmarks/diffusion/diffusion_benchmark_serving.py --host 127.0.0.1 --port 43345 --model /root/.cache/models/Qwen-Image-2.1-Turbo --endpoint /v1/images/generations --dataset custom --task t2i --output-file /tmp/diffusion_bench_tmp_n6quxnlg.json --dataset-path qwen2.1 temp/prompts/anchor_teapot.jsonl --warmup-requests 1 --width 1024 --height 1024 --num-inference-steps 8 --seed 42 --extra-body {"true_cfg_scale":1.0} --save-dir qwen2.1 temp/results/samples/turbo_tp2_anchor --num-prompts 5 --request-rate inf --max-concurrency 1
+
+Loaded 1 requests from qwen2.1 temp/prompts/anchor_teapot.jsonl
+Loading requests...
+Prepared 5 requests from custom dataset.
+  0%|          | 0/5 [00:00<?, ?it/s]Running 1 warmup request(s) with num_inference_steps=2 and warmup_concurrency=1...
+ 20%|██        | 1/5 [00:04<00:17,  4.50s/it] 40%|████      | 2/5 [00:06<00:08,  2.95s/it] 60%|██████    | 3/5 [00:08<00:04,  2.46s/it] 80%|████████  | 4/5 [00:10<00:02,  2.23s/it]100%|██████████| 5/5 [00:11<00:00,  2.09s/it]100%|██████████| 5/5 [00:11<00:00,  2.39s/it]
+
+============ Serving Benchmark Result ============
+Endpoint:                                /v1/images/generations
+Model:                                   /root/.cache/models/Qwen-Image-2.1-Turbo
+Dataset:                                 custom         
+Task:                                    t2i            
+--------------------------------------------------
+Benchmark duration (s):                  9.33           
+Request rate:                            inf            
+Max request concurrency:                 1              
+Successful requests:                     5/5              
+Failed requests:                         0              
+--------------------------------------------------
+Request throughput (req/s):              0.54           
+Latency Mean (s):                        1.8662         
+Latency Median (s):                      1.8668         
+Latency P99 (s):                         1.8825         
+Latency P95 (s):                         1.8822         
+
+============================================================
+Metrics saved to /tmp/diffusion_bench_tmp_n6quxnlg.json

@@ -1,0 +1,28 @@
+cmd: /usr/local/python3.12.13/bin/python -u /vllm-workspace/vllm-omni/benchmarks/diffusion/diffusion_benchmark_serving.py --host 127.0.0.1 --port 40015 --model /root/.cache/huggingface/hub/models--Qwen--Qwen-Image-2.1/snapshots/b3179ad355be050328e483a9dfdd9e60cd62adfa --endpoint /v1/images/generations --dataset custom --task t2i --output-file /tmp/diffusion_bench_tmp_9vnd9xh0.json --dataset-path qwen2.1 temp/prompts/t2i.jsonl --warmup-requests 1 --width 1536 --height 1536 --num-inference-steps 20 --seed 42 --extra-body {"true_cfg_scale":1.0} --num-prompts 20 --request-rate inf --max-concurrency 1
+
+Loaded 20 requests from qwen2.1 temp/prompts/t2i.jsonl
+Loading requests...
+Prepared 20 requests from custom dataset.
+  0%|          | 0/20 [00:00<?, ?it/s]Running 1 warmup request(s) with num_inference_steps=2 and warmup_concurrency=1...
+  5%|▌         | 1/20 [00:11<03:47, 12.00s/it] 10%|█         | 2/20 [00:21<03:12, 10.70s/it] 15%|█▌        | 3/20 [00:31<02:54, 10.29s/it] 20%|██        | 4/20 [00:41<02:41, 10.09s/it] 25%|██▌       | 5/20 [00:51<02:29,  9.98s/it] 30%|███       | 6/20 [01:00<02:18,  9.92s/it] 35%|███▌      | 7/20 [01:10<02:08,  9.88s/it] 40%|████      | 8/20 [01:20<01:58,  9.88s/it] 45%|████▌     | 9/20 [01:30<01:48,  9.85s/it] 50%|█████     | 10/20 [01:40<01:38,  9.83s/it] 55%|█████▌    | 11/20 [01:50<01:28,  9.83s/it] 60%|██████    | 12/20 [01:59<01:18,  9.86s/it] 65%|██████▌   | 13/20 [02:09<01:08,  9.81s/it] 70%|███████   | 14/20 [02:19<00:58,  9.79s/it] 75%|███████▌  | 15/20 [02:29<00:49,  9.80s/it] 80%|████████  | 16/20 [02:39<00:39,  9.82s/it] 85%|████████▌ | 17/20 [02:48<00:29,  9.81s/it] 90%|█████████ | 18/20 [02:58<00:19,  9.82s/it] 95%|█████████▌| 19/20 [03:08<00:09,  9.81s/it]100%|██████████| 20/20 [03:18<00:00,  9.81s/it]100%|██████████| 20/20 [03:18<00:00,  9.92s/it]
+
+============ Serving Benchmark Result ============
+Endpoint:                                /v1/images/generations
+Model:                                   /root/.cache/huggingface/hub/models--Qwen--Qwen-Image-2.1/snapshots/b3179ad355be050328e483a9dfdd9e60cd62adfa
+Dataset:                                 custom         
+Task:                                    t2i            
+--------------------------------------------------
+Benchmark duration (s):                  196.08         
+Request rate:                            inf            
+Max request concurrency:                 1              
+Successful requests:                     20/20             
+Failed requests:                         0              
+--------------------------------------------------
+Request throughput (req/s):              0.10           
+Latency Mean (s):                        9.8035         
+Latency Median (s):                      9.7951         
+Latency P99 (s):                         9.9130         
+Latency P95 (s):                         9.8886         
+
+============================================================
+Metrics saved to /tmp/diffusion_bench_tmp_9vnd9xh0.json

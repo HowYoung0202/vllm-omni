@@ -1,0 +1,25 @@
+cmd: /usr/local/python3.12.13/bin/python -u /vllm-workspace/vllm-omni/benchmarks/diffusion/diffusion_benchmark_serving.py --host 127.0.0.1 --port 38721 --model /root/.cache/huggingface/hub/models--Qwen--Qwen-Image-2.1/snapshots/b3179ad355be050328e483a9dfdd9e60cd62adfa --endpoint /v1/images/generations --dataset custom --task t2i --output-file /tmp/diffusion_bench_tmp_ccfs6s5r.json --dataset-path qwen2.1 temp/prompts/t2i.jsonl --warmup-requests 1 --width 1536 --height 1536 --num-inference-steps 20 --seed 42 --extra-body {"true_cfg_scale":1.0} --num-prompts 20 --request-rate inf --max-concurrency 1
+
+Loaded 20 requests from qwen2.1 temp/prompts/t2i.jsonl
+Loading requests...
+Prepared 20 requests from custom dataset.
+  0%|          | 0/20 [00:00<?, ?it/s]Running 1 warmup request(s) with num_inference_steps=2 and warmup_concurrency=1...
+Traceback (most recent call last):
+  File "/vllm-workspace/vllm-omni/benchmarks/diffusion/diffusion_benchmark_serving.py", line 1667, in <module>
+    asyncio.run(benchmark(args))
+  File "/usr/local/python3.12.13/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.12.13/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.12.13/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/benchmarks/diffusion/diffusion_benchmark_serving.py", line 1370, in benchmark
+    warmup_pairs = await _run_warmups(
+                   ^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/benchmarks/diffusion/diffusion_benchmark_serving.py", line 1092, in _run_warmups
+    raise RuntimeError(
+RuntimeError: 1/1 warmup requests failed; check server logs before running the benchmark.
+  0%|          | 0/20 [00:06<?, ?it/s]

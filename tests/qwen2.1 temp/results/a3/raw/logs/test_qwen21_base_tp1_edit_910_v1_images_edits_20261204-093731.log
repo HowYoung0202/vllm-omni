@@ -1,0 +1,28 @@
+cmd: /usr/local/python3.12.13/bin/python -u /vllm-workspace/vllm-omni/benchmarks/diffusion/diffusion_benchmark_serving.py --host 127.0.0.1 --port 53979 --model /root/.cache/huggingface/hub/models--Qwen--Qwen-Image-2.1/snapshots/b3179ad355be050328e483a9dfdd9e60cd62adfa --endpoint /v1/images/edits --dataset custom --task i2i --output-file /tmp/diffusion_bench_tmp_yrd_375j.json --dataset-path qwen2.1 temp/prompts/edit2.jsonl --warmup-requests 1 --width 1024 --height 1024 --num-inference-steps 20 --seed 42 --extra-body {"true_cfg_scale":1.0} --num-prompts 10 --request-rate inf --max-concurrency 1
+
+Loaded 3 requests from qwen2.1 temp/prompts/edit2.jsonl
+Loading requests...
+Traceback (most recent call last):
+  File "/vllm-workspace/vllm-omni/benchmarks/diffusion/diffusion_benchmark_serving.py", line 1667, in <module>
+    asyncio.run(benchmark(args))
+  File "/usr/local/python3.12.13/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.12.13/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.12.13/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/benchmarks/diffusion/diffusion_benchmark_serving.py", line 1335, in benchmark
+    requests_list = dataset.get_requests()
+                    ^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/benchmarks/diffusion/diffusion_benchmark_serving.py", line 766, in get_requests
+    requests.append(self[idx])
+                    ~~~~^^^^^
+  File "/vllm-workspace/vllm-omni/benchmarks/diffusion/diffusion_benchmark_serving.py", line 739, in __getitem__
+    image_paths = self._resolve_image_paths(item)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/benchmarks/diffusion/diffusion_benchmark_serving.py", line 649, in _resolve_image_paths
+    raise ValueError(f"Image file not found: {path}")
+ValueError: Image file not found: tests/qwen2.1 temp/assets/ref1.png

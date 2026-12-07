@@ -1,0 +1,49 @@
+cmd: /usr/local/python3.12.13/bin/python -u /vllm-workspace/vllm-omni/benchmarks/diffusion/diffusion_benchmark_serving.py --host 127.0.0.1 --port 34707 --model /root/.cache/huggingface/hub/models--Qwen--Qwen-Image-2.1/snapshots/b3179ad355be050328e483a9dfdd9e60cd62adfa --endpoint /v1/images/generations --dataset custom --task t2i --output-file /tmp/diffusion_bench_tmp_ogvwjvyj.json --dataset-path tests/qwen2.1 temp/prompts/t2i.jsonl --warmup-requests 1 --width 1536 --height 1536 --num-inference-steps 20 --seed 42 --extra-body {"true_cfg_scale":1.0} --num-prompts 20 --request-rate inf --max-concurrency 1
+
+Traceback (most recent call last):
+  File "/usr/local/python3.12.13/lib/python3.12/site-packages/pandas/io/json/_json.py", line 948, in _get_data_from_filepath
+    self.handles = get_handle(
+                   ^^^^^^^^^^^
+  File "/usr/local/python3.12.13/lib/python3.12/site-packages/pandas/io/common.py", line 930, in get_handle
+    handle = open(
+             ^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'tests/qwen2.1 temp/prompts/t2i.jsonl'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/vllm-workspace/vllm-omni/benchmarks/diffusion/diffusion_benchmark_serving.py", line 626, in load_data
+    df = pd.read_json(path_or_buf=self.dataset_path, lines=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.12.13/lib/python3.12/site-packages/pandas/io/json/_json.py", line 829, in read_json
+    json_reader = JsonReader(
+                  ^^^^^^^^^^^
+  File "/usr/local/python3.12.13/lib/python3.12/site-packages/pandas/io/json/_json.py", line 931, in __init__
+    data = self._get_data_from_filepath(filepath_or_buffer)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.12.13/lib/python3.12/site-packages/pandas/io/json/_json.py", line 957, in _get_data_from_filepath
+    raise FileNotFoundError(
+FileNotFoundError: File tests/qwen2.1 temp/prompts/t2i.jsonl does not exist
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/vllm-workspace/vllm-omni/benchmarks/diffusion/diffusion_benchmark_serving.py", line 1667, in <module>
+    asyncio.run(benchmark(args))
+  File "/usr/local/python3.12.13/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.12.13/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.12.13/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/benchmarks/diffusion/diffusion_benchmark_serving.py", line 1330, in benchmark
+    dataset = CustomDataset(args, api_url, args.model)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/benchmarks/diffusion/diffusion_benchmark_serving.py", line 616, in __init__
+    self.load_data()
+  File "/vllm-workspace/vllm-omni/benchmarks/diffusion/diffusion_benchmark_serving.py", line 628, in load_data
+    raise ValueError(f"Failed to load JSONL file {self.dataset_path}: {e}")
+ValueError: Failed to load JSONL file tests/qwen2.1 temp/prompts/t2i.jsonl: File tests/qwen2.1 temp/prompts/t2i.jsonl does not exist
