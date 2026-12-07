@@ -1,6 +1,6 @@
 # Qwen-Image-2.1 / 2.1-Turbo performance — Ascend NPU A3
 
-> Serving latency, throughput, and scaling for text-to-image and multi-image edit on one 16-card Ascend node · measured on A3 with vLLM-Omni v0.34.0 (generated 2026-12-07 21:09:42)
+> Serving latency, throughput, and scaling for text-to-image and multi-image edit on one 16-card Ascend node · measured on A3 with vLLM-Omni v0.34.0 (generated 2026-12-07 21:16:26)
 
 ## Summary
 
@@ -308,26 +308,18 @@ that configuration.
 
 ### Memory usage (npu-smi baseline/peak)
 
-| Evidence label | Device | Baseline (MB) | Peak (MB) | Delta (MB) |
-| --- | --- | --- | --- | --- |
-| sp2 | 4 | 6317 | 41301 | 34984 |
-| sp2 | 5 | 2897 | 41017 | 38120 |
-| sp2_2048 | 4 | 6317 | 58707 | 52390 |
-| sp2_2048 | 5 | 2897 | 58421 | 55524 |
-| sp4 | 4 | 3177 | 41383 | 38206 |
-| sp4 | 5 | 3989 | 41100 | 37111 |
-| sp4 | 6 | 3172 | 41380 | 38208 |
-| sp4 | 7 | 2899 | 41101 | 38202 |
-| sp4_2048 | 4 | 9390 | 58663 | 49273 |
-| sp4_2048 | 5 | 2897 | 58381 | 55484 |
-| sp4_2048 | 6 | 5475 | 62880 | 57405 |
-| sp4_2048 | 7 | 2898 | 58380 | 55482 |
-| tp1 | 4 | 3174 | 40716 | 37542 |
-| tp1_2048 | 4 | 3175 | 57819 | 54644 |
-| tp2 | 4 | 14142 | 34226 | 20084 |
-| tp2 | 5 | 2898 | 33941 | 31043 |
-| tp2_2048 | 4 | 14243 | 51607 | 37364 |
-| tp2_2048 | 5 | 2897 | 51323 | 48426 |
+| Par. | Model | Task | Resolution | Devices | Avg baseline (MB) | Avg peak (MB) | Avg delta (MB) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| TP1 | base | Text-to-image | 1024x1024 | 1 | 3174 | 40716 | 37542 |
+| TP1 | base | Text-to-image | 2048x2048 | 1 | 3175 | 57819 | 54644 |
+| TP2 | base | Text-to-image | 1024x1024 | 2 | 8520 | 34084 | 25564 |
+| TP2 | base | Text-to-image | 2048x2048 | 2 | 8570 | 51465 | 42895 |
+| SP2 | base | Text-to-image | 1024x1024 | 2 | 4607 | 41159 | 36552 |
+| SP2 | base | Text-to-image | 2048x2048 | 2 | 4607 | 58564 | 53957 |
+| SP4 | base | Text-to-image | 1024x1024 | 4 | 3309 | 41241 | 37932 |
+| SP4 | base | Text-to-image | 2048x2048 | 4 | 5165 | 59576 | 54411 |
+
+> No Turbo memory evidence yet; collect it with `scripts/collect_evidence.sh` using `MODEL=$TURBO_MODEL MODEL_NAME=Qwen/Qwen-Image-2.1-Turbo STEPS=8 ...`.
 
 ### Detail (all completed cells)
 
@@ -428,7 +420,7 @@ that configuration.
 - **Memory**: the NPU response does not provide `usage.peak_memory_mb`; the
   detail column cannot support memory claims. Use the `npu-smi` baseline/peak
   method described in Reproducibility.
-- **Memory-table labels**: `tp1/tp2/sp2/sp4` are 1024² text-to-image (base, 20 steps); `_2048` is 2048²; `_turbo` is Turbo (8 steps); `_edit4img` is the 4-image edit; `_512_t2i`/`_1536_t2i` name the resolution. "Device" is the davinci/NPU id, and baseline/peak are that die's own `npu-smi` totals.
+- **Memory table**: values are averaged across the dies used by one test; resolution and task come from the collection parameters (no suffix means 1024² text-to-image); `Devices` is the die count; `avg delta = avg peak − avg baseline`, and delta is the number to use on shared cards.
 - **2048² extreme tier**: run separately with `EXTREME=1`. The first base SP4 record had an abnormal tail (p95 44.8 s) caused by neighbour interference; the re-measurement gives 11.47 s for base and 5.32 s for turbo, matching the per-request evidence run. SP4 remains the fastest tier at 2048². Memory comes from `npu-smi` baseline/peak.
 - **Limits**: single machine, single measurement session, shared host;
   differences below about 5% are noise, especially the 512² four-card cell.

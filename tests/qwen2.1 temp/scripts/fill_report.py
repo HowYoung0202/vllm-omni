@@ -68,6 +68,14 @@ STRINGS: dict[str, dict[str, Any]] = {
         "memory": "## 显存占用（npu-smi baseline/peak）",
         "device_col": "设备",
         "evidence_label": "证据标签",
+        "par_col": "并行",
+        "resolution_col": "分辨率",
+        "devices_col": "设备数",
+        "avg_baseline": "平均基线 (MB)",
+        "avg_peak": "平均峰值 (MB)",
+        "avg_delta": "平均增量 (MB)",
+        "turbo_missing": "> 尚无 Turbo 显存证据；补采命令见 `scripts/collect_evidence.sh`："
+        "`MODEL=$TURBO_MODEL MODEL_NAME=Qwen/Qwen-Image-2.1-Turbo STEPS=8 ...`。",
         "baseline_col": "基线 (MB)",
         "peak_col": "峰值 (MB)",
         "delta_col": "增量 (MB)",
@@ -138,6 +146,15 @@ STRINGS: dict[str, dict[str, Any]] = {
         "memory": "## Memory usage (npu-smi baseline/peak)",
         "device_col": "Device",
         "evidence_label": "Evidence label",
+        "par_col": "Par.",
+        "resolution_col": "Resolution",
+        "devices_col": "Devices",
+        "avg_baseline": "Avg baseline (MB)",
+        "avg_peak": "Avg peak (MB)",
+        "avg_delta": "Avg delta (MB)",
+        "turbo_missing": "> No Turbo memory evidence yet; collect it with "
+        "`scripts/collect_evidence.sh` using "
+        "`MODEL=$TURBO_MODEL MODEL_NAME=Qwen/Qwen-Image-2.1-Turbo STEPS=8 ...`.",
         "baseline_col": "Baseline (MB)",
         "peak_col": "Peak (MB)",
         "delta_col": "Delta (MB)",
@@ -569,35 +586,96 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
     if mem_files:
         out.append(s["memory"])
         out.append("")
-        mem_rows = []
+        mem_groups: dict[str, dict] = {}
         for path in mem_files:
             label = path.stem[len("npu_mem_") :]
             try:
                 data = json.loads(path.read_text(encoding="utf-8"))
             except json.JSONDecodeError:
                 continue
-            for device, item in sorted(data.items()):
+            values = list(data.values())
+            if not values:
+                continue
 
-                def fmt(v):
-                    return "—" if v is None else str(int(v))
+            def avg(key: str) -> int | None:
+                nums = [v.get(key) for v in values if isinstance(v.get(key), (int, float))]
+                return round(sum(nums) / len(nums)) if nums else None
 
-                mem_rows.append(
-                    [
-                        label,
-                        str(device),
-                        fmt(item.get("baseline_mb")),
-                        fmt(item.get("peak_mb")),
-                        fmt(item.get("delta_mb")),
-                    ]
-                )
+            par = label.split("_")[0]
+            model_key = "turbo" if "turbo" in label else "base"
+            task = "i2i" if "edit" in label else "t2i"
+            resolution = "1024x1024"
+            match = re.search(r"(\d+x\d+)", label)
+            if match:
+                resolution = match.group(1)
+            elif "2048" in label:
+                resolution = "2048x2048"
+            elif "1536" in label:
+                resolution = "1536x1536"
+            elif "512" in label:
+                resolution = "512x512"
+            elif "1280" in label:
+                resolution = "1280x704"
+
+            mem_groups[label] = {
+                "par": par,
+                "model": model_key,
+                "task": task,
+                "resolution": resolution,
+                "devices": len(values),
+                "baseline": avg("baseline_mb"),
+                "peak": avg("peak_mb"),
+                "delta": avg("delta_mb"),
+            }
+
+        def fmt(v: int | None) -> str:
+            return "—" if v is None else str(int(v))
+
+        par_order = {"tp1": 0, "tp2": 1, "sp2": 2, "sp4": 3}
+        mem_rows = []
+        for label, item in sorted(
+            mem_groups.items(),
+            key=lambda kv: (
+                kv[1]["model"] != "base",
+                kv[1]["task"],
+                par_order.get(kv[1]["par"], 9),
+                kv[1]["resolution"],
+            ),
+        ):
+            mem_task_label = s["task"][item["task"]]
+            mem_rows.append(
+                [
+                    item["par"].upper(),
+                    item["model"],
+                    mem_task_label,
+                    item["resolution"],
+                    str(item["devices"]),
+                    fmt(item["baseline"]),
+                    fmt(item["peak"]),
+                    fmt(item["delta"]),
+                ]
+            )
+
         if mem_rows:
             out.append(
                 md_table(
-                    [s["evidence_label"], s["device_col"], s["baseline_col"], s["peak_col"], s["delta_col"]],
+                    [
+                        s["par_col"],
+                        s["model_col"],
+                        s["task_col"],
+                        s["resolution_col"],
+                        s["devices_col"],
+                        s["avg_baseline"],
+                        s["avg_peak"],
+                        s["avg_delta"],
+                    ],
                     mem_rows,
                 )
             )
             out.append("")
+            if not any("turbo" in label for label in mem_groups):
+                out.append(s["turbo_missing"])
+                out.append("")
 
     out.append(s["detail"])
     out.append("")
