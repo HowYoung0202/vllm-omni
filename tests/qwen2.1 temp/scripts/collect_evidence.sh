@@ -183,8 +183,15 @@ run_profile() {
     return 1
   fi
 
-  send_requests "$port" "$MODEL_NAME" "$DATASET" "$EVID" "$label" \
-    "$WIDTH" "$HEIGHT" "$STEPS" "$TASK" "$IMAGES" "$N"
+  if ! send_requests "$port" "$MODEL_NAME" "$DATASET" "$EVID" "$label" \
+    "$WIDTH" "$HEIGHT" "$STEPS" "$TASK" "$IMAGES" "$N"; then
+    echo "request phase failed for ${label}"
+    kill "$SAMPLER_PID" 2>/dev/null || true
+    SAMPLER_PID=""
+    kill "$SERVER_PID" 2>/dev/null || true
+    SERVER_PID=""
+    return 1
+  fi
 
   kill "$SAMPLER_PID" 2>/dev/null || true
   wait "$SAMPLER_PID" 2>/dev/null || true
