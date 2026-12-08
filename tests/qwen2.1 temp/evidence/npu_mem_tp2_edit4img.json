@@ -1,0 +1,12 @@
+{
+  "4": {
+    "baseline_mb": 3166,
+    "peak_mb": 53028,
+    "delta_mb": 49862
+  },
+  "5": {
+    "baseline_mb": 2892,
+    "peak_mb": 52740,
+    "delta_mb": 49848
+  }
+}

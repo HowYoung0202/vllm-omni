@@ -1,0 +1,6 @@
+[0;36m(DiffusionWorker pid=740404)[0;0m [32mINFO[0m [90m12-07 13:55:42[0m [90m[stats.py:957][0m [OmniTiming] req=img_gen-83f7006eb7317fe3-a75110a7 total=2.82s engine=2.82s stages=[0:2.82s]
+[0;36m(DiffusionWorker pid=740404)[0;0m [32mINFO[0m [90m12-07 13:55:44[0m [90m[stats.py:957][0m [OmniTiming] req=img_gen-acd160c2da9b64fc-8b2490ea total=2.70s engine=2.70s stages=[0:2.70s]
+[0;36m(DiffusionWorker pid=740404)[0;0m [32mINFO[0m [90m12-07 13:55:47[0m [90m[stats.py:957][0m [OmniTiming] req=img_gen-ada959ba08e9334b-aaa5e310 total=2.70s engine=2.70s stages=[0:2.70s]
+[0;36m(DiffusionWorker pid=740404)[0;0m [32mINFO[0m [90m12-07 13:55:50[0m [90m[stats.py:957][0m [OmniTiming] req=img_gen-8144555f9793ed04-aa6c482d total=2.70s engine=2.70s stages=[0:2.70s]
+[0;36m(DiffusionWorker pid=740404)[0;0m [32mINFO[0m [90m12-07 13:55:53[0m [90m[stats.py:957][0m [OmniTiming] req=img_gen-a85beb850bb35195-9c6ee1fc total=2.70s engine=2.70s stages=[0:2.70s]
+[0;36m(DiffusionWorker pid=740404)[0;0m [32mINFO[0m [90m12-07 13:55:55[0m [90m[stats.py:957][0m [OmniTiming] req=img_gen-a07722fe5cb0f6b4-942b8055 total=2.70s engine=2.70s stages=[0:2.70s]

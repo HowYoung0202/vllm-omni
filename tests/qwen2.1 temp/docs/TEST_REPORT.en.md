@@ -1,6 +1,6 @@
 # Qwen-Image-2.1 / 2.1-Turbo performance — Ascend NPU A3
 
-> Serving latency, throughput, and scaling for text-to-image and multi-image edit on one 16-card Ascend node · measured on A3 with vLLM-Omni v0.34.0 (generated 2026-12-07 21:21:16)
+> Serving latency, throughput, and scaling for text-to-image and multi-image edit on one 16-card Ascend node · measured on A3 with vLLM-Omni v0.34.0 (generated 2026-12-07 16:32:43)
 
 ## Summary
 
@@ -310,16 +310,33 @@ that configuration.
 
 | Par. | Model | Task | Resolution | Devices | Avg baseline (MB) | Avg peak (MB) | Avg delta (MB) | Total delta (MB) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TP1 | base | Multi-image edit | 1024x1024 | 1 | 3174 | 65468 | 62294 | 62294 |
+| TP2 | base | Multi-image edit | 1024x1024 | 2 | 3029 | 52884 | 49855 | 99710 |
+| SP2 | base | Multi-image edit | 1024x1024 | 2 | 4604 | 65494 | 60889 | 121778 |
+| SP4 | base | Multi-image edit | 1024x1024 | 4 | 19432 | 65494 | 46062 | 184249 |
 | TP1 | base | Text-to-image | 1024x1024 | 1 | 3174 | 40716 | 37542 | 37542 |
+| TP1 | base | Text-to-image | 1536x1536 | 1 | 3540 | 48005 | 44465 | 44465 |
 | TP1 | base | Text-to-image | 2048x2048 | 1 | 3175 | 57819 | 54644 | 54644 |
 | TP2 | base | Text-to-image | 1024x1024 | 2 | 8520 | 34084 | 25564 | 51127 |
+| TP2 | base | Text-to-image | 1536x1536 | 2 | 8306 | 41536 | 33229 | 66458 |
 | TP2 | base | Text-to-image | 2048x2048 | 2 | 8570 | 51465 | 42895 | 85790 |
+| TP2 | base | Text-to-image | 512x512 | 2 | 3028 | 52330 | 49302 | 98603 |
 | SP2 | base | Text-to-image | 1024x1024 | 2 | 4607 | 41159 | 36552 | 73104 |
+| SP2 | base | Text-to-image | 1536x1536 | 2 | 4092 | 48615 | 44522 | 89045 |
 | SP2 | base | Text-to-image | 2048x2048 | 2 | 4607 | 58564 | 53957 | 107914 |
+| SP2 | base | Text-to-image | 512x512 | 2 | 41516 | 65514 | 23998 | 47997 |
 | SP4 | base | Text-to-image | 1024x1024 | 4 | 3309 | 41241 | 37932 | 151727 |
+| SP4 | base | Text-to-image | 1536x1536 | 4 | 3083 | 48592 | 45510 | 182038 |
 | SP4 | base | Text-to-image | 2048x2048 | 4 | 5165 | 59576 | 54411 | 217644 |
-
-> No Turbo memory evidence yet; collect it with `scripts/collect_evidence.sh` using `MODEL=$TURBO_MODEL MODEL_NAME=Qwen/Qwen-Image-2.1-Turbo STEPS=8 ...`.
+| SP4 | base | Text-to-image | 512x512 | 4 | 4331 | 65517 | 61186 | 244746 |
+| TP1 | turbo | Multi-image edit | 1024x1024 | 1 | 3174 | 65478 | 62304 | 62304 |
+| TP2 | turbo | Multi-image edit | 1024x1024 | 2 | 8553 | 52884 | 44330 | 88661 |
+| SP2 | turbo | Multi-image edit | 1024x1024 | 2 | 29216 | 65513 | 36298 | 72595 |
+| SP4 | turbo | Multi-image edit | 1024x1024 | 4 | 4332 | 64942 | 60610 | 242440 |
+| TP1 | turbo | Text-to-image | 1024x1024 | 1 | 3174 | 65480 | 62306 | 62306 |
+| TP2 | turbo | Text-to-image | 1024x1024 | 2 | 8015 | 34080 | 26066 | 52131 |
+| SP2 | turbo | Text-to-image | 1024x1024 | 2 | 5116 | 41158 | 36042 | 72085 |
+| SP4 | turbo | Text-to-image | 1024x1024 | 4 | 4588 | 41240 | 36652 | 146608 |
 
 ### Detail (all completed cells)
 

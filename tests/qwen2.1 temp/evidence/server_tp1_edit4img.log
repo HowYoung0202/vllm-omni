@@ -1,0 +1,462 @@
+[W1207 14:42:14.988213266 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+[npu] contiguous KV patch not applied: No module named 'vllm_ascend.worker.v1'
+The kv-cache-dtype 'fp8' already exists and will be overwritten by handler <class 'vllm_ascend.core.kv_cache_dtype_handlers.Fp8AscendHandler'>.
+[0;36m(MainProcess pid=805370)[0;0m [32mINFO[0m [90m12-07 14:42:30[0m [90m[serve.py:369][0m Detected diffusion model: /root/.cache/huggingface/hub/models--Qwen--Qwen-Image-2.1/snapshots/b3179ad355be050328e483a9dfdd9e60cd62adfa
+[0;36m(MainProcess pid=805370)[0;0m [32mINFO[0m [90m12-07 14:42:30[0m [90m[logo.py:52][0m        [97m█     █     █▄   ▄█[0m    [34m   ▄▀▀[38;5;208m▀▀▄ [0m[97m█▄   ▄█ █▄    █ ▀█▀ [0m
+[0;36m(MainProcess pid=805370)[0;0m [32mINFO[0m [90m12-07 14:42:30[0m [90m[logo.py:52][0m  [38;5;208m▄▄[0m [34m▄█[0m [97m█     █     █ ▀▄▀ █[0m[97m  ▄▄▄ [0m[34m █    [38;5;208m█ [0m[97m█ ▀▄▀ █ █ ▀▄  █  █  [0m
+[0;36m(MainProcess pid=805370)[0;0m [32mINFO[0m [90m12-07 14:42:30[0m [90m[logo.py:52][0m   [38;5;208m█[0m[34m▄█▀[0m [97m█     █     █     █[0m[97m      [0m[34m █    [38;5;208m█ [0m[97m█     █ █   ▀▄█  █  [0m
+[0;36m(MainProcess pid=805370)[0;0m [32mINFO[0m [90m12-07 14:42:30[0m [90m[logo.py:52][0m    [34m▀▀[0m  [97m▀▀▀▀▀ ▀▀▀▀▀ ▀     ▀[0m      [35m  ▀▀▀▀  [0m[97m▀     ▀ ▀     ▀ ▀▀▀ [0m
+[0;36m(MainProcess pid=805370)[0;0m [32mINFO[0m [90m12-07 14:42:30[0m [90m[logo.py:52][0m 
+[0;36m(APIServer pid=805370)[0;0m [32mINFO[0m [90m12-07 14:42:30[0m [90m[startup.py:38][0m vLLM server version 0.34.0, serving model /root/.cache/huggingface/hub/models--Qwen--Qwen-Image-2.1/snapshots/b3179ad355be050328e483a9dfdd9e60cd62adfa
+[0;36m(APIServer pid=805370)[0;0m [32mINFO[0m [90m12-07 14:42:30[0m [90m[startup.py:96][0m non-default args: {'model_tag': '/root/.cache/huggingface/hub/models--Qwen--Qwen-Image-2.1/snapshots/b3179ad355be050328e483a9dfdd9e60cd62adfa', 'host': '127.0.0.1', 'port': 18091, 'model': '/root/.cache/huggingface/hub/models--Qwen--Qwen-Image-2.1/snapshots/b3179ad355be050328e483a9dfdd9e60cd62adfa', 'trust_remote_code': True, 'enforce_eager': True, 'served_model_name': ['Qwen/Qwen-Image-2.1']}
+[0;36m(APIServer pid=805370)[0;0m [32mINFO[0m [90m12-07 14:42:30[0m [90m[omni_base.py:217][0m [AsyncOmni] Initializing with model /root/.cache/huggingface/hub/models--Qwen--Qwen-Image-2.1/snapshots/b3179ad355be050328e483a9dfdd9e60cd62adfa
+[0;36m(APIServer pid=805370)[0;0m [32mINFO[0m [90m12-07 14:42:30[0m [90m[omni_engine_base.py:206][0m [OmniEngine] Initializing with model /root/.cache/huggingface/hub/models--Qwen--Qwen-Image-2.1/snapshots/b3179ad355be050328e483a9dfdd9e60cd62adfa
+[0;36m(APIServer pid=805370)[0;0m [33mWARNING[0m [90m12-07 14:42:30[0m [90m[ring_globals.py:92][0m FlashInfer ring kernels are unavailable. Reason: No module named 'flashinfer'
+[0;36m(APIServer pid=805370)[0;0m [32mINFO[0m [90m12-07 14:42:31[0m [90m[config_factory.py:697][0m Resolved generic diffusion final_output_type='image' for model_class_name='QwenImage21Pipeline'.
+[0;36m(APIServer pid=805370)[0;0m [32mINFO[0m [90m12-07 14:42:31[0m [90m[omni_engine_base.py:368][0m [OmniEngine] Launching Orchestrator thread with 1 stages
+[0;36m(APIServer pid=805370)[0;0m [32mINFO[0m [90m12-07 14:42:31[0m [90m[stage_utils.py:178][0m Stage 0 logical-to-physical device mapping: 0->4
+[0;36m(APIServer pid=805370)[0;0m [32mINFO[0m [90m12-07 14:42:32[0m [90m[kernel.py:517][0m Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['native'])
+[0;36m(APIServer pid=805370)[0;0m [33mWARNING[0m [90m12-07 14:42:32[0m [90m[platform.py:634][0m Model config is missing. Skipping Ascend-specific config updates.
+[0;36m(APIServer pid=805370)[0;0m [32mINFO[0m [90m12-07 14:42:32[0m [90m[compilation.py:393][0m Enabled custom fusions: norm_quant, act_quant
+[0;36m(APIServer pid=805370)[0;0m [32mINFO[0m [90m12-07 14:42:32[0m [90m[diffusion_worker.py:600][0m Final IR op priority after setting vLLM-Omni overrides: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['native'])
+[0;36m(APIServer pid=805370)[0;0m [33mWARNING[0m [90m12-07 14:42:33[0m [90m[patch_triton.py:69][0m NPU Triton causal_conv1d_update is unavailable (cannot import name 'causal_conv1d_update_npu' from 'vllm_ascend.ops.triton.mamba.causal_conv1d' (/vllm-workspace/vllm-ascend/vllm_ascend/ops/triton/mamba/causal_conv1d.py)); falling back to the PyTorch implementation, which syncs per request and therefore stalls ACL graph capture at decode-FULL.
+[0;36m(APIServer pid=805370)[0;0m [32mINFO[0m [90m12-07 14:42:34[0m [90m[ascend_config.py:343][0m Dynamic EPLB is False
+[0;36m(APIServer pid=805370)[0;0m [32mINFO[0m [90m12-07 14:42:34[0m [90m[ascend_config.py:344][0m The number of redundant experts is 0
+[0;36m(APIServer pid=805370)[0;0m [32mINFO[0m [90m12-07 14:42:34[0m [90m[ascend_config.py:860][0m FlashComm1 is disabled. Using flashinfer_all2allv as the all2all backend.
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[0;36m(APIServer pid=805370)[0;0m [32mINFO[0m [90m12-07 14:42:34[0m [90m[diffusion_worker.py:617][0m Worker 0: Initialized device and distributed environment.
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[0;36m(APIServer pid=805370)[0;0m [32mINFO[0m [90m12-07 14:42:34[0m [90m[parallel_state.py:759][0m Building SP subgroups from explicit sp_group_ranks (sp_size=1, ulysses=1, ring=1, use_ulysses_low=True).
+[0;36m(APIServer pid=805370)[0;0m [32mINFO[0m [90m12-07 14:42:34[0m [90m[parallel_state.py:801][0m SP group details for rank 0: sp_group=[0], ulysses_group=[0], ring_group=[0]
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[rank0]:[W1207 14:42:35.451868842 NPUCachingAllocator.cpp:204] Warning: The current CANN and HDK(driver) versions require processing for 32 padding size, with memory allocation. (function operator())
+Loading weights:   0%|          | 0/750 [00:00<?, ?it/s]Loading weights:   0%|          | 2/750 [00:00<01:56,  6.45it/s]Loading weights:  15%|█▌        | 114/750 [00:00<00:01, 350.87it/s]Loading weights:  24%|██▎       | 178/750 [00:00<00:01, 439.43it/s]Loading weights:  32%|███▏      | 242/750 [00:00<00:01, 490.84it/s]Loading weights:  42%|████▏     | 312/750 [00:00<00:00, 540.66it/s]Loading weights:  50%|█████     | 375/750 [00:00<00:00, 558.15it/s]Loading weights:  73%|███████▎  | 547/750 [00:00<00:00, 897.41it/s]Loading weights: 100%|██████████| 750/750 [00:00<00:00, 757.86it/s]
+[0;36m(DiffusionWorker pid=805370)[0;0m [32mINFO[0m [90m12-07 14:42:39[0m [90m[selector.py:93][0m Resolved diffusion attention backend 'FLASH_ATTN' for role='self' via platform default
+Multi-thread loading shards:   0% Completed | 0/2 [00:00<?, ?it/s]
+Multi-thread loading shards:  50% Completed | 1/2 [00:00<00:00,  1.89it/s]
+Multi-thread loading shards: 100% Completed | 2/2 [00:01<00:00,  1.08s/it]
+Multi-thread loading shards: 100% Completed | 2/2 [00:01<00:00,  1.00it/s]
+
+E1207 14:42:46.589928 805370 ../torch_npu/csrc/core/npu/NPUCachingAllocator.cpp:1380] [rank:0] NPU out of memory. Tried to allocate 130.00 MiB (NPU 0; 61.27 GiB total capacity; 30.21 GiB already allocated; 30.21 GiB current active; 143.68 MiB free; 30.25 GiB reserved in total by PyTorch).If reserved memory is >> allocated memory try setting max_split_size_mb to avoid fragmentation.
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m [StageRuntime] Stage initialization failed; shutting down 0 initialized client(s)
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m Traceback (most recent call last):
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m   File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 337, in initialize
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m     initialized_clients = self._initialize_stage_replicas(stage_plans, self._stage_init_timeout)
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m   File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 1127, in _initialize_stage_replicas
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m     raise primary_exc
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m   File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 1088, in _init_group
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m     client = self._initialize_replica(
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m              ^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m   File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 1317, in _initialize_replica
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m     return self._initialize_local_diffusion_replica(plan, stage_init_timeout)
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m   File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 1438, in _initialize_local_diffusion_replica
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m     client, resources = launch_diffusion_stage_replica(
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m   File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_engine_startup.py", line 1627, in launch_diffusion_stage_replica
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m     client = initialize_diffusion_stage(
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m   File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_init_utils.py", line 2164, in initialize_diffusion_stage
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m     return create_diffusion_client(model, od_config, metadata, stage_init_timeout, use_inline)
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/stage_diffusion_client.py", line 59, in create_diffusion_client
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m     return InlineStageDiffusionClient(model, od_config, metadata)
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/inline_stage_diffusion_client.py", line 71, in __init__
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m     self._engine = DiffusionEngine.make_engine(self.od_config)
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/diffusion_engine.py", line 1555, in make_engine
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m     engine = engine_class(config, scheduler=scheduler)
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/diffusion_engine.py", line 326, in __init__
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m     self._init_executor(od_config)
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/diffusion_engine.py", line 425, in _init_executor
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m     self.executor = executor_class(od_config)
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/executor/abstract.py", line 84, in __init__
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m     self._init_executor()
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/executor/uniproc_executor.py", line 67, in _init_executor
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m     self.driver_worker = WorkerWrapperBase(
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m                          ^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_worker.py", line 2478, in __init__
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m     worker = worker_class(**worker_init_kwargs)
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_worker.py", line 530, in __init__
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m     self.load_model(load_format=self.od_config.diffusion_load_format)
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_worker.py", line 849, in load_model
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m     self.model_runner.load_model(
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_model_runner.py", line 437, in load_model
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m     self.pipeline = model_loader.load_model(
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m                     ^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/model_loader/diffusers_loader.py", line 932, in load_model
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m     self.load_weights(model)
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/model_loader/diffusers_loader.py", line 1221, in load_weights
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m     loaded_weights = model.load_weights(weights)
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/pipeline_qwen_image_21.py", line 1685, in load_weights
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m     return loader.load_weights(weights)
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m   File "/vllm-workspace/vllm/vllm/model_executor/model_loader/reload/torchao_decorator.py", line 52, in patched_model_load_weights
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m     return original_load_weights(self, *args, **kwargs)
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m   File "/vllm-workspace/vllm/vllm/model_executor/models/utils.py", line 487, in load_weights
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m     return set(self._load_module("", self.module, weights))
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m   File "/vllm-workspace/vllm/vllm/model_executor/models/utils.py", line 424, in _load_module
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m     yield from self._load_module(
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m   File "/vllm-workspace/vllm/vllm/model_executor/models/utils.py", line 402, in _load_module
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m     loaded_params = module_load_weights(weights)
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/qwen_image_21_transformer.py", line 1752, in load_weights
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m     weight.data = torch_npu.npu_format_cast(weight.data, 29)
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/_ops.py", line 1209, in __call__
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m     return self._op(*args, **kwargs)
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[stage_runtime.py:350][0m torch.OutOfMemoryError: NPU out of memory. Tried to allocate 130.00 MiB (NPU 0; 61.27 GiB total capacity; 30.21 GiB already allocated; 30.21 GiB current active; 143.68 MiB free; 30.25 GiB reserved in total by PyTorch).If reserved memory is >> allocated memory try setting max_split_size_mb to avoid fragmentation.
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m [OmniEngine] Orchestrator thread crashed
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m Traceback (most recent call last):
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/engine/omni_engine_base.py", line 554, in _bootstrap_orchestrator
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m     loop.run_until_complete(_run_orchestrator())
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m   File "/usr/local/python3.12.13/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m     return future.result()
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m            ^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/engine/omni_engine_base.py", line 520, in _run_orchestrator
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m     self._initialize_stages(stage_init_timeout)
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/engine/omni_engine_base.py", line 462, in _initialize_stages
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m     self._runtime.initialize()
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 356, in initialize
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m     raise exc
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 337, in initialize
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m     initialized_clients = self._initialize_stage_replicas(stage_plans, self._stage_init_timeout)
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 1127, in _initialize_stage_replicas
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m     raise primary_exc
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 1088, in _init_group
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m     client = self._initialize_replica(
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m              ^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 1317, in _initialize_replica
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m     return self._initialize_local_diffusion_replica(plan, stage_init_timeout)
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 1438, in _initialize_local_diffusion_replica
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m     client, resources = launch_diffusion_stage_replica(
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_engine_startup.py", line 1627, in launch_diffusion_stage_replica
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m     client = initialize_diffusion_stage(
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_init_utils.py", line 2164, in initialize_diffusion_stage
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m     return create_diffusion_client(model, od_config, metadata, stage_init_timeout, use_inline)
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/stage_diffusion_client.py", line 59, in create_diffusion_client
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m     return InlineStageDiffusionClient(model, od_config, metadata)
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/inline_stage_diffusion_client.py", line 71, in __init__
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m     self._engine = DiffusionEngine.make_engine(self.od_config)
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/diffusion_engine.py", line 1555, in make_engine
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m     engine = engine_class(config, scheduler=scheduler)
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/diffusion_engine.py", line 326, in __init__
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m     self._init_executor(od_config)
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/diffusion_engine.py", line 425, in _init_executor
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m     self.executor = executor_class(od_config)
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/executor/abstract.py", line 84, in __init__
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m     self._init_executor()
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/executor/uniproc_executor.py", line 67, in _init_executor
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m     self.driver_worker = WorkerWrapperBase(
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m                          ^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_worker.py", line 2478, in __init__
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m     worker = worker_class(**worker_init_kwargs)
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_worker.py", line 530, in __init__
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m     self.load_model(load_format=self.od_config.diffusion_load_format)
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_worker.py", line 849, in load_model
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m     self.model_runner.load_model(
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_model_runner.py", line 437, in load_model
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m     self.pipeline = model_loader.load_model(
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m                     ^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/model_loader/diffusers_loader.py", line 932, in load_model
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m     self.load_weights(model)
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/model_loader/diffusers_loader.py", line 1221, in load_weights
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m     loaded_weights = model.load_weights(weights)
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/pipeline_qwen_image_21.py", line 1685, in load_weights
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m     return loader.load_weights(weights)
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm/vllm/model_executor/model_loader/reload/torchao_decorator.py", line 52, in patched_model_load_weights
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m     return original_load_weights(self, *args, **kwargs)
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm/vllm/model_executor/models/utils.py", line 487, in load_weights
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m     return set(self._load_module("", self.module, weights))
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm/vllm/model_executor/models/utils.py", line 424, in _load_module
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m     yield from self._load_module(
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm/vllm/model_executor/models/utils.py", line 402, in _load_module
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m     loaded_params = module_load_weights(weights)
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/qwen_image_21_transformer.py", line 1752, in load_weights
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m     weight.data = torch_npu.npu_format_cast(weight.data, 29)
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/_ops.py", line 1209, in __call__
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m     return self._op(*args, **kwargs)
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker pid=805370)[0;0m [31mERROR[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:560][0m torch.OutOfMemoryError: NPU out of memory. Tried to allocate 130.00 MiB (NPU 0; 61.27 GiB total capacity; 30.21 GiB already allocated; 30.21 GiB current active; 143.68 MiB free; 30.25 GiB reserved in total by PyTorch).If reserved memory is >> allocated memory try setting max_split_size_mb to avoid fragmentation.
+[0;36m(DiffusionWorker pid=805370)[0;0m [32mINFO[0m [90m12-07 14:42:48[0m [90m[omni_engine_base.py:992][0m [OmniEngine] Shutting down Orchestrator
+Exception in thread orchestrator:
+Traceback (most recent call last):
+  File "/usr/local/python3.12.13/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "/usr/local/python3.12.13/lib/python3.12/threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+  File "/vllm-workspace/vllm-omni/vllm_omni/engine/omni_engine_base.py", line 554, in _bootstrap_orchestrator
+    loop.run_until_complete(_run_orchestrator())
+  File "/usr/local/python3.12.13/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/vllm_omni/engine/omni_engine_base.py", line 520, in _run_orchestrator
+    self._initialize_stages(stage_init_timeout)
+  File "/vllm-workspace/vllm-omni/vllm_omni/engine/omni_engine_base.py", line 462, in _initialize_stages
+    self._runtime.initialize()
+  File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 356, in initialize
+    raise exc
+  File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 337, in initialize
+    initialized_clients = self._initialize_stage_replicas(stage_plans, self._stage_init_timeout)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 1127, in _initialize_stage_replicas
+    raise primary_exc
+  File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 1088, in _init_group
+    client = self._initialize_replica(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 1317, in _initialize_replica
+    return self._initialize_local_diffusion_replica(plan, stage_init_timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 1438, in _initialize_local_diffusion_replica
+    client, resources = launch_diffusion_stage_replica(
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_engine_startup.py", line 1627, in launch_diffusion_stage_replica
+    client = initialize_diffusion_stage(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_init_utils.py", line 2164, in initialize_diffusion_stage
+    return create_diffusion_client(model, od_config, metadata, stage_init_timeout, use_inline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/stage_diffusion_client.py", line 59, in create_diffusion_client
+    return InlineStageDiffusionClient(model, od_config, metadata)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/inline_stage_diffusion_client.py", line 71, in __init__
+    self._engine = DiffusionEngine.make_engine(self.od_config)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/diffusion_engine.py", line 1555, in make_engine
+    engine = engine_class(config, scheduler=scheduler)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/diffusion_engine.py", line 326, in __init__
+    self._init_executor(od_config)
+  File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/diffusion_engine.py", line 425, in _init_executor
+    self.executor = executor_class(od_config)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/executor/abstract.py", line 84, in __init__
+    self._init_executor()
+  File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/executor/uniproc_executor.py", line 67, in _init_executor
+    self.driver_worker = WorkerWrapperBase(
+                         ^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_worker.py", line 2478, in __init__
+    worker = worker_class(**worker_init_kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_worker.py", line 530, in __init__
+    self.load_model(load_format=self.od_config.diffusion_load_format)
+  File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_worker.py", line 849, in load_model
+    self.model_runner.load_model(
+  File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_model_runner.py", line 437, in load_model
+    self.pipeline = model_loader.load_model(
+                    ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/model_loader/diffusers_loader.py", line 932, in load_model
+    self.load_weights(model)
+  File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/model_loader/diffusers_loader.py", line 1221, in load_weights
+    loaded_weights = model.load_weights(weights)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/pipeline_qwen_image_21.py", line 1685, in load_weights
+    return loader.load_weights(weights)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm/vllm/model_executor/model_loader/reload/torchao_decorator.py", line 52, in patched_model_load_weights
+    return original_load_weights(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm/vllm/model_executor/models/utils.py", line 487, in load_weights
+    return set(self._load_module("", self.module, weights))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm/vllm/model_executor/models/utils.py", line 424, in _load_module
+    yield from self._load_module(
+  File "/vllm-workspace/vllm/vllm/model_executor/models/utils.py", line 402, in _load_module
+    loaded_params = module_load_weights(weights)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/qwen_image_21_transformer.py", line 1752, in load_weights
+    weight.data = torch_npu.npu_format_cast(weight.data, 29)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/_ops.py", line 1209, in __call__
+    return self._op(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: NPU out of memory. Tried to allocate 130.00 MiB (NPU 0; 61.27 GiB total capacity; 30.21 GiB already allocated; 30.21 GiB current active; 143.68 MiB free; 30.25 GiB reserved in total by PyTorch).If reserved memory is >> allocated memory try setting max_split_size_mb to avoid fragmentation.
+[rank0]: Traceback (most recent call last):
+[rank0]:   File "/usr/local/python3.12.13/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+[rank0]:     self.run()
+[rank0]:   File "/usr/local/python3.12.13/lib/python3.12/threading.py", line 1012, in run
+[rank0]:     self._target(*self._args, **self._kwargs)
+[rank0]:   File "/vllm-workspace/vllm-omni/vllm_omni/engine/omni_engine_base.py", line 554, in _bootstrap_orchestrator
+[rank0]:     loop.run_until_complete(_run_orchestrator())
+[rank0]:   File "/usr/local/python3.12.13/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+[rank0]:     return future.result()
+[rank0]:            ^^^^^^^^^^^^^^^
+[rank0]:   File "/vllm-workspace/vllm-omni/vllm_omni/engine/omni_engine_base.py", line 520, in _run_orchestrator
+[rank0]:     self._initialize_stages(stage_init_timeout)
+[rank0]:   File "/vllm-workspace/vllm-omni/vllm_omni/engine/omni_engine_base.py", line 462, in _initialize_stages
+[rank0]:     self._runtime.initialize()
+[rank0]:   File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 356, in initialize
+[rank0]:     raise exc
+[rank0]:   File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 337, in initialize
+[rank0]:     initialized_clients = self._initialize_stage_replicas(stage_plans, self._stage_init_timeout)
+[rank0]:                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 1127, in _initialize_stage_replicas
+[rank0]:     raise primary_exc
+[rank0]:   File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 1088, in _init_group
+[rank0]:     client = self._initialize_replica(
+[rank0]:              ^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 1317, in _initialize_replica
+[rank0]:     return self._initialize_local_diffusion_replica(plan, stage_init_timeout)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 1438, in _initialize_local_diffusion_replica
+[rank0]:     client, resources = launch_diffusion_stage_replica(
+[rank0]:                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_engine_startup.py", line 1627, in launch_diffusion_stage_replica
+[rank0]:     client = initialize_diffusion_stage(
+[rank0]:              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_init_utils.py", line 2164, in initialize_diffusion_stage
+[rank0]:     return create_diffusion_client(model, od_config, metadata, stage_init_timeout, use_inline)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/stage_diffusion_client.py", line 59, in create_diffusion_client
+[rank0]:     return InlineStageDiffusionClient(model, od_config, metadata)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/inline_stage_diffusion_client.py", line 71, in __init__
+[rank0]:     self._engine = DiffusionEngine.make_engine(self.od_config)
+[rank0]:                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/diffusion_engine.py", line 1555, in make_engine
+[rank0]:     engine = engine_class(config, scheduler=scheduler)
+[rank0]:              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/diffusion_engine.py", line 326, in __init__
+[rank0]:     self._init_executor(od_config)
+[rank0]:   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/diffusion_engine.py", line 425, in _init_executor
+[rank0]:     self.executor = executor_class(od_config)
+[rank0]:                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/executor/abstract.py", line 84, in __init__
+[rank0]:     self._init_executor()
+[rank0]:   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/executor/uniproc_executor.py", line 67, in _init_executor
+[rank0]:     self.driver_worker = WorkerWrapperBase(
+[rank0]:                          ^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_worker.py", line 2478, in __init__
+[rank0]:     worker = worker_class(**worker_init_kwargs)
+[rank0]:              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_worker.py", line 530, in __init__
+[rank0]:     self.load_model(load_format=self.od_config.diffusion_load_format)
+[rank0]:   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_worker.py", line 849, in load_model
+[rank0]:     self.model_runner.load_model(
+[rank0]:   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_model_runner.py", line 437, in load_model
+[rank0]:     self.pipeline = model_loader.load_model(
+[rank0]:                     ^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/model_loader/diffusers_loader.py", line 932, in load_model
+[rank0]:     self.load_weights(model)
+[rank0]:   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/model_loader/diffusers_loader.py", line 1221, in load_weights
+[rank0]:     loaded_weights = model.load_weights(weights)
+[rank0]:                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/pipeline_qwen_image_21.py", line 1685, in load_weights
+[rank0]:     return loader.load_weights(weights)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/vllm-workspace/vllm/vllm/model_executor/model_loader/reload/torchao_decorator.py", line 52, in patched_model_load_weights
+[rank0]:     return original_load_weights(self, *args, **kwargs)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/vllm-workspace/vllm/vllm/model_executor/models/utils.py", line 487, in load_weights
+[rank0]:     return set(self._load_module("", self.module, weights))
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/vllm-workspace/vllm/vllm/model_executor/models/utils.py", line 424, in _load_module
+[rank0]:     yield from self._load_module(
+[rank0]:   File "/vllm-workspace/vllm/vllm/model_executor/models/utils.py", line 402, in _load_module
+[rank0]:     loaded_params = module_load_weights(weights)
+[rank0]:                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/qwen_image_21_transformer.py", line 1752, in load_weights
+[rank0]:     weight.data = torch_npu.npu_format_cast(weight.data, 29)
+[rank0]:                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/_ops.py", line 1209, in __call__
+[rank0]:     return self._op(*args, **kwargs)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]: torch.OutOfMemoryError: NPU out of memory. Tried to allocate 130.00 MiB (NPU 0; 61.27 GiB total capacity; 30.21 GiB already allocated; 30.21 GiB current active; 143.68 MiB free; 30.25 GiB reserved in total by PyTorch).If reserved memory is >> allocated memory try setting max_split_size_mb to avoid fragmentation.
+
+[rank0]: The above exception was the direct cause of the following exception:
+
+[rank0]: Traceback (most recent call last):
+[rank0]:   File "<frozen runpy>", line 198, in _run_module_as_main
+[rank0]:   File "<frozen runpy>", line 88, in _run_code
+[rank0]:   File "/vllm-workspace/vllm-omni/vllm_omni/entrypoints/cli/main.py", line 83, in <module>
+[rank0]:     main()
+[rank0]:   File "/vllm-workspace/vllm-omni/vllm_omni/entrypoints/cli/main.py", line 77, in main
+[rank0]:     args.dispatch_function(args)
+[rank0]:   File "/vllm-workspace/vllm-omni/vllm_omni/entrypoints/cli/serve.py", line 203, in cmd
+[rank0]:     uvloop.run(omni_run_server(args))
+[rank0]:   File "/usr/local/python3.12.13/lib/python3.12/site-packages/uvloop/__init__.py", line 96, in run
+[rank0]:     return __asyncio.run(
+[rank0]:            ^^^^^^^^^^^^^^
+[rank0]:   File "/usr/local/python3.12.13/lib/python3.12/asyncio/runners.py", line 195, in run
+[rank0]:     return runner.run(main)
+[rank0]:            ^^^^^^^^^^^^^^^^
+[rank0]:   File "/usr/local/python3.12.13/lib/python3.12/asyncio/runners.py", line 118, in run
+[rank0]:     return self._loop.run_until_complete(task)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "uvloop/loop.pyx", line 1515, in uvloop.loop.Loop.run_until_complete
+[rank0]:   File "/usr/local/python3.12.13/lib/python3.12/site-packages/uvloop/__init__.py", line 48, in wrapper
+[rank0]:     return await main
+[rank0]:            ^^^^^^^^^^
+[rank0]:   File "/vllm-workspace/vllm-omni/vllm_omni/entrypoints/openai/api_server.py", line 287, in omni_run_server
+[rank0]:     await omni_run_server_worker(listen_address, sock, args, **uvicorn_kwargs)
+[rank0]:   File "/vllm-workspace/vllm-omni/vllm_omni/entrypoints/openai/api_server.py", line 416, in omni_run_server_worker
+[rank0]:     build_async_omni(
+[rank0]:   File "/usr/local/python3.12.13/lib/python3.12/contextlib.py", line 210, in __aenter__
+[rank0]:     return await anext(self.gen)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/vllm-workspace/vllm-omni/vllm_omni/entrypoints/openai/api_server.py", line 672, in build_async_omni
+[rank0]:     async with build_async_omni_from_stage_config(
+[rank0]:                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/usr/local/python3.12.13/lib/python3.12/contextlib.py", line 210, in __aenter__
+[rank0]:     return await anext(self.gen)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/vllm-workspace/vllm-omni/vllm_omni/entrypoints/openai/api_server.py", line 782, in build_async_omni_from_stage_config
+[rank0]:     async_omni = AsyncOmni(model=model, **kwargs)
+[rank0]:                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/vllm-workspace/vllm-omni/vllm_omni/entrypoints/async_omni.py", line 114, in __init__
+[rank0]:     AsyncOmniBase.__init__(self, *args, model=model, **kwargs)
+[rank0]:   File "/vllm-workspace/vllm-omni/vllm_omni/entrypoints/async_omni_base.py", line 121, in __init__
+[rank0]:     OmniBase.__init__(self, model=model, **kwargs)
+[rank0]:   File "/vllm-workspace/vllm-omni/vllm_omni/entrypoints/omni_base.py", line 224, in __init__
+[rank0]:     self.engine = self._create_engine(
+[rank0]:                   ^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/vllm-workspace/vllm-omni/vllm_omni/entrypoints/async_omni.py", line 110, in _create_engine
+[rank0]:     return AsyncOmniEngine(**engine_kwargs)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/vllm-workspace/vllm-omni/vllm_omni/engine/omni_engine_base.py", line 384, in __init__
+[rank0]:     self._wait_for_orchestrator_init(startup_future, startup_timeout)
+[rank0]:   File "/vllm-workspace/vllm-omni/vllm_omni/engine/omni_engine_base.py", line 618, in _wait_for_orchestrator_init
+[rank0]:     self.orchestrator_loop = startup_future.result(timeout=min(remaining, _STARTUP_POLL_INTERVAL_S))
+[rank0]:                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/usr/local/python3.12.13/lib/python3.12/concurrent/futures/_base.py", line 456, in result
+[rank0]:     return self.__get_result()
+[rank0]:            ^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/usr/local/python3.12.13/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+[rank0]:     raise self._exception
+[rank0]: RuntimeError: Orchestrator initialization failed: NPU out of memory. Tried to allocate 130.00 MiB (NPU 0; 61.27 GiB total capacity; 30.21 GiB already allocated; 30.21 GiB current active; 143.68 MiB free; 30.25 GiB reserved in total by PyTorch).If reserved memory is >> allocated memory try setting max_split_size_mb to avoid fragmentation.
+[ERROR] 2026-12-07-14:42:48 (PID:805370, Device:0, RankID:-1) ERR99999 UNKNOWN applicaiton exception

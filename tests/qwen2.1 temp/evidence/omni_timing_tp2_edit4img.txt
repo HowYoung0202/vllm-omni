@@ -1,0 +1,1 @@
+[0;36m(APIServer pid=817626)[0;0m [32mINFO[0m [90m12-07 15:13:33[0m [90m[stats.py:957][0m [OmniTiming] req=img_gen-bc129fc34f585462-90f6f5b6 total=1.36s engine=1.36s stages=[0:1.36s]

@@ -1,0 +1,915 @@
+[W1207 16:15:15.579345539 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+[npu] contiguous KV patch not applied: No module named 'vllm_ascend.worker.v1'
+The kv-cache-dtype 'fp8' already exists and will be overwritten by handler <class 'vllm_ascend.core.kv_cache_dtype_handlers.Fp8AscendHandler'>.
+[0;36m(MainProcess pid=856456)[0;0m [32mINFO[0m [90m12-07 16:15:31[0m [90m[serve.py:369][0m Detected diffusion model: /root/.cache/huggingface/hub/models--Qwen--Qwen-Image-2.1/snapshots/b3179ad355be050328e483a9dfdd9e60cd62adfa
+[0;36m(MainProcess pid=856456)[0;0m [32mINFO[0m [90m12-07 16:15:31[0m [90m[logo.py:52][0m        [97m█     █     █▄   ▄█[0m    [34m   ▄▀▀[38;5;208m▀▀▄ [0m[97m█▄   ▄█ █▄    █ ▀█▀ [0m
+[0;36m(MainProcess pid=856456)[0;0m [32mINFO[0m [90m12-07 16:15:31[0m [90m[logo.py:52][0m  [38;5;208m▄▄[0m [34m▄█[0m [97m█     █     █ ▀▄▀ █[0m[97m  ▄▄▄ [0m[34m █    [38;5;208m█ [0m[97m█ ▀▄▀ █ █ ▀▄  █  █  [0m
+[0;36m(MainProcess pid=856456)[0;0m [32mINFO[0m [90m12-07 16:15:31[0m [90m[logo.py:52][0m   [38;5;208m█[0m[34m▄█▀[0m [97m█     █     █     █[0m[97m      [0m[34m █    [38;5;208m█ [0m[97m█     █ █   ▀▄█  █  [0m
+[0;36m(MainProcess pid=856456)[0;0m [32mINFO[0m [90m12-07 16:15:31[0m [90m[logo.py:52][0m    [34m▀▀[0m  [97m▀▀▀▀▀ ▀▀▀▀▀ ▀     ▀[0m      [35m  ▀▀▀▀  [0m[97m▀     ▀ ▀     ▀ ▀▀▀ [0m
+[0;36m(MainProcess pid=856456)[0;0m [32mINFO[0m [90m12-07 16:15:31[0m [90m[logo.py:52][0m 
+[0;36m(APIServer pid=856456)[0;0m [32mINFO[0m [90m12-07 16:15:31[0m [90m[startup.py:38][0m vLLM server version 0.34.0, serving model /root/.cache/huggingface/hub/models--Qwen--Qwen-Image-2.1/snapshots/b3179ad355be050328e483a9dfdd9e60cd62adfa
+[0;36m(APIServer pid=856456)[0;0m [32mINFO[0m [90m12-07 16:15:31[0m [90m[startup.py:96][0m non-default args: {'model_tag': '/root/.cache/huggingface/hub/models--Qwen--Qwen-Image-2.1/snapshots/b3179ad355be050328e483a9dfdd9e60cd62adfa', 'host': '127.0.0.1', 'port': 18092, 'model': '/root/.cache/huggingface/hub/models--Qwen--Qwen-Image-2.1/snapshots/b3179ad355be050328e483a9dfdd9e60cd62adfa', 'trust_remote_code': True, 'enforce_eager': True, 'served_model_name': ['Qwen/Qwen-Image-2.1'], 'tensor_parallel_size': 2}
+[0;36m(APIServer pid=856456)[0;0m [32mINFO[0m [90m12-07 16:15:31[0m [90m[omni_base.py:217][0m [AsyncOmni] Initializing with model /root/.cache/huggingface/hub/models--Qwen--Qwen-Image-2.1/snapshots/b3179ad355be050328e483a9dfdd9e60cd62adfa
+[0;36m(APIServer pid=856456)[0;0m [32mINFO[0m [90m12-07 16:15:31[0m [90m[omni_engine_base.py:206][0m [OmniEngine] Initializing with model /root/.cache/huggingface/hub/models--Qwen--Qwen-Image-2.1/snapshots/b3179ad355be050328e483a9dfdd9e60cd62adfa
+[0;36m(APIServer pid=856456)[0;0m [33mWARNING[0m [90m12-07 16:15:31[0m [90m[ring_globals.py:92][0m FlashInfer ring kernels are unavailable. Reason: No module named 'flashinfer'
+[0;36m(APIServer pid=856456)[0;0m [32mINFO[0m [90m12-07 16:15:31[0m [90m[config_factory.py:697][0m Resolved generic diffusion final_output_type='image' for model_class_name='QwenImage21Pipeline'.
+[0;36m(APIServer pid=856456)[0;0m [32mINFO[0m [90m12-07 16:15:31[0m [90m[omni_engine_base.py:368][0m [OmniEngine] Launching Orchestrator thread with 1 stages
+[0;36m(APIServer pid=856456)[0;0m [32mINFO[0m [90m12-07 16:15:31[0m [90m[stage_utils.py:178][0m Stage 0 logical-to-physical device mapping: 0->4, 1->5
+[0;36m(APIServer pid=856456)[0;0m [32mINFO[0m [90m12-07 16:15:32[0m [90m[multiproc_executor.py:381][0m Starting server...
+[W1207 16:15:34.081960026 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+[W1207 16:15:34.082181217 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+[npu] contiguous KV patch not applied: No module named 'vllm_ascend.worker.v1'
+[npu] contiguous KV patch not applied: No module named 'vllm_ascend.worker.v1'
+FlashInfer ring kernels are unavailable. Reason: No module named 'flashinfer'
+FlashInfer ring kernels are unavailable. Reason: No module named 'flashinfer'
+[0;36m(DiffusionWorker pid=856611)[0;0m [32mINFO[0m [90m12-07 16:15:49[0m [90m[__init__.py:113][0m Registered model loader `<class 'vllm_ascend.model_loader.netloader.netloader.ModelNetLoaderElastic'>` with load format `netloader`
+[0;36m(DiffusionWorker pid=856611)[0;0m [32mINFO[0m [90m12-07 16:15:49[0m [90m[__init__.py:113][0m Registered model loader `<class 'vllm_ascend.model_loader.rfork.rfork_loader.RForkModelLoader'>` with load format `rfork`
+[0;36m(DiffusionWorker pid=856612)[0;0m [32mINFO[0m [90m12-07 16:15:49[0m [90m[__init__.py:113][0m Registered model loader `<class 'vllm_ascend.model_loader.netloader.netloader.ModelNetLoaderElastic'>` with load format `netloader`
+[0;36m(DiffusionWorker pid=856612)[0;0m [32mINFO[0m [90m12-07 16:15:49[0m [90m[__init__.py:113][0m Registered model loader `<class 'vllm_ascend.model_loader.rfork.rfork_loader.RForkModelLoader'>` with load format `rfork`
+[0;36m(DiffusionWorker pid=856611)[0;0m [32mINFO[0m [90m12-07 16:15:49[0m [90m[diffusion_worker.py:1787][0m Worker 0 created result MessageQueue
+[0;36m(DiffusionWorker pid=856612)[0;0m [32mINFO[0m [90m12-07 16:15:49[0m [90m[diffusion_worker.py:1787][0m Worker 1 created result MessageQueue
+[0;36m(DiffusionWorker pid=856611)[0;0m [32mINFO[0m [90m12-07 16:15:49[0m [90m[scheduler.py:354][0m Chunked prefill is enabled with max_num_batched_tokens=2048.
+[0;36m(DiffusionWorker pid=856611)[0;0m [32mINFO[0m [90m12-07 16:15:49[0m [90m[kernel.py:517][0m Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['native'])
+[0;36m(DiffusionWorker pid=856611)[0;0m [33mWARNING[0m [90m12-07 16:15:49[0m [90m[platform.py:634][0m Model config is missing. Skipping Ascend-specific config updates.
+[0;36m(DiffusionWorker pid=856611)[0;0m [32mINFO[0m [90m12-07 16:15:49[0m [90m[compilation.py:393][0m Enabled custom fusions: norm_quant, act_quant
+[0;36m(DiffusionWorker pid=856611)[0;0m [32mINFO[0m [90m12-07 16:15:49[0m [90m[diffusion_worker.py:600][0m Final IR op priority after setting vLLM-Omni overrides: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['native'])
+[0;36m(DiffusionWorker pid=856612)[0;0m [32mINFO[0m [90m12-07 16:15:49[0m [90m[scheduler.py:354][0m Chunked prefill is enabled with max_num_batched_tokens=2048.
+[0;36m(DiffusionWorker pid=856612)[0;0m [32mINFO[0m [90m12-07 16:15:49[0m [90m[kernel.py:517][0m Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['native'])
+[0;36m(DiffusionWorker pid=856612)[0;0m [33mWARNING[0m [90m12-07 16:15:49[0m [90m[platform.py:634][0m Model config is missing. Skipping Ascend-specific config updates.
+[0;36m(DiffusionWorker pid=856612)[0;0m [32mINFO[0m [90m12-07 16:15:49[0m [90m[compilation.py:393][0m Enabled custom fusions: norm_quant, act_quant
+[0;36m(DiffusionWorker pid=856612)[0;0m [32mINFO[0m [90m12-07 16:15:49[0m [90m[diffusion_worker.py:600][0m Final IR op priority after setting vLLM-Omni overrides: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['native'])
+[0;36m(DiffusionWorker pid=856611)[0;0m [33mWARNING[0m [90m12-07 16:15:50[0m [90m[patch_triton.py:69][0m NPU Triton causal_conv1d_update is unavailable (cannot import name 'causal_conv1d_update_npu' from 'vllm_ascend.ops.triton.mamba.causal_conv1d' (/vllm-workspace/vllm-ascend/vllm_ascend/ops/triton/mamba/causal_conv1d.py)); falling back to the PyTorch implementation, which syncs per request and therefore stalls ACL graph capture at decode-FULL.
+[0;36m(DiffusionWorker pid=856612)[0;0m [33mWARNING[0m [90m12-07 16:15:51[0m [90m[patch_triton.py:69][0m NPU Triton causal_conv1d_update is unavailable (cannot import name 'causal_conv1d_update_npu' from 'vllm_ascend.ops.triton.mamba.causal_conv1d' (/vllm-workspace/vllm-ascend/vllm_ascend/ops/triton/mamba/causal_conv1d.py)); falling back to the PyTorch implementation, which syncs per request and therefore stalls ACL graph capture at decode-FULL.
+[0;36m(DiffusionWorker pid=856611)[0;0m [32mINFO[0m [90m12-07 16:15:51[0m [90m[ascend_config.py:343][0m Dynamic EPLB is False
+[0;36m(DiffusionWorker pid=856611)[0;0m [32mINFO[0m [90m12-07 16:15:51[0m [90m[ascend_config.py:344][0m The number of redundant experts is 0
+[0;36m(DiffusionWorker pid=856611)[0;0m [32mINFO[0m [90m12-07 16:15:51[0m [90m[ascend_config.py:860][0m FlashComm1 is disabled. Using flashinfer_all2allv as the all2all backend.
+[0;36m(DiffusionWorker pid=856612)[0;0m [32mINFO[0m [90m12-07 16:15:51[0m [90m[ascend_config.py:343][0m Dynamic EPLB is False
+[0;36m(DiffusionWorker pid=856612)[0;0m [32mINFO[0m [90m12-07 16:15:51[0m [90m[ascend_config.py:344][0m The number of redundant experts is 0
+[0;36m(DiffusionWorker pid=856612)[0;0m [32mINFO[0m [90m12-07 16:15:51[0m [90m[ascend_config.py:860][0m FlashComm1 is disabled. Using flashinfer_all2allv as the all2all backend.
+[Gloo] Rank 0 is connected to 1 peer ranks. Expected number of connected peer ranks is : 1
+[Gloo] Rank 1 is connected to 1 peer ranks. Expected number of connected peer ranks is : 1
+[Gloo] Rank 0 is connected to 1 peer ranks. Expected number of connected peer ranks is : 1
+[Gloo] Rank 1 is connected to 1 peer ranks. Expected number of connected peer ranks is : 1
+[0;36m(DiffusionWorker pid=856612)[0;0m [32mINFO[0m [90m12-07 16:15:51[0m [90m[diffusion_worker.py:617][0m Worker 1: Initialized device and distributed environment.
+[0;36m(DiffusionWorker pid=856611)[0;0m [32mINFO[0m [90m12-07 16:15:51[0m [90m[diffusion_worker.py:617][0m Worker 0: Initialized device and distributed environment.
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[0;36m(DiffusionWorker pid=856612)[0;0m [32mINFO[0m [90m12-07 16:15:51[0m [90m[parallel_state.py:759][0m Building SP subgroups from explicit sp_group_ranks (sp_size=1, ulysses=1, ring=1, use_ulysses_low=True).
+[0;36m(DiffusionWorker pid=856611)[0;0m [32mINFO[0m [90m12-07 16:15:51[0m [90m[parallel_state.py:759][0m Building SP subgroups from explicit sp_group_ranks (sp_size=1, ulysses=1, ring=1, use_ulysses_low=True).
+[0;36m(DiffusionWorker pid=856612)[0;0m [32mINFO[0m [90m12-07 16:15:51[0m [90m[parallel_state.py:801][0m SP group details for rank 1: sp_group=[1], ulysses_group=[1], ring_group=[1]
+[0;36m(DiffusionWorker pid=856611)[0;0m [32mINFO[0m [90m12-07 16:15:51[0m [90m[parallel_state.py:801][0m SP group details for rank 0: sp_group=[0], ulysses_group=[0], ring_group=[0]
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 1 is connected to 1 peer ranks. Expected number of connected peer ranks is : 1
+[Gloo] Rank 0 is connected to 1 peer ranks. Expected number of connected peer ranks is : 1
+[rank1]:[W1207 16:15:52.693648574 NPUCachingAllocator.cpp:204] Warning: The current CANN and HDK(driver) versions require processing for 32 padding size, with memory allocation. (function operator())
+[rank0]:[W1207 16:15:52.697552526 NPUCachingAllocator.cpp:204] Warning: The current CANN and HDK(driver) versions require processing for 32 padding size, with memory allocation. (function operator())
+Loading weights:   0%|          | 0/750 [00:00<?, ?it/s]Loading weights:   0%|          | 0/750 [00:00<?, ?it/s]Loading weights:   0%|          | 1/750 [00:00<01:17,  9.64it/s]Loading weights:   7%|▋         | 53/750 [00:00<00:02, 297.18it/s]Loading weights:   0%|          | 1/750 [00:00<03:39,  3.42it/s]Loading weights:  12%|█▏        | 91/750 [00:00<00:02, 324.45it/s]Loading weights:  12%|█▏        | 92/750 [00:00<00:02, 293.60it/s]Loading weights:  18%|█▊        | 138/750 [00:00<00:01, 380.01it/s]Loading weights:  20%|█▉        | 147/750 [00:00<00:01, 357.38it/s]Loading weights:  26%|██▌       | 192/750 [00:00<00:01, 435.37it/s]Loading weights:  27%|██▋       | 202/750 [00:00<00:01, 408.67it/s]Loading weights:  32%|███▏      | 243/750 [00:00<00:01, 458.77it/s]Loading weights:  34%|███▍      | 257/750 [00:00<00:01, 448.63it/s]Loading weights:  40%|████      | 301/750 [00:00<00:00, 494.49it/s]Loading weights:  42%|████▏     | 312/750 [00:00<00:00, 463.60it/s]Loading weights:  49%|████▊     | 364/750 [00:00<00:00, 529.94it/s]Loading weights:  50%|█████     | 378/750 [00:00<00:00, 505.46it/s]Loading weights:  63%|██████▎   | 473/750 [00:00<00:00, 694.07it/s]Loading weights:  97%|█████████▋| 731/750 [00:01<00:00, 1371.67it/s]Loading weights: 100%|██████████| 750/750 [00:01<00:00, 712.69it/s] 
+Loading weights:  98%|█████████▊| 737/750 [00:01<00:00, 1254.07it/s]Loading weights: 100%|██████████| 750/750 [00:01<00:00, 723.70it/s] 
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [32mINFO[0m [90m12-07 16:15:58[0m [90m[selector.py:93][0m Resolved diffusion attention backend 'FLASH_ATTN' for role='self' via platform default
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [32mINFO[0m [90m12-07 16:15:58[0m [90m[selector.py:93][0m Resolved diffusion attention backend 'FLASH_ATTN' for role='self' via platform default
+Multi-thread loading shards:   0% Completed | 0/2 [00:00<?, ?it/s]
+Multi-thread loading shards:  50% Completed | 1/2 [00:00<00:00,  2.65it/s]
+Multi-thread loading shards: 100% Completed | 2/2 [00:01<00:00,  1.33it/s]
+Multi-thread loading shards: 100% Completed | 2/2 [00:01<00:00,  1.44it/s]
+
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [32mINFO[0m [90m12-07 16:16:01[0m [90m[diffusers_loader.py:1240][0m Loading weights took 1.73 seconds
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [32mINFO[0m [90m12-07 16:16:02[0m [90m[diffusion_model_runner.py:448][0m Model loading took 23.7126 GiB and 10.742941 seconds
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [32mINFO[0m [90m12-07 16:16:02[0m [90m[diffusion_model_runner.py:454][0m Model runner: Model loaded successfully.
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [32mINFO[0m [90m12-07 16:16:02[0m [90m[diffusion_model_runner.py:542][0m Model runner: Initialization complete.
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [32mINFO[0m [90m12-07 16:16:02[0m [90m[diffusion_model_runner.py:448][0m Model loading took 23.7126 GiB and 10.859561 seconds
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [32mINFO[0m [90m12-07 16:16:02[0m [90m[diffusion_model_runner.py:454][0m Model runner: Model loaded successfully.
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [32mINFO[0m [90m12-07 16:16:02[0m [90m[diffusion_model_runner.py:542][0m Model runner: Initialization complete.
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [33mWARNING[0m [90m12-07 16:16:03[0m [90m[gpu_memory_utils.py:88][0m NVML init failed, will use profiling fallback: NVML Shared Library Not Found
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [32mINFO[0m [90m12-07 16:16:03[0m [90m[manager.py:219][0m Initializing LoRAManager: device=npu:1, dtype=torch.bfloat16, max_cached_adapters=1, static_lora_path=None
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [32mINFO[0m [90m12-07 16:16:03[0m [90m[diffusion_worker.py:545][0m Worker 1: Initialization complete.
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [32mINFO[0m [90m12-07 16:16:03[0m [90m[diffusion_worker.py:2393][0m Worker 1: Scheduler loop started.
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [32mINFO[0m [90m12-07 16:16:03[0m [90m[diffusion_worker.py:2220][0m Worker 1 ready to receive requests via shared memory
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [33mWARNING[0m [90m12-07 16:16:03[0m [90m[gpu_memory_utils.py:88][0m NVML init failed, will use profiling fallback: NVML Shared Library Not Found
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [32mINFO[0m [90m12-07 16:16:03[0m [90m[manager.py:219][0m Initializing LoRAManager: device=npu:0, dtype=torch.bfloat16, max_cached_adapters=1, static_lora_path=None
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [32mINFO[0m [90m12-07 16:16:03[0m [90m[diffusion_worker.py:545][0m Worker 0: Initialization complete.
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [32mINFO[0m [90m12-07 16:16:03[0m [90m[diffusion_worker.py:2393][0m Worker 0: Scheduler loop started.
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [32mINFO[0m [90m12-07 16:16:03[0m [90m[diffusion_worker.py:2220][0m Worker 0 ready to receive requests via shared memory
+[0;36m(APIServer pid=856456)[0;0m [32mINFO[0m [90m12-07 16:16:03[0m [90m[multiproc_executor.py:953][0m Async result pump started for 2 worker queue(s)
+[0;36m(APIServer pid=856456)[0;0m [32mINFO[0m [90m12-07 16:16:03[0m [90m[diffusion_engine.py:519][0m [RequestBatch] engine init max_num_seqs=1 max_wait_ms=0.0
+[0;36m(APIServer pid=856456)[0;0m [32mINFO[0m [90m12-07 16:16:03[0m [90m[diffusion_engine.py:2047][0m dummy run to warm up the model
+  0%|          | 0/2 [00:00<?, ?it/s]  0%|          | 0/2 [00:00<?, ?it/s]
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m Error executing method 'execute_model'. This might cause issues in distributed execution.
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m Traceback (most recent call last):
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_worker.py", line 2633, in execute_method
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     return func(*args, **kwargs)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m            ^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_worker.py", line 1245, in execute_model
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     output = self.model_runner.execute_model(request, **kwargs)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_model_runner.py", line 1114, in execute_model
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     runner_output = self._execute_request_list(
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_model_runner.py", line 1021, in _execute_request_list
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     raw_outputs = self.pipeline.forward(batch)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/pipeline_qwen_image_21.py", line 1204, in forward
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     latents = self.diffuse(
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m               ^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/cfg_parallel.py", line 193, in diffuse
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     noise_pred = self.predict_noise_maybe_with_cfg(
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/cfg_parallel.py", line 83, in predict_noise_maybe_with_cfg
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     pred = self.predict_noise(**positive_kwargs)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/distributed/cfg_parallel.py", line 610, in predict_noise
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     result = self.transformer(*args, **kwargs)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     return self._call_impl(*args, **kwargs)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     return forward_call(*args, **kwargs)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/qwen_image_21_transformer.py", line 1552, in forward
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     joint_hidden_states = block(
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m                           ^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     return self._call_impl(*args, **kwargs)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     return forward_call(*args, **kwargs)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/qwen_image_21_transformer.py", line 836, in forward
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     attn_output = self.attn(
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m                   ^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     return self._call_impl(*args, **kwargs)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     return forward_call(*args, **kwargs)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/qwen_image_21_transformer.py", line 764, in forward
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     return self.to_out(attn_output)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m            ^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     return self._call_impl(*args, **kwargs)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     return forward_call(*args, **kwargs)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py", line 1851, in forward
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     output = tensor_model_parallel_all_reduce(output_parallel)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/vllm-workspace/vllm/vllm/distributed/communication_op.py", line 14, in tensor_model_parallel_all_reduce
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     return get_tp_group().all_reduce(input_)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/distributed/group_coordinator.py", line 198, in all_reduce
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     torch.distributed.all_reduce(input_, op=op, group=self.device_group)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/distributed/c10d_logger.py", line 83, in wrapper
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     return func(*args, **kwargs)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m            ^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/distributed/distributed_c10d.py", line 3007, in all_reduce
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     work = group.allreduce([tensor], opts)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m RuntimeError: create_config:../torch_npu/csrc/distributed/HCCLUtils.cpp:142 HCCL function error: hcclCommInitRootInfoConfig(numRanks, &rootInfo, rank, config, &(comm->hcclComm_)), error code is 7 (resource unavailable) 
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m [ERROR] 2026-12-07-16:16:04 (PID:856611, Device:0, RankID:0) ERR02200 DIST call hccl api failed.
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m [PID: 856611] 2026-12-07-16:16:04.757.453 Communication_Error_Bind_IP_Port(EI0020): Failed to enable listening for the NPU network adapter socket. Reason: The IP address 192.39.2.195 and port 16666 have already been bound.
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m         Solution: 1. Check whether the single-card multi-process scenario is used. If yes: for communication domains initialized using root info, configure the port range using the environment variable HCCL_NPU_SOCKET_PORT_RANGE; for communication domains initialized using a rank table file, HCCL_NPU_SOCKET_PORT_RANGE does not take effect in this mode, configure different device_port values for the same device IP in the rank table file used by each process (the default port 16666 is used when device_port is not configured).
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m 2. For detailed troubleshooting guidance, search for the keyword "EI0020" on https://www.hiascend.com/document/.
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m 
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m Error executing RPC: create_config:../torch_npu/csrc/distributed/HCCLUtils.cpp:142 HCCL function error: hcclCommInitRootInfoConfig(numRanks, &rootInfo, rank, config, &(comm->hcclComm_)), error code is 7 (resource unavailable) 
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m [ERROR] 2026-12-07-16:16:04 (PID:856611, Device:0, RankID:0) ERR02200 DIST call hccl api failed.
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m [PID: 856611] 2026-12-07-16:16:04.757.453 Communication_Error_Bind_IP_Port(EI0020): Failed to enable listening for the NPU network adapter socket. Reason: The IP address 192.39.2.195 and port 16666 have already been bound.
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m         Solution: 1. Check whether the single-card multi-process scenario is used. If yes: for communication domains initialized using root info, configure the port range using the environment variable HCCL_NPU_SOCKET_PORT_RANGE; for communication domains initialized using a rank table file, HCCL_NPU_SOCKET_PORT_RANGE does not take effect in this mode, configure different device_port values for the same device IP in the rank table file used by each process (the default port 16666 is used when device_port is not configured).
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m 2. For detailed troubleshooting guidance, search for the keyword "EI0020" on https://www.hiascend.com/document/.
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m Traceback (most recent call last):
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_worker.py", line 2163, in _execute_rpc
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     result = self.worker.execute_method(method, *args, **kwargs)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_worker.py", line 2638, in execute_method
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     raise e
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_worker.py", line 2633, in execute_method
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     return func(*args, **kwargs)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m            ^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_worker.py", line 1245, in execute_model
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     output = self.model_runner.execute_model(request, **kwargs)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_model_runner.py", line 1114, in execute_model
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     runner_output = self._execute_request_list(
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_model_runner.py", line 1021, in _execute_request_list
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     raw_outputs = self.pipeline.forward(batch)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/pipeline_qwen_image_21.py", line 1204, in forward
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     latents = self.diffuse(
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m               ^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/cfg_parallel.py", line 193, in diffuse
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     noise_pred = self.predict_noise_maybe_with_cfg(
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/cfg_parallel.py", line 83, in predict_noise_maybe_with_cfg
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     pred = self.predict_noise(**positive_kwargs)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/distributed/cfg_parallel.py", line 610, in predict_noise
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     result = self.transformer(*args, **kwargs)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     return self._call_impl(*args, **kwargs)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     return forward_call(*args, **kwargs)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/qwen_image_21_transformer.py", line 1552, in forward
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     joint_hidden_states = block(
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m                           ^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     return self._call_impl(*args, **kwargs)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     return forward_call(*args, **kwargs)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/qwen_image_21_transformer.py", line 836, in forward
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     attn_output = self.attn(
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m                   ^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     return self._call_impl(*args, **kwargs)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     return forward_call(*args, **kwargs)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/qwen_image_21_transformer.py", line 764, in forward
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     return self.to_out(attn_output)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m            ^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     return self._call_impl(*args, **kwargs)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     return forward_call(*args, **kwargs)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py", line 1851, in forward
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     output = tensor_model_parallel_all_reduce(output_parallel)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/vllm-workspace/vllm/vllm/distributed/communication_op.py", line 14, in tensor_model_parallel_all_reduce
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     return get_tp_group().all_reduce(input_)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/distributed/group_coordinator.py", line 198, in all_reduce
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     torch.distributed.all_reduce(input_, op=op, group=self.device_group)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/distributed/c10d_logger.py", line 83, in wrapper
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     return func(*args, **kwargs)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m            ^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/distributed/distributed_c10d.py", line 3007, in all_reduce
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     work = group.allreduce([tensor], opts)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m RuntimeError: create_config:../torch_npu/csrc/distributed/HCCLUtils.cpp:142 HCCL function error: hcclCommInitRootInfoConfig(numRanks, &rootInfo, rank, config, &(comm->hcclComm_)), error code is 7 (resource unavailable) 
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m [ERROR] 2026-12-07-16:16:04 (PID:856611, Device:0, RankID:0) ERR02200 DIST call hccl api failed.
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m [PID: 856611] 2026-12-07-16:16:04.757.453 Communication_Error_Bind_IP_Port(EI0020): Failed to enable listening for the NPU network adapter socket. Reason: The IP address 192.39.2.195 and port 16666 have already been bound.
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m         Solution: 1. Check whether the single-card multi-process scenario is used. If yes: for communication domains initialized using root info, configure the port range using the environment variable HCCL_NPU_SOCKET_PORT_RANGE; for communication domains initialized using a rank table file, HCCL_NPU_SOCKET_PORT_RANGE does not take effect in this mode, configure different device_port values for the same device IP in the rank table file used by each process (the default port 16666 is used when device_port is not configured).
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m 2. For detailed troubleshooting guidance, search for the keyword "EI0020" on https://www.hiascend.com/document/.
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m 
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m Error processing RPC: create_config:../torch_npu/csrc/distributed/HCCLUtils.cpp:142 HCCL function error: hcclCommInitRootInfoConfig(numRanks, &rootInfo, rank, config, &(comm->hcclComm_)), error code is 7 (resource unavailable) 
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m [ERROR] 2026-12-07-16:16:04 (PID:856611, Device:0, RankID:0) ERR02200 DIST call hccl api failed.
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m [PID: 856611] 2026-12-07-16:16:04.757.453 Communication_Error_Bind_IP_Port(EI0020): Failed to enable listening for the NPU network adapter socket. Reason: The IP address 192.39.2.195 and port 16666 have already been bound.
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m         Solution: 1. Check whether the single-card multi-process scenario is used. If yes: for communication domains initialized using root info, configure the port range using the environment variable HCCL_NPU_SOCKET_PORT_RANGE; for communication domains initialized using a rank table file, HCCL_NPU_SOCKET_PORT_RANGE does not take effect in this mode, configure different device_port values for the same device IP in the rank table file used by each process (the default port 16666 is used when device_port is not configured).
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m 2. For detailed troubleshooting guidance, search for the keyword "EI0020" on https://www.hiascend.com/document/.
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m Traceback (most recent call last):
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_worker.py", line 2253, in _worker_busy_loop
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m     result, should_reply = self._execute_rpc(msg)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m                            ^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_worker.py", line 2163, in _execute_rpc
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m     result = self.worker.execute_method(method, *args, **kwargs)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_worker.py", line 2638, in execute_method
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m     raise e
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_worker.py", line 2633, in execute_method
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m     return func(*args, **kwargs)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m            ^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_worker.py", line 1245, in execute_model
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m     output = self.model_runner.execute_model(request, **kwargs)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_model_runner.py", line 1114, in execute_model
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m     runner_output = self._execute_request_list(
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_model_runner.py", line 1021, in _execute_request_list
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m     raw_outputs = self.pipeline.forward(batch)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/pipeline_qwen_image_21.py", line 1204, in forward
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m     latents = self.diffuse(
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m               ^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/cfg_parallel.py", line 193, in diffuse
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m     noise_pred = self.predict_noise_maybe_with_cfg(
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/cfg_parallel.py", line 83, in predict_noise_maybe_with_cfg
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m     pred = self.predict_noise(**positive_kwargs)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/distributed/cfg_parallel.py", line 610, in predict_noise
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m     result = self.transformer(*args, **kwargs)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m     return self._call_impl(*args, **kwargs)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m     return forward_call(*args, **kwargs)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/qwen_image_21_transformer.py", line 1552, in forward
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m     joint_hidden_states = block(
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m                           ^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m     return self._call_impl(*args, **kwargs)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m     return forward_call(*args, **kwargs)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/qwen_image_21_transformer.py", line 836, in forward
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m     attn_output = self.attn(
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m                   ^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m     return self._call_impl(*args, **kwargs)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m     return forward_call(*args, **kwargs)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/qwen_image_21_transformer.py", line 764, in forward
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m     return self.to_out(attn_output)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m            ^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m     return self._call_impl(*args, **kwargs)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m     return forward_call(*args, **kwargs)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m   File "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py", line 1851, in forward
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m     output = tensor_model_parallel_all_reduce(output_parallel)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m   File "/vllm-workspace/vllm/vllm/distributed/communication_op.py", line 14, in tensor_model_parallel_all_reduce
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m     return get_tp_group().all_reduce(input_)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/distributed/group_coordinator.py", line 198, in all_reduce
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m     torch.distributed.all_reduce(input_, op=op, group=self.device_group)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/distributed/c10d_logger.py", line 83, in wrapper
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m     return func(*args, **kwargs)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m            ^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/distributed/distributed_c10d.py", line 3007, in all_reduce
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m     work = group.allreduce([tensor], opts)
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m RuntimeError: create_config:../torch_npu/csrc/distributed/HCCLUtils.cpp:142 HCCL function error: hcclCommInitRootInfoConfig(numRanks, &rootInfo, rank, config, &(comm->hcclComm_)), error code is 7 (resource unavailable) 
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m [ERROR] 2026-12-07-16:16:04 (PID:856611, Device:0, RankID:0) ERR02200 DIST call hccl api failed.
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m [PID: 856611] 2026-12-07-16:16:04.757.453 Communication_Error_Bind_IP_Port(EI0020): Failed to enable listening for the NPU network adapter socket. Reason: The IP address 192.39.2.195 and port 16666 have already been bound.
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m         Solution: 1. Check whether the single-card multi-process scenario is used. If yes: for communication domains initialized using root info, configure the port range using the environment variable HCCL_NPU_SOCKET_PORT_RANGE; for communication domains initialized using a rank table file, HCCL_NPU_SOCKET_PORT_RANGE does not take effect in this mode, configure different device_port values for the same device IP in the rank table file used by each process (the default port 16666 is used when device_port is not configured).
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m 2. For detailed troubleshooting guidance, search for the keyword "EI0020" on https://www.hiascend.com/document/.
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2257][0m 
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m Error executing method 'execute_model'. This might cause issues in distributed execution.
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m Traceback (most recent call last):
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_worker.py", line 2633, in execute_method
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     return func(*args, **kwargs)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m            ^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_worker.py", line 1245, in execute_model
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     output = self.model_runner.execute_model(request, **kwargs)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_model_runner.py", line 1114, in execute_model
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     runner_output = self._execute_request_list(
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_model_runner.py", line 1021, in _execute_request_list
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     raw_outputs = self.pipeline.forward(batch)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/pipeline_qwen_image_21.py", line 1204, in forward
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     latents = self.diffuse(
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m               ^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/cfg_parallel.py", line 193, in diffuse
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     noise_pred = self.predict_noise_maybe_with_cfg(
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/cfg_parallel.py", line 83, in predict_noise_maybe_with_cfg
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     pred = self.predict_noise(**positive_kwargs)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/distributed/cfg_parallel.py", line 610, in predict_noise
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     result = self.transformer(*args, **kwargs)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     return self._call_impl(*args, **kwargs)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     return forward_call(*args, **kwargs)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/qwen_image_21_transformer.py", line 1552, in forward
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     joint_hidden_states = block(
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m                           ^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     return self._call_impl(*args, **kwargs)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     return forward_call(*args, **kwargs)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/qwen_image_21_transformer.py", line 836, in forward
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     attn_output = self.attn(
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m                   ^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     return self._call_impl(*args, **kwargs)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     return forward_call(*args, **kwargs)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/qwen_image_21_transformer.py", line 764, in forward
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     return self.to_out(attn_output)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m            ^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     return self._call_impl(*args, **kwargs)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     return forward_call(*args, **kwargs)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py", line 1851, in forward
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     output = tensor_model_parallel_all_reduce(output_parallel)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/vllm-workspace/vllm/vllm/distributed/communication_op.py", line 14, in tensor_model_parallel_all_reduce
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     return get_tp_group().all_reduce(input_)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/distributed/group_coordinator.py", line 198, in all_reduce
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     torch.distributed.all_reduce(input_, op=op, group=self.device_group)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/distributed/c10d_logger.py", line 83, in wrapper
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     return func(*args, **kwargs)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m            ^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/distributed/distributed_c10d.py", line 3007, in all_reduce
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m     work = group.allreduce([tensor], opts)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m RuntimeError: create_config:../torch_npu/csrc/distributed/HCCLUtils.cpp:142 HCCL function error: hcclCommInitRootInfoConfig(numRanks, &rootInfo, rank, config, &(comm->hcclComm_)), error code is 7 (resource unavailable) 
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m [ERROR] 2026-12-07-16:16:04 (PID:856612, Device:1, RankID:1) ERR02200 DIST call hccl api failed.
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m [PID: 856612] 2026-12-07-16:16:04.990.397 Communication_Error_Bind_IP_Port(EI0020): Failed to enable listening for the NPU network adapter socket. Reason: The IP address 192.39.3.194 and port 16666 have already been bound.
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m         Solution: 1. Check whether the single-card multi-process scenario is used. If yes: for communication domains initialized using root info, configure the port range using the environment variable HCCL_NPU_SOCKET_PORT_RANGE; for communication domains initialized using a rank table file, HCCL_NPU_SOCKET_PORT_RANGE does not take effect in this mode, configure different device_port values for the same device IP in the rank table file used by each process (the default port 16666 is used when device_port is not configured).
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m 2. For detailed troubleshooting guidance, search for the keyword "EI0020" on https://www.hiascend.com/document/.
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2637][0m 
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m Error executing RPC: create_config:../torch_npu/csrc/distributed/HCCLUtils.cpp:142 HCCL function error: hcclCommInitRootInfoConfig(numRanks, &rootInfo, rank, config, &(comm->hcclComm_)), error code is 7 (resource unavailable) 
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m [ERROR] 2026-12-07-16:16:04 (PID:856612, Device:1, RankID:1) ERR02200 DIST call hccl api failed.
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m [PID: 856612] 2026-12-07-16:16:04.990.397 Communication_Error_Bind_IP_Port(EI0020): Failed to enable listening for the NPU network adapter socket. Reason: The IP address 192.39.3.194 and port 16666 have already been bound.
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m         Solution: 1. Check whether the single-card multi-process scenario is used. If yes: for communication domains initialized using root info, configure the port range using the environment variable HCCL_NPU_SOCKET_PORT_RANGE; for communication domains initialized using a rank table file, HCCL_NPU_SOCKET_PORT_RANGE does not take effect in this mode, configure different device_port values for the same device IP in the rank table file used by each process (the default port 16666 is used when device_port is not configured).
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m 2. For detailed troubleshooting guidance, search for the keyword "EI0020" on https://www.hiascend.com/document/.
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m Traceback (most recent call last):
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_worker.py", line 2163, in _execute_rpc
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     result = self.worker.execute_method(method, *args, **kwargs)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_worker.py", line 2638, in execute_method
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     raise e
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_worker.py", line 2633, in execute_method
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     return func(*args, **kwargs)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m            ^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_worker.py", line 1245, in execute_model
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     output = self.model_runner.execute_model(request, **kwargs)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_model_runner.py", line 1114, in execute_model
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     runner_output = self._execute_request_list(
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_model_runner.py", line 1021, in _execute_request_list
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     raw_outputs = self.pipeline.forward(batch)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/pipeline_qwen_image_21.py", line 1204, in forward
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     latents = self.diffuse(
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m               ^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/cfg_parallel.py", line 193, in diffuse
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     noise_pred = self.predict_noise_maybe_with_cfg(
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/cfg_parallel.py", line 83, in predict_noise_maybe_with_cfg
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     pred = self.predict_noise(**positive_kwargs)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/distributed/cfg_parallel.py", line 610, in predict_noise
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     result = self.transformer(*args, **kwargs)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     return self._call_impl(*args, **kwargs)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     return forward_call(*args, **kwargs)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/qwen_image_21_transformer.py", line 1552, in forward
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     joint_hidden_states = block(
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m                           ^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     return self._call_impl(*args, **kwargs)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     return forward_call(*args, **kwargs)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/qwen_image_21_transformer.py", line 836, in forward
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     attn_output = self.attn(
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m                   ^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     return self._call_impl(*args, **kwargs)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     return forward_call(*args, **kwargs)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/qwen_image_21_transformer.py", line 764, in forward
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     return self.to_out(attn_output)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m            ^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     return self._call_impl(*args, **kwargs)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     return forward_call(*args, **kwargs)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py", line 1851, in forward
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     output = tensor_model_parallel_all_reduce(output_parallel)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/vllm-workspace/vllm/vllm/distributed/communication_op.py", line 14, in tensor_model_parallel_all_reduce
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     return get_tp_group().all_reduce(input_)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/distributed/group_coordinator.py", line 198, in all_reduce
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     torch.distributed.all_reduce(input_, op=op, group=self.device_group)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/distributed/c10d_logger.py", line 83, in wrapper
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     return func(*args, **kwargs)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m            ^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/distributed/distributed_c10d.py", line 3007, in all_reduce
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m     work = group.allreduce([tensor], opts)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m RuntimeError: create_config:../torch_npu/csrc/distributed/HCCLUtils.cpp:142 HCCL function error: hcclCommInitRootInfoConfig(numRanks, &rootInfo, rank, config, &(comm->hcclComm_)), error code is 7 (resource unavailable) 
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m [ERROR] 2026-12-07-16:16:04 (PID:856612, Device:1, RankID:1) ERR02200 DIST call hccl api failed.
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m [PID: 856612] 2026-12-07-16:16:04.990.397 Communication_Error_Bind_IP_Port(EI0020): Failed to enable listening for the NPU network adapter socket. Reason: The IP address 192.39.3.194 and port 16666 have already been bound.
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m         Solution: 1. Check whether the single-card multi-process scenario is used. If yes: for communication domains initialized using root info, configure the port range using the environment variable HCCL_NPU_SOCKET_PORT_RANGE; for communication domains initialized using a rank table file, HCCL_NPU_SOCKET_PORT_RANGE does not take effect in this mode, configure different device_port values for the same device IP in the rank table file used by each process (the default port 16666 is used when device_port is not configured).
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m 2. For detailed troubleshooting guidance, search for the keyword "EI0020" on https://www.hiascend.com/document/.
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:04[0m [90m[diffusion_worker.py:2165][0m 
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m Error processing RPC: create_config:../torch_npu/csrc/distributed/HCCLUtils.cpp:142 HCCL function error: hcclCommInitRootInfoConfig(numRanks, &rootInfo, rank, config, &(comm->hcclComm_)), error code is 7 (resource unavailable) 
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m [ERROR] 2026-12-07-16:16:04 (PID:856612, Device:1, RankID:1) ERR02200 DIST call hccl api failed.
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m [PID: 856612] 2026-12-07-16:16:04.990.397 Communication_Error_Bind_IP_Port(EI0020): Failed to enable listening for the NPU network adapter socket. Reason: The IP address 192.39.3.194 and port 16666 have already been bound.
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m         Solution: 1. Check whether the single-card multi-process scenario is used. If yes: for communication domains initialized using root info, configure the port range using the environment variable HCCL_NPU_SOCKET_PORT_RANGE; for communication domains initialized using a rank table file, HCCL_NPU_SOCKET_PORT_RANGE does not take effect in this mode, configure different device_port values for the same device IP in the rank table file used by each process (the default port 16666 is used when device_port is not configured).
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m 2. For detailed troubleshooting guidance, search for the keyword "EI0020" on https://www.hiascend.com/document/.
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m Traceback (most recent call last):
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_worker.py", line 2253, in _worker_busy_loop
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m     result, should_reply = self._execute_rpc(msg)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m                            ^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_worker.py", line 2163, in _execute_rpc
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m     result = self.worker.execute_method(method, *args, **kwargs)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_worker.py", line 2638, in execute_method
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m     raise e
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_worker.py", line 2633, in execute_method
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m     return func(*args, **kwargs)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m            ^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_worker.py", line 1245, in execute_model
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m     output = self.model_runner.execute_model(request, **kwargs)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_model_runner.py", line 1114, in execute_model
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m     runner_output = self._execute_request_list(
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/worker/diffusion_model_runner.py", line 1021, in _execute_request_list
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m     raw_outputs = self.pipeline.forward(batch)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/pipeline_qwen_image_21.py", line 1204, in forward
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m     latents = self.diffuse(
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m               ^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/cfg_parallel.py", line 193, in diffuse
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m     noise_pred = self.predict_noise_maybe_with_cfg(
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/cfg_parallel.py", line 83, in predict_noise_maybe_with_cfg
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m     pred = self.predict_noise(**positive_kwargs)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/distributed/cfg_parallel.py", line 610, in predict_noise
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m     result = self.transformer(*args, **kwargs)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m     return self._call_impl(*args, **kwargs)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m     return forward_call(*args, **kwargs)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/qwen_image_21_transformer.py", line 1552, in forward
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m     joint_hidden_states = block(
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m                           ^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m     return self._call_impl(*args, **kwargs)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m     return forward_call(*args, **kwargs)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/qwen_image_21_transformer.py", line 836, in forward
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m     attn_output = self.attn(
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m                   ^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m     return self._call_impl(*args, **kwargs)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m     return forward_call(*args, **kwargs)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/models/qwen_image_21/qwen_image_21_transformer.py", line 764, in forward
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m     return self.to_out(attn_output)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m            ^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m     return self._call_impl(*args, **kwargs)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m     return forward_call(*args, **kwargs)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m   File "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py", line 1851, in forward
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m     output = tensor_model_parallel_all_reduce(output_parallel)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m   File "/vllm-workspace/vllm/vllm/distributed/communication_op.py", line 14, in tensor_model_parallel_all_reduce
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m     return get_tp_group().all_reduce(input_)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/distributed/group_coordinator.py", line 198, in all_reduce
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m     torch.distributed.all_reduce(input_, op=op, group=self.device_group)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/distributed/c10d_logger.py", line 83, in wrapper
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m     return func(*args, **kwargs)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m            ^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/distributed/distributed_c10d.py", line 3007, in all_reduce
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m     work = group.allreduce([tensor], opts)
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m RuntimeError: create_config:../torch_npu/csrc/distributed/HCCLUtils.cpp:142 HCCL function error: hcclCommInitRootInfoConfig(numRanks, &rootInfo, rank, config, &(comm->hcclComm_)), error code is 7 (resource unavailable) 
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m [ERROR] 2026-12-07-16:16:04 (PID:856612, Device:1, RankID:1) ERR02200 DIST call hccl api failed.
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m [PID: 856612] 2026-12-07-16:16:04.990.397 Communication_Error_Bind_IP_Port(EI0020): Failed to enable listening for the NPU network adapter socket. Reason: The IP address 192.39.3.194 and port 16666 have already been bound.
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m         Solution: 1. Check whether the single-card multi-process scenario is used. If yes: for communication domains initialized using root info, configure the port range using the environment variable HCCL_NPU_SOCKET_PORT_RANGE; for communication domains initialized using a rank table file, HCCL_NPU_SOCKET_PORT_RANGE does not take effect in this mode, configure different device_port values for the same device IP in the rank table file used by each process (the default port 16666 is used when device_port is not configured).
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m 2. For detailed troubleshooting guidance, search for the keyword "EI0020" on https://www.hiascend.com/document/.
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2257][0m 
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_engine.py:1913][0m Dummy run failed: Dummy run failed: create_config:../torch_npu/csrc/distributed/HCCLUtils.cpp:142 HCCL function error: hcclCommInitRootInfoConfig(numRanks, &rootInfo, rank, config, &(comm->hcclComm_)), error code is 7 (resource unavailable) 
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_engine.py:1913][0m [ERROR] 2026-12-07-16:16:04 (PID:856612, Device:1, RankID:1) ERR02200 DIST call hccl api failed.
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_engine.py:1913][0m [PID: 856612] 2026-12-07-16:16:04.990.397 Communication_Error_Bind_IP_Port(EI0020): Failed to enable listening for the NPU network adapter socket. Reason: The IP address 192.39.3.194 and port 16666 have already been bound.
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_engine.py:1913][0m         Solution: 1. Check whether the single-card multi-process scenario is used. If yes: for communication domains initialized using root info, configure the port range using the environment variable HCCL_NPU_SOCKET_PORT_RANGE; for communication domains initialized using a rank table file, HCCL_NPU_SOCKET_PORT_RANGE does not take effect in this mode, configure different device_port values for the same device IP in the rank table file used by each process (the default port 16666 is used when device_port is not configured).
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_engine.py:1913][0m 2. For detailed troubleshooting guidance, search for the keyword "EI0020" on https://www.hiascend.com/document/.
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:05[0m [90m[diffusion_engine.py:1913][0m 
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [32mINFO[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2309][0m Worker 1: Received shutdown message
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [32mINFO[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2333][0m event loop terminated.
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [32mINFO[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2309][0m Worker 0: Received shutdown message
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [32mINFO[0m [90m12-07 16:16:05[0m [90m[diffusion_worker.py:2333][0m event loop terminated.
+[0;36m(DiffusionWorker_TP1 pid=856612)[0;0m [32mINFO[0m [90m12-07 16:16:06[0m [90m[diffusion_worker.py:2416][0m Worker 1: Shutdown complete.
+[0;36m(DiffusionWorker_TP0 pid=856611)[0;0m [32mINFO[0m [90m12-07 16:16:07[0m [90m[diffusion_worker.py:2416][0m Worker 0: Shutdown complete.
+[0;36m(APIServer pid=856456)[0;0m [32mINFO[0m [90m12-07 16:16:18[0m [90m[multiproc_executor.py:151][0m Diffusion worker exit codes: [(856611, 0), (856612, 0)]
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[stage_runtime.py:350][0m [StageRuntime] Stage initialization failed; shutting down 0 initialized client(s)
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[stage_runtime.py:350][0m Traceback (most recent call last):
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[stage_runtime.py:350][0m   File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 337, in initialize
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[stage_runtime.py:350][0m     initialized_clients = self._initialize_stage_replicas(stage_plans, self._stage_init_timeout)
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[stage_runtime.py:350][0m                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[stage_runtime.py:350][0m   File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 1127, in _initialize_stage_replicas
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[stage_runtime.py:350][0m     raise primary_exc
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[stage_runtime.py:350][0m   File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 1088, in _init_group
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[stage_runtime.py:350][0m     client = self._initialize_replica(
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[stage_runtime.py:350][0m              ^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[stage_runtime.py:350][0m   File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 1317, in _initialize_replica
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[stage_runtime.py:350][0m     return self._initialize_local_diffusion_replica(plan, stage_init_timeout)
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[stage_runtime.py:350][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[stage_runtime.py:350][0m   File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 1438, in _initialize_local_diffusion_replica
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[stage_runtime.py:350][0m     client, resources = launch_diffusion_stage_replica(
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[stage_runtime.py:350][0m                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[stage_runtime.py:350][0m   File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_engine_startup.py", line 1627, in launch_diffusion_stage_replica
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[stage_runtime.py:350][0m     client = initialize_diffusion_stage(
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[stage_runtime.py:350][0m              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[stage_runtime.py:350][0m   File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_init_utils.py", line 2164, in initialize_diffusion_stage
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[stage_runtime.py:350][0m     return create_diffusion_client(model, od_config, metadata, stage_init_timeout, use_inline)
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[stage_runtime.py:350][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[stage_runtime.py:350][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/stage_diffusion_client.py", line 59, in create_diffusion_client
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[stage_runtime.py:350][0m     return InlineStageDiffusionClient(model, od_config, metadata)
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[stage_runtime.py:350][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[stage_runtime.py:350][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/inline_stage_diffusion_client.py", line 71, in __init__
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[stage_runtime.py:350][0m     self._engine = DiffusionEngine.make_engine(self.od_config)
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[stage_runtime.py:350][0m                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[stage_runtime.py:350][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/diffusion_engine.py", line 1556, in make_engine
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[stage_runtime.py:350][0m     engine.run_startup_warmup()
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[stage_runtime.py:350][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/diffusion_engine.py", line 1911, in run_startup_warmup
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[stage_runtime.py:350][0m     self._dummy_run()
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[stage_runtime.py:350][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/diffusion_engine.py", line 2050, in _dummy_run
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[stage_runtime.py:350][0m     raise RuntimeError(f"Dummy run failed: {output.error}")
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[stage_runtime.py:350][0m RuntimeError: Dummy run failed: create_config:../torch_npu/csrc/distributed/HCCLUtils.cpp:142 HCCL function error: hcclCommInitRootInfoConfig(numRanks, &rootInfo, rank, config, &(comm->hcclComm_)), error code is 7 (resource unavailable) 
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[stage_runtime.py:350][0m [ERROR] 2026-12-07-16:16:04 (PID:856612, Device:1, RankID:1) ERR02200 DIST call hccl api failed.
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[stage_runtime.py:350][0m [PID: 856612] 2026-12-07-16:16:04.990.397 Communication_Error_Bind_IP_Port(EI0020): Failed to enable listening for the NPU network adapter socket. Reason: The IP address 192.39.3.194 and port 16666 have already been bound.
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[stage_runtime.py:350][0m         Solution: 1. Check whether the single-card multi-process scenario is used. If yes: for communication domains initialized using root info, configure the port range using the environment variable HCCL_NPU_SOCKET_PORT_RANGE; for communication domains initialized using a rank table file, HCCL_NPU_SOCKET_PORT_RANGE does not take effect in this mode, configure different device_port values for the same device IP in the rank table file used by each process (the default port 16666 is used when device_port is not configured).
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[stage_runtime.py:350][0m 2. For detailed troubleshooting guidance, search for the keyword "EI0020" on https://www.hiascend.com/document/.
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[stage_runtime.py:350][0m 
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m [OmniEngine] Orchestrator thread crashed
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m Traceback (most recent call last):
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/engine/omni_engine_base.py", line 554, in _bootstrap_orchestrator
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m     loop.run_until_complete(_run_orchestrator())
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m   File "/usr/local/python3.12.13/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m     return future.result()
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m            ^^^^^^^^^^^^^^^
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/engine/omni_engine_base.py", line 520, in _run_orchestrator
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m     self._initialize_stages(stage_init_timeout)
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/engine/omni_engine_base.py", line 462, in _initialize_stages
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m     self._runtime.initialize()
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 356, in initialize
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m     raise exc
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 337, in initialize
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m     initialized_clients = self._initialize_stage_replicas(stage_plans, self._stage_init_timeout)
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 1127, in _initialize_stage_replicas
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m     raise primary_exc
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 1088, in _init_group
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m     client = self._initialize_replica(
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m              ^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 1317, in _initialize_replica
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m     return self._initialize_local_diffusion_replica(plan, stage_init_timeout)
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 1438, in _initialize_local_diffusion_replica
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m     client, resources = launch_diffusion_stage_replica(
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_engine_startup.py", line 1627, in launch_diffusion_stage_replica
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m     client = initialize_diffusion_stage(
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_init_utils.py", line 2164, in initialize_diffusion_stage
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m     return create_diffusion_client(model, od_config, metadata, stage_init_timeout, use_inline)
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/stage_diffusion_client.py", line 59, in create_diffusion_client
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m     return InlineStageDiffusionClient(model, od_config, metadata)
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/inline_stage_diffusion_client.py", line 71, in __init__
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m     self._engine = DiffusionEngine.make_engine(self.od_config)
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/diffusion_engine.py", line 1556, in make_engine
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m     engine.run_startup_warmup()
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/diffusion_engine.py", line 1911, in run_startup_warmup
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m     self._dummy_run()
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m   File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/diffusion_engine.py", line 2050, in _dummy_run
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m     raise RuntimeError(f"Dummy run failed: {output.error}")
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m RuntimeError: Dummy run failed: create_config:../torch_npu/csrc/distributed/HCCLUtils.cpp:142 HCCL function error: hcclCommInitRootInfoConfig(numRanks, &rootInfo, rank, config, &(comm->hcclComm_)), error code is 7 (resource unavailable) 
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m [ERROR] 2026-12-07-16:16:04 (PID:856612, Device:1, RankID:1) ERR02200 DIST call hccl api failed.
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m [PID: 856612] 2026-12-07-16:16:04.990.397 Communication_Error_Bind_IP_Port(EI0020): Failed to enable listening for the NPU network adapter socket. Reason: The IP address 192.39.3.194 and port 16666 have already been bound.
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m         Solution: 1. Check whether the single-card multi-process scenario is used. If yes: for communication domains initialized using root info, configure the port range using the environment variable HCCL_NPU_SOCKET_PORT_RANGE; for communication domains initialized using a rank table file, HCCL_NPU_SOCKET_PORT_RANGE does not take effect in this mode, configure different device_port values for the same device IP in the rank table file used by each process (the default port 16666 is used when device_port is not configured).
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m 2. For detailed troubleshooting guidance, search for the keyword "EI0020" on https://www.hiascend.com/document/.
+[0;36m(APIServer pid=856456)[0;0m [31mERROR[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:560][0m 
+[0;36m(APIServer pid=856456)[0;0m [32mINFO[0m [90m12-07 16:16:18[0m [90m[omni_engine_base.py:992][0m [OmniEngine] Shutting down Orchestrator
+Exception in thread orchestrator:
+Traceback (most recent call last):
+  File "/usr/local/python3.12.13/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "/usr/local/python3.12.13/lib/python3.12/threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+  File "/vllm-workspace/vllm-omni/vllm_omni/engine/omni_engine_base.py", line 554, in _bootstrap_orchestrator
+    loop.run_until_complete(_run_orchestrator())
+  File "/usr/local/python3.12.13/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/vllm_omni/engine/omni_engine_base.py", line 520, in _run_orchestrator
+    self._initialize_stages(stage_init_timeout)
+  File "/vllm-workspace/vllm-omni/vllm_omni/engine/omni_engine_base.py", line 462, in _initialize_stages
+    self._runtime.initialize()
+  File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 356, in initialize
+    raise exc
+  File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 337, in initialize
+    initialized_clients = self._initialize_stage_replicas(stage_plans, self._stage_init_timeout)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 1127, in _initialize_stage_replicas
+    raise primary_exc
+  File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 1088, in _init_group
+    client = self._initialize_replica(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 1317, in _initialize_replica
+    return self._initialize_local_diffusion_replica(plan, stage_init_timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 1438, in _initialize_local_diffusion_replica
+    client, resources = launch_diffusion_stage_replica(
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_engine_startup.py", line 1627, in launch_diffusion_stage_replica
+    client = initialize_diffusion_stage(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_init_utils.py", line 2164, in initialize_diffusion_stage
+    return create_diffusion_client(model, od_config, metadata, stage_init_timeout, use_inline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/stage_diffusion_client.py", line 59, in create_diffusion_client
+    return InlineStageDiffusionClient(model, od_config, metadata)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/inline_stage_diffusion_client.py", line 71, in __init__
+    self._engine = DiffusionEngine.make_engine(self.od_config)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/diffusion_engine.py", line 1556, in make_engine
+    engine.run_startup_warmup()
+  File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/diffusion_engine.py", line 1911, in run_startup_warmup
+    self._dummy_run()
+  File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/diffusion_engine.py", line 2050, in _dummy_run
+    raise RuntimeError(f"Dummy run failed: {output.error}")
+RuntimeError: Dummy run failed: create_config:../torch_npu/csrc/distributed/HCCLUtils.cpp:142 HCCL function error: hcclCommInitRootInfoConfig(numRanks, &rootInfo, rank, config, &(comm->hcclComm_)), error code is 7 (resource unavailable) 
+[ERROR] 2026-12-07-16:16:04 (PID:856612, Device:1, RankID:1) ERR02200 DIST call hccl api failed.
+[PID: 856612] 2026-12-07-16:16:04.990.397 Communication_Error_Bind_IP_Port(EI0020): Failed to enable listening for the NPU network adapter socket. Reason: The IP address 192.39.3.194 and port 16666 have already been bound.
+        Solution: 1. Check whether the single-card multi-process scenario is used. If yes: for communication domains initialized using root info, configure the port range using the environment variable HCCL_NPU_SOCKET_PORT_RANGE; for communication domains initialized using a rank table file, HCCL_NPU_SOCKET_PORT_RANGE does not take effect in this mode, configure different device_port values for the same device IP in the rank table file used by each process (the default port 16666 is used when device_port is not configured).
+2. For detailed troubleshooting guidance, search for the keyword "EI0020" on https://www.hiascend.com/document/.
+
+Traceback (most recent call last):
+  File "/usr/local/python3.12.13/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "/usr/local/python3.12.13/lib/python3.12/threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+  File "/vllm-workspace/vllm-omni/vllm_omni/engine/omni_engine_base.py", line 554, in _bootstrap_orchestrator
+    loop.run_until_complete(_run_orchestrator())
+  File "/usr/local/python3.12.13/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/vllm_omni/engine/omni_engine_base.py", line 520, in _run_orchestrator
+    self._initialize_stages(stage_init_timeout)
+  File "/vllm-workspace/vllm-omni/vllm_omni/engine/omni_engine_base.py", line 462, in _initialize_stages
+    self._runtime.initialize()
+  File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 356, in initialize
+    raise exc
+  File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 337, in initialize
+    initialized_clients = self._initialize_stage_replicas(stage_plans, self._stage_init_timeout)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 1127, in _initialize_stage_replicas
+    raise primary_exc
+  File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 1088, in _init_group
+    client = self._initialize_replica(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 1317, in _initialize_replica
+    return self._initialize_local_diffusion_replica(plan, stage_init_timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_runtime.py", line 1438, in _initialize_local_diffusion_replica
+    client, resources = launch_diffusion_stage_replica(
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_engine_startup.py", line 1627, in launch_diffusion_stage_replica
+    client = initialize_diffusion_stage(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/vllm_omni/engine/stage_init_utils.py", line 2164, in initialize_diffusion_stage
+    return create_diffusion_client(model, od_config, metadata, stage_init_timeout, use_inline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/stage_diffusion_client.py", line 59, in create_diffusion_client
+    return InlineStageDiffusionClient(model, od_config, metadata)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/inline_stage_diffusion_client.py", line 71, in __init__
+    self._engine = DiffusionEngine.make_engine(self.od_config)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/diffusion_engine.py", line 1556, in make_engine
+    engine.run_startup_warmup()
+  File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/diffusion_engine.py", line 1911, in run_startup_warmup
+    self._dummy_run()
+  File "/vllm-workspace/vllm-omni/vllm_omni/diffusion/diffusion_engine.py", line 2050, in _dummy_run
+    raise RuntimeError(f"Dummy run failed: {output.error}")
+RuntimeError: Dummy run failed: create_config:../torch_npu/csrc/distributed/HCCLUtils.cpp:142 HCCL function error: hcclCommInitRootInfoConfig(numRanks, &rootInfo, rank, config, &(comm->hcclComm_)), error code is 7 (resource unavailable) 
+[ERROR] 2026-12-07-16:16:04 (PID:856612, Device:1, RankID:1) ERR02200 DIST call hccl api failed.
+[PID: 856612] 2026-12-07-16:16:04.990.397 Communication_Error_Bind_IP_Port(EI0020): Failed to enable listening for the NPU network adapter socket. Reason: The IP address 192.39.3.194 and port 16666 have already been bound.
+        Solution: 1. Check whether the single-card multi-process scenario is used. If yes: for communication domains initialized using root info, configure the port range using the environment variable HCCL_NPU_SOCKET_PORT_RANGE; for communication domains initialized using a rank table file, HCCL_NPU_SOCKET_PORT_RANGE does not take effect in this mode, configure different device_port values for the same device IP in the rank table file used by each process (the default port 16666 is used when device_port is not configured).
+2. For detailed troubleshooting guidance, search for the keyword "EI0020" on https://www.hiascend.com/document/.
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/vllm-workspace/vllm-omni/vllm_omni/entrypoints/cli/main.py", line 83, in <module>
+    main()
+  File "/vllm-workspace/vllm-omni/vllm_omni/entrypoints/cli/main.py", line 77, in main
+    args.dispatch_function(args)
+  File "/vllm-workspace/vllm-omni/vllm_omni/entrypoints/cli/serve.py", line 203, in cmd
+    uvloop.run(omni_run_server(args))
+  File "/usr/local/python3.12.13/lib/python3.12/site-packages/uvloop/__init__.py", line 96, in run
+    return __asyncio.run(
+           ^^^^^^^^^^^^^^
+  File "/usr/local/python3.12.13/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.12.13/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "uvloop/loop.pyx", line 1515, in uvloop.loop.Loop.run_until_complete
+  File "/usr/local/python3.12.13/lib/python3.12/site-packages/uvloop/__init__.py", line 48, in wrapper
+    return await main
+           ^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/vllm_omni/entrypoints/openai/api_server.py", line 287, in omni_run_server
+    await omni_run_server_worker(listen_address, sock, args, **uvicorn_kwargs)
+  File "/vllm-workspace/vllm-omni/vllm_omni/entrypoints/openai/api_server.py", line 416, in omni_run_server_worker
+    build_async_omni(
+  File "/usr/local/python3.12.13/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/vllm_omni/entrypoints/openai/api_server.py", line 672, in build_async_omni
+    async with build_async_omni_from_stage_config(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.12.13/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/vllm_omni/entrypoints/openai/api_server.py", line 782, in build_async_omni_from_stage_config
+    async_omni = AsyncOmni(model=model, **kwargs)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/vllm_omni/entrypoints/async_omni.py", line 114, in __init__
+    AsyncOmniBase.__init__(self, *args, model=model, **kwargs)
+  File "/vllm-workspace/vllm-omni/vllm_omni/entrypoints/async_omni_base.py", line 121, in __init__
+    OmniBase.__init__(self, model=model, **kwargs)
+  File "/vllm-workspace/vllm-omni/vllm_omni/entrypoints/omni_base.py", line 224, in __init__
+    self.engine = self._create_engine(
+                  ^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/vllm_omni/entrypoints/async_omni.py", line 110, in _create_engine
+    return AsyncOmniEngine(**engine_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/vllm-workspace/vllm-omni/vllm_omni/engine/omni_engine_base.py", line 384, in __init__
+    self._wait_for_orchestrator_init(startup_future, startup_timeout)
+  File "/vllm-workspace/vllm-omni/vllm_omni/engine/omni_engine_base.py", line 618, in _wait_for_orchestrator_init
+    self.orchestrator_loop = startup_future.result(timeout=min(remaining, _STARTUP_POLL_INTERVAL_S))
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.12.13/lib/python3.12/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.12.13/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+RuntimeError: Orchestrator initialization failed: Dummy run failed: create_config:../torch_npu/csrc/distributed/HCCLUtils.cpp:142 HCCL function error: hcclCommInitRootInfoConfig(numRanks, &rootInfo, rank, config, &(comm->hcclComm_)), error code is 7 (resource unavailable) 
+[ERROR] 2026-12-07-16:16:04 (PID:856612, Device:1, RankID:1) ERR02200 DIST call hccl api failed.
+[PID: 856612] 2026-12-07-16:16:04.990.397 Communication_Error_Bind_IP_Port(EI0020): Failed to enable listening for the NPU network adapter socket. Reason: The IP address 192.39.3.194 and port 16666 have already been bound.
+        Solution: 1. Check whether the single-card multi-process scenario is used. If yes: for communication domains initialized using root info, configure the port range using the environment variable HCCL_NPU_SOCKET_PORT_RANGE; for communication domains initialized using a rank table file, HCCL_NPU_SOCKET_PORT_RANGE does not take effect in this mode, configure different device_port values for the same device IP in the rank table file used by each process (the default port 16666 is used when device_port is not configured).
+2. For detailed troubleshooting guidance, search for the keyword "EI0020" on https://www.hiascend.com/document/.
+

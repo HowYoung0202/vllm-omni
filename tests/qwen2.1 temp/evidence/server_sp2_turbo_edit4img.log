@@ -1,0 +1,221 @@
+[W1207 14:39:17.964735214 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+[npu] contiguous KV patch not applied: No module named 'vllm_ascend.worker.v1'
+The kv-cache-dtype 'fp8' already exists and will be overwritten by handler <class 'vllm_ascend.core.kv_cache_dtype_handlers.Fp8AscendHandler'>.
+[0;36m(MainProcess pid=793754)[0;0m [32mINFO[0m [90m12-07 14:39:33[0m [90m[serve.py:369][0m Detected diffusion model: /root/.cache/models/Qwen-Image-2.1-Turbo
+[0;36m(MainProcess pid=793754)[0;0m [32mINFO[0m [90m12-07 14:39:33[0m [90m[logo.py:52][0m        [97m█     █     █▄   ▄█[0m    [34m   ▄▀▀[38;5;208m▀▀▄ [0m[97m█▄   ▄█ █▄    █ ▀█▀ [0m
+[0;36m(MainProcess pid=793754)[0;0m [32mINFO[0m [90m12-07 14:39:33[0m [90m[logo.py:52][0m  [38;5;208m▄▄[0m [34m▄█[0m [97m█     █     █ ▀▄▀ █[0m[97m  ▄▄▄ [0m[34m █    [38;5;208m█ [0m[97m█ ▀▄▀ █ █ ▀▄  █  █  [0m
+[0;36m(MainProcess pid=793754)[0;0m [32mINFO[0m [90m12-07 14:39:33[0m [90m[logo.py:52][0m   [38;5;208m█[0m[34m▄█▀[0m [97m█     █     █     █[0m[97m      [0m[34m █    [38;5;208m█ [0m[97m█     █ █   ▀▄█  █  [0m
+[0;36m(MainProcess pid=793754)[0;0m [32mINFO[0m [90m12-07 14:39:33[0m [90m[logo.py:52][0m    [34m▀▀[0m  [97m▀▀▀▀▀ ▀▀▀▀▀ ▀     ▀[0m      [35m  ▀▀▀▀  [0m[97m▀     ▀ ▀     ▀ ▀▀▀ [0m
+[0;36m(MainProcess pid=793754)[0;0m [32mINFO[0m [90m12-07 14:39:33[0m [90m[logo.py:52][0m 
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:39:33[0m [90m[startup.py:38][0m vLLM server version 0.34.0, serving model /root/.cache/models/Qwen-Image-2.1-Turbo
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:39:33[0m [90m[startup.py:96][0m non-default args: {'model_tag': '/root/.cache/models/Qwen-Image-2.1-Turbo', 'host': '127.0.0.1', 'port': 18093, 'model': '/root/.cache/models/Qwen-Image-2.1-Turbo', 'trust_remote_code': True, 'enforce_eager': True, 'served_model_name': ['Qwen/Qwen-Image-2.1-Turbo']}
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:39:33[0m [90m[omni_base.py:217][0m [AsyncOmni] Initializing with model /root/.cache/models/Qwen-Image-2.1-Turbo
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:39:33[0m [90m[omni_engine_base.py:206][0m [OmniEngine] Initializing with model /root/.cache/models/Qwen-Image-2.1-Turbo
+[0;36m(APIServer pid=793754)[0;0m [33mWARNING[0m [90m12-07 14:39:33[0m [90m[ring_globals.py:92][0m FlashInfer ring kernels are unavailable. Reason: No module named 'flashinfer'
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:39:33[0m [90m[config_factory.py:697][0m Resolved generic diffusion final_output_type='image' for model_class_name='QwenImage21Pipeline'.
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:39:33[0m [90m[omni_engine_base.py:368][0m [OmniEngine] Launching Orchestrator thread with 1 stages
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:39:33[0m [90m[stage_utils.py:178][0m Stage 0 logical-to-physical device mapping: 0->4, 1->5
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:39:34[0m [90m[multiproc_executor.py:381][0m Starting server...
+[W1207 14:39:36.082457925 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+[W1207 14:39:36.082458055 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+[npu] contiguous KV patch not applied: No module named 'vllm_ascend.worker.v1'
+[npu] contiguous KV patch not applied: No module named 'vllm_ascend.worker.v1'
+FlashInfer ring kernels are unavailable. Reason: No module named 'flashinfer'
+FlashInfer ring kernels are unavailable. Reason: No module named 'flashinfer'
+[0;36m(DiffusionWorker pid=793882)[0;0m [32mINFO[0m [90m12-07 14:39:51[0m [90m[__init__.py:113][0m Registered model loader `<class 'vllm_ascend.model_loader.netloader.netloader.ModelNetLoaderElastic'>` with load format `netloader`
+[0;36m(DiffusionWorker pid=793881)[0;0m [32mINFO[0m [90m12-07 14:39:51[0m [90m[__init__.py:113][0m Registered model loader `<class 'vllm_ascend.model_loader.netloader.netloader.ModelNetLoaderElastic'>` with load format `netloader`
+[0;36m(DiffusionWorker pid=793881)[0;0m [32mINFO[0m [90m12-07 14:39:51[0m [90m[__init__.py:113][0m Registered model loader `<class 'vllm_ascend.model_loader.rfork.rfork_loader.RForkModelLoader'>` with load format `rfork`
+[0;36m(DiffusionWorker pid=793882)[0;0m [32mINFO[0m [90m12-07 14:39:51[0m [90m[__init__.py:113][0m Registered model loader `<class 'vllm_ascend.model_loader.rfork.rfork_loader.RForkModelLoader'>` with load format `rfork`
+[0;36m(DiffusionWorker pid=793882)[0;0m [32mINFO[0m [90m12-07 14:39:51[0m [90m[diffusion_worker.py:1787][0m Worker 1 created result MessageQueue
+[0;36m(DiffusionWorker pid=793881)[0;0m [32mINFO[0m [90m12-07 14:39:51[0m [90m[diffusion_worker.py:1787][0m Worker 0 created result MessageQueue
+[0;36m(DiffusionWorker pid=793881)[0;0m [32mINFO[0m [90m12-07 14:39:51[0m [90m[scheduler.py:354][0m Chunked prefill is enabled with max_num_batched_tokens=2048.
+[0;36m(DiffusionWorker pid=793881)[0;0m [32mINFO[0m [90m12-07 14:39:51[0m [90m[kernel.py:517][0m Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['native'])
+[0;36m(DiffusionWorker pid=793881)[0;0m [33mWARNING[0m [90m12-07 14:39:51[0m [90m[platform.py:634][0m Model config is missing. Skipping Ascend-specific config updates.
+[0;36m(DiffusionWorker pid=793881)[0;0m [32mINFO[0m [90m12-07 14:39:52[0m [90m[compilation.py:393][0m Enabled custom fusions: norm_quant, act_quant
+[0;36m(DiffusionWorker pid=793881)[0;0m [32mINFO[0m [90m12-07 14:39:52[0m [90m[diffusion_worker.py:600][0m Final IR op priority after setting vLLM-Omni overrides: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['native'])
+[0;36m(DiffusionWorker pid=793882)[0;0m [32mINFO[0m [90m12-07 14:39:52[0m [90m[scheduler.py:354][0m Chunked prefill is enabled with max_num_batched_tokens=2048.
+[0;36m(DiffusionWorker pid=793882)[0;0m [32mINFO[0m [90m12-07 14:39:52[0m [90m[kernel.py:517][0m Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['native'])
+[0;36m(DiffusionWorker pid=793882)[0;0m [33mWARNING[0m [90m12-07 14:39:52[0m [90m[platform.py:634][0m Model config is missing. Skipping Ascend-specific config updates.
+[0;36m(DiffusionWorker pid=793882)[0;0m [32mINFO[0m [90m12-07 14:39:52[0m [90m[compilation.py:393][0m Enabled custom fusions: norm_quant, act_quant
+[0;36m(DiffusionWorker pid=793882)[0;0m [32mINFO[0m [90m12-07 14:39:52[0m [90m[diffusion_worker.py:600][0m Final IR op priority after setting vLLM-Omni overrides: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['native'])
+[0;36m(DiffusionWorker pid=793881)[0;0m [33mWARNING[0m [90m12-07 14:39:53[0m [90m[patch_triton.py:69][0m NPU Triton causal_conv1d_update is unavailable (cannot import name 'causal_conv1d_update_npu' from 'vllm_ascend.ops.triton.mamba.causal_conv1d' (/vllm-workspace/vllm-ascend/vllm_ascend/ops/triton/mamba/causal_conv1d.py)); falling back to the PyTorch implementation, which syncs per request and therefore stalls ACL graph capture at decode-FULL.
+[0;36m(DiffusionWorker pid=793882)[0;0m [33mWARNING[0m [90m12-07 14:39:53[0m [90m[patch_triton.py:69][0m NPU Triton causal_conv1d_update is unavailable (cannot import name 'causal_conv1d_update_npu' from 'vllm_ascend.ops.triton.mamba.causal_conv1d' (/vllm-workspace/vllm-ascend/vllm_ascend/ops/triton/mamba/causal_conv1d.py)); falling back to the PyTorch implementation, which syncs per request and therefore stalls ACL graph capture at decode-FULL.
+[0;36m(DiffusionWorker pid=793881)[0;0m [32mINFO[0m [90m12-07 14:39:54[0m [90m[ascend_config.py:343][0m Dynamic EPLB is False
+[0;36m(DiffusionWorker pid=793881)[0;0m [32mINFO[0m [90m12-07 14:39:54[0m [90m[ascend_config.py:344][0m The number of redundant experts is 0
+[0;36m(DiffusionWorker pid=793881)[0;0m [32mINFO[0m [90m12-07 14:39:54[0m [90m[ascend_config.py:860][0m FlashComm1 is disabled. Using flashinfer_all2allv as the all2all backend.
+[0;36m(DiffusionWorker pid=793882)[0;0m [32mINFO[0m [90m12-07 14:39:54[0m [90m[ascend_config.py:343][0m Dynamic EPLB is False
+[0;36m(DiffusionWorker pid=793882)[0;0m [32mINFO[0m [90m12-07 14:39:54[0m [90m[ascend_config.py:344][0m The number of redundant experts is 0
+[0;36m(DiffusionWorker pid=793882)[0;0m [32mINFO[0m [90m12-07 14:39:54[0m [90m[ascend_config.py:860][0m FlashComm1 is disabled. Using flashinfer_all2allv as the all2all backend.
+[Gloo] Rank 1 is connected to 1 peer ranks. Expected number of connected peer ranks is : 1
+[Gloo] Rank 0 is connected to 1 peer ranks. Expected number of connected peer ranks is : 1
+[Gloo] Rank 1 is connected to 1 peer ranks. Expected number of connected peer ranks is : 1
+[Gloo] Rank 0 is connected to 1 peer ranks. Expected number of connected peer ranks is : 1
+[0;36m(DiffusionWorker pid=793882)[0;0m [32mINFO[0m [90m12-07 14:39:54[0m [90m[diffusion_worker.py:617][0m Worker 1: Initialized device and distributed environment.
+[0;36m(DiffusionWorker pid=793881)[0;0m [32mINFO[0m [90m12-07 14:39:54[0m [90m[diffusion_worker.py:617][0m Worker 0: Initialized device and distributed environment.
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[0;36m(DiffusionWorker pid=793882)[0;0m [32mINFO[0m [90m12-07 14:39:54[0m [90m[parallel_state.py:759][0m Building SP subgroups from explicit sp_group_ranks (sp_size=2, ulysses=2, ring=1, use_ulysses_low=True).
+[0;36m(DiffusionWorker pid=793881)[0;0m [32mINFO[0m [90m12-07 14:39:54[0m [90m[parallel_state.py:759][0m Building SP subgroups from explicit sp_group_ranks (sp_size=2, ulysses=2, ring=1, use_ulysses_low=True).
+[0;36m(DiffusionWorker pid=793881)[0;0m [32mINFO[0m [90m12-07 14:39:54[0m [90m[parallel_state.py:801][0m SP group details for rank 0: sp_group=[0, 1], ulysses_group=[0, 1], ring_group=[0]
+[0;36m(DiffusionWorker pid=793882)[0;0m [32mINFO[0m [90m12-07 14:39:54[0m [90m[parallel_state.py:801][0m SP group details for rank 1: sp_group=[0, 1], ulysses_group=[0, 1], ring_group=[1]
+[Gloo] Rank 0 is connected to 1 peer ranks. Expected number of connected peer ranks is : 1
+[Gloo] Rank 1 is connected to 1 peer ranks. Expected number of connected peer ranks is : 1
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[rank0]:[W1207 14:39:55.045044232 NPUCachingAllocator.cpp:204] Warning: The current CANN and HDK(driver) versions require processing for 32 padding size, with memory allocation. (function operator())
+[rank1]:[W1207 14:39:55.059466960 NPUCachingAllocator.cpp:204] Warning: The current CANN and HDK(driver) versions require processing for 32 padding size, with memory allocation. (function operator())
+Loading weights:   0%|          | 0/750 [00:00<?, ?it/s]Loading weights:   0%|          | 0/750 [00:00<?, ?it/s]Loading weights:   0%|          | 1/750 [00:00<02:15,  5.51it/s]Loading weights:   5%|▍         | 37/750 [00:00<00:04, 155.78it/s]Loading weights:  12%|█▏        | 92/750 [00:00<00:02, 298.99it/s]Loading weights:  21%|██        | 158/750 [00:00<00:01, 408.24it/s]Loading weights:   0%|          | 1/750 [00:00<06:35,  1.89it/s]Loading weights:  18%|█▊        | 137/750 [00:00<00:02, 289.83it/s]Loading weights:  29%|██▊       | 215/750 [00:00<00:01, 442.83it/s]Loading weights:  36%|███▌      | 270/750 [00:00<00:01, 463.12it/s]Loading weights:  29%|██▉       | 216/750 [00:00<00:01, 379.85it/s]Loading weights:  42%|████▏     | 318/750 [00:00<00:00, 445.97it/s]Loading weights:  38%|███▊      | 287/750 [00:00<00:01, 373.90it/s]Loading weights:  57%|█████▋    | 431/750 [00:00<00:00, 643.90it/s]Loading weights: 100%|██████████| 750/750 [00:01<00:00, 729.69it/s]
+Loading weights:  46%|████▌     | 344/750 [00:01<00:00, 413.67it/s]Loading weights:  71%|███████▏  | 535/750 [00:01<00:00, 765.13it/s]Loading weights: 100%|██████████| 750/750 [00:01<00:00, 617.16it/s]
+[0;36m(DiffusionWorker_SP1 pid=793882)[0;0m [32mINFO[0m [90m12-07 14:39:59[0m [90m[selector.py:93][0m Resolved diffusion attention backend 'FLASH_ATTN' for role='self' via platform default
+[0;36m(DiffusionWorker_SP0 pid=793881)[0;0m [32mINFO[0m [90m12-07 14:40:00[0m [90m[selector.py:93][0m Resolved diffusion attention backend 'FLASH_ATTN' for role='self' via platform default
+[0;36m(DiffusionWorker_SP0 pid=793881)[0;0m [32mINFO[0m [90m12-07 14:40:02[0m [90m[registry.py:740][0m Applying sequence parallelism to QwenImage21Transformer2DModel (transformer) (sp_size=2, ulysses=2, ring=1, allgather=1)
+Multi-thread loading shards:   0% Completed | 0/2 [00:00<?, ?it/s]
+[0;36m(DiffusionWorker_SP1 pid=793882)[0;0m [32mINFO[0m [90m12-07 14:40:02[0m [90m[registry.py:740][0m Applying sequence parallelism to QwenImage21Transformer2DModel (transformer) (sp_size=2, ulysses=2, ring=1, allgather=1)
+Multi-thread loading shards:  50% Completed | 1/2 [00:00<00:00,  1.98it/s]
+Multi-thread loading shards: 100% Completed | 2/2 [00:01<00:00,  1.02it/s]
+Multi-thread loading shards: 100% Completed | 2/2 [00:01<00:00,  1.10it/s]
+
+[0;36m(DiffusionWorker_SP0 pid=793881)[0;0m [32mINFO[0m [90m12-07 14:40:04[0m [90m[diffusers_loader.py:1240][0m Loading weights took 2.18 seconds
+[0;36m(DiffusionWorker_SP0 pid=793881)[0;0m [32mINFO[0m [90m12-07 14:40:05[0m [90m[diffusion_model_runner.py:448][0m Model loading took 30.2126 GiB and 10.735767 seconds
+[0;36m(DiffusionWorker_SP0 pid=793881)[0;0m [32mINFO[0m [90m12-07 14:40:05[0m [90m[diffusion_model_runner.py:454][0m Model runner: Model loaded successfully.
+[0;36m(DiffusionWorker_SP0 pid=793881)[0;0m [32mINFO[0m [90m12-07 14:40:05[0m [90m[diffusion_model_runner.py:542][0m Model runner: Initialization complete.
+[0;36m(DiffusionWorker_SP0 pid=793881)[0;0m [33mWARNING[0m [90m12-07 14:40:05[0m [90m[gpu_memory_utils.py:88][0m NVML init failed, will use profiling fallback: NVML Shared Library Not Found
+[0;36m(DiffusionWorker_SP0 pid=793881)[0;0m [32mINFO[0m [90m12-07 14:40:05[0m [90m[manager.py:219][0m Initializing LoRAManager: device=npu:0, dtype=torch.bfloat16, max_cached_adapters=1, static_lora_path=None
+[0;36m(DiffusionWorker_SP0 pid=793881)[0;0m [32mINFO[0m [90m12-07 14:40:05[0m [90m[diffusion_worker.py:545][0m Worker 0: Initialization complete.
+[0;36m(DiffusionWorker_SP0 pid=793881)[0;0m [32mINFO[0m [90m12-07 14:40:05[0m [90m[diffusion_worker.py:2393][0m Worker 0: Scheduler loop started.
+[0;36m(DiffusionWorker_SP0 pid=793881)[0;0m [32mINFO[0m [90m12-07 14:40:05[0m [90m[diffusion_worker.py:2220][0m Worker 0 ready to receive requests via shared memory
+[0;36m(DiffusionWorker_SP1 pid=793882)[0;0m [32mINFO[0m [90m12-07 14:40:06[0m [90m[diffusion_model_runner.py:448][0m Model loading took 30.2126 GiB and 12.152133 seconds
+[0;36m(DiffusionWorker_SP1 pid=793882)[0;0m [32mINFO[0m [90m12-07 14:40:06[0m [90m[diffusion_model_runner.py:454][0m Model runner: Model loaded successfully.
+[0;36m(DiffusionWorker_SP1 pid=793882)[0;0m [32mINFO[0m [90m12-07 14:40:06[0m [90m[diffusion_model_runner.py:542][0m Model runner: Initialization complete.
+[0;36m(DiffusionWorker_SP1 pid=793882)[0;0m [33mWARNING[0m [90m12-07 14:40:07[0m [90m[gpu_memory_utils.py:88][0m NVML init failed, will use profiling fallback: NVML Shared Library Not Found
+[0;36m(DiffusionWorker_SP1 pid=793882)[0;0m [32mINFO[0m [90m12-07 14:40:07[0m [90m[manager.py:219][0m Initializing LoRAManager: device=npu:1, dtype=torch.bfloat16, max_cached_adapters=1, static_lora_path=None
+[0;36m(DiffusionWorker_SP1 pid=793882)[0;0m [32mINFO[0m [90m12-07 14:40:07[0m [90m[diffusion_worker.py:545][0m Worker 1: Initialization complete.
+[0;36m(DiffusionWorker_SP1 pid=793882)[0;0m [32mINFO[0m [90m12-07 14:40:07[0m [90m[diffusion_worker.py:2393][0m Worker 1: Scheduler loop started.
+[0;36m(DiffusionWorker_SP1 pid=793882)[0;0m [32mINFO[0m [90m12-07 14:40:07[0m [90m[diffusion_worker.py:2220][0m Worker 1 ready to receive requests via shared memory
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:07[0m [90m[multiproc_executor.py:953][0m Async result pump started for 2 worker queue(s)
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:07[0m [90m[diffusion_engine.py:519][0m [RequestBatch] engine init max_num_seqs=1 max_wait_ms=0.0
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:07[0m [90m[diffusion_engine.py:2047][0m dummy run to warm up the model
+  0%|          | 0/8 [00:00<?, ?it/s] 12%|█▎        | 1/8 [00:01<00:09,  1.35s/it] 25%|██▌       | 2/8 [00:01<00:04,  1.27it/s] 50%|█████     | 4/8 [00:01<00:01,  3.04it/s] 75%|███████▌  | 6/8 [00:01<00:00,  5.01it/s]100%|██████████| 8/8 [00:02<00:00,  7.05it/s]100%|██████████| 8/8 [00:02<00:00,  3.85it/s]
+[W1207 14:40:12.902414096 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+[npu] contiguous KV patch not applied: No module named 'vllm_ascend.worker.v1'
+[npu] contiguous KV patch not applied: No module named 'vllm_ascend.worker.v1'
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[inline_stage_diffusion_client.py:83][0m [InlineStageDiffusionClient] stage-0 [rep-0] initialized inline (max_num_seqs=1)
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[stage_runtime.py:1452][0m [StageRuntime] Stage 0 replica 0 initialized (diffusion)
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[orchestrator.py:620][0m [Orchestrator] Starting event loop
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[orchestrator.py:1586][0m [Orchestrator] Event-driven orchestration loop enabled (VLLM_OMNI_EVENT_DRIVEN_ORCH): 0 LLM replica readers, 1 diffusion pollers
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[omni_engine_base.py:401][0m [OmniEngine] Orchestrator ready with 1 stages
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[omni_base.py:238][0m [AsyncOmni] AsyncOmniEngine initialized in 60.13 seconds
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[omni_base.py:257][0m [AsyncOmni] Initialized with 1 stages for model /root/.cache/models/Qwen-Image-2.1-Turbo
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[api_server.py:1035][0m Detected diffusion mode (1 diffusion stage(s))
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[api_server.py:1041][0m Supported tasks: {'x2i'}
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[serving.py:108][0m Robot OpenPI serving disabled for model Qwen/Qwen-Image-2.1-Turbo
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[api_server.py:1159][0m Pure diffusion API server initialized for model: Qwen/Qwen-Image-2.1-Turbo
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[api_server.py:543][0m Starting vLLM API server (pure diffusion mode) on http://127.0.0.1:18093
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:188][0m Available routes are:
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /openapi.json, Methods: HEAD, GET
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /docs, Methods: HEAD, GET
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /docs/oauth2-redirect, Methods: HEAD, GET
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /redoc, Methods: HEAD, GET
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /load, Methods: GET
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /version, Methods: GET
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /kv_event_sources, Methods: GET
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /metrics, Methods: GET
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /set_metrics_level, Methods: POST
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /v1/systemone, Methods: POST
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /v1/decisions, Methods: POST
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /ping, Methods: GET
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /ping, Methods: POST
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /invocations, Methods: POST
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /v1/chat/completions, Methods: POST
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /v1/chat/completions/batch, Methods: POST
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /v1/audio/speech, Methods: POST
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /v1/audio/speech/batch, Methods: POST
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /v1/audio/generate, Methods: POST
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /v1/audio/voices, Methods: GET
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /v1/audio/voices, Methods: POST
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /v1/audio/voices/{name}, Methods: DELETE
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /v1/realtime/sessions, Methods: POST
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /v1/realtime/sessions/{session_id}/step, Methods: POST
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /v1/realtime/sessions/{session_id}/reset, Methods: POST
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /v1/realtime/sessions/{session_id}/close, Methods: POST
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /v1/realtime/sessions/{session_id}/status, Methods: GET
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /health, Methods: GET
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /v1/models, Methods: GET
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /v1/images/generations, Methods: POST
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /v1/images/edits, Methods: POST
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /v1/images/segmentations, Methods: POST
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /v1/videos/segmentations, Methods: POST
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /v1/videos/depth, Methods: POST
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /v1/videos, Methods: POST
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /v1/videos/sync, Methods: POST
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /v1/videos, Methods: GET
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /v1/videos/{video_id}, Methods: GET
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /v1/videos/{video_id}, Methods: DELETE
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /v1/videos/{video_id}/content, Methods: GET
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /v1/omni/sleep, Methods: POST
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /v1/omni/wakeup, Methods: POST
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:197][0m Route: /v1/run, Methods: POST
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:208][0m Route: /v1/audio/speech/stream, Endpoint: streaming_speech
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:208][0m Route: /v1/video/chat/stream, Endpoint: streaming_video_chat
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:208][0m Route: /v1/realtime/video, Endpoint: streaming_video_output
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:208][0m Route: /v1/realtime, Endpoint: realtime_websocket
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:208][0m Route: /v1/duplex, Endpoint: duplex_websocket
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:33[0m [90m[launcher.py:208][0m Route: /v1/realtime/robot/openpi, Endpoint: realtime_robot_openpi
+INFO:     Started server process [793754]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:36[0m [90m[launcher.py:256][0m [shutdown] API server: shutdown triggered
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:36[0m [90m[launcher.py:269][0m [shutdown] API server: stopping engine client mode=abort timeout=0.0s
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:36[0m [90m[omni_base.py:789][0m [AsyncOmni] Shutting down
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:36[0m [90m[omni_engine_base.py:992][0m [OmniEngine] Shutting down Orchestrator
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:36[0m [90m[orchestrator.py:817][0m [Orchestrator] Received shutdown signal
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:36[0m [90m[orchestrator.py:4006][0m [Orchestrator] Shutting down all 1 client(s)
+[0;36m(DiffusionWorker_SP0 pid=793881)[0;0m [32mINFO[0m [90m12-07 14:40:36[0m [90m[diffusion_worker.py:2309][0m Worker 0: Received shutdown message
+[0;36m(DiffusionWorker_SP0 pid=793881)[0;0m [32mINFO[0m [90m12-07 14:40:36[0m [90m[diffusion_worker.py:2333][0m event loop terminated.
+[0;36m(DiffusionWorker_SP1 pid=793882)[0;0m [32mINFO[0m [90m12-07 14:40:36[0m [90m[diffusion_worker.py:2309][0m Worker 1: Received shutdown message
+[0;36m(DiffusionWorker_SP1 pid=793882)[0;0m [32mINFO[0m [90m12-07 14:40:36[0m [90m[diffusion_worker.py:2333][0m event loop terminated.
+[0;36m(DiffusionWorker_SP0 pid=793881)[0;0m [32mINFO[0m [90m12-07 14:40:37[0m [90m[diffusion_worker.py:2416][0m Worker 0: Shutdown complete.
+[0;36m(DiffusionWorker_SP1 pid=793882)[0;0m [32mINFO[0m [90m12-07 14:40:37[0m [90m[diffusion_worker.py:2416][0m Worker 1: Shutdown complete.
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:51[0m [90m[multiproc_executor.py:151][0m Diffusion worker exit codes: [(793881, 0), (793882, 0)]
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:51[0m [90m[stage_pool.py:2230][0m [StagePool] Stage 0 replica 0 shut down
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:51[0m [90m[launcher.py:278][0m [shutdown] API server: engine client stopped
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:51[0m [90m[launcher.py:281][0m [shutdown] API server: signalling HTTP server shutdown
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:51[0m [90m[launcher.py:304][0m [shutdown] API server: shutting down FastAPI HTTP server
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+[0;36m(APIServer pid=793754)[0;0m [32mINFO[0m [90m12-07 14:40:51[0m [90m[omni_base.py:789][0m [AsyncOmni] Shutting down
