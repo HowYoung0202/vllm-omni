@@ -1,0 +1,6 @@
+[0;36m(APIServer pid=1035134)[0;0m [32mINFO[0m [90m12-08 03:27:05[0m [90m[stats.py:957][0m [OmniTiming] req=img_gen-8e691ab6692330d1-86564851 total=10.74s engine=10.74s stages=[0:10.73s]
+[0;36m(APIServer pid=1035134)[0;0m [32mINFO[0m [90m12-08 03:27:14[0m [90m[stats.py:957][0m [OmniTiming] req=img_gen-9c385d5ff4d91642-b589e257 total=9.20s engine=9.20s stages=[0:9.20s]
+[0;36m(APIServer pid=1035134)[0;0m [32mINFO[0m [90m12-08 03:27:23[0m [90m[stats.py:957][0m [OmniTiming] req=img_gen-97610a581e5c21d2-97ccd510 total=9.25s engine=9.25s stages=[0:9.25s]
+[0;36m(APIServer pid=1035134)[0;0m [32mINFO[0m [90m12-08 03:27:33[0m [90m[stats.py:957][0m [OmniTiming] req=img_gen-98648cc73d5e16ba-af461331 total=9.20s engine=9.20s stages=[0:9.20s]
+[0;36m(APIServer pid=1035134)[0;0m [32mINFO[0m [90m12-08 03:27:42[0m [90m[stats.py:957][0m [OmniTiming] req=img_gen-9ffd9c0feb0e3cfb-870cdd6e total=9.34s engine=9.34s stages=[0:9.34s]
+[0;36m(APIServer pid=1035134)[0;0m [32mINFO[0m [90m12-08 03:27:52[0m [90m[stats.py:957][0m [OmniTiming] req=img_gen-9f770a06e510d8b5-8069669c total=9.27s engine=9.27s stages=[0:9.28s]

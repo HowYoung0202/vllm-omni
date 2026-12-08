@@ -1,6 +1,6 @@
 # Qwen-Image-2.1 / 2.1-Turbo performance — Ascend NPU A3
 
-> Serving latency, throughput, and scaling for text-to-image and multi-image edit on one 16-card Ascend node · measured on A3 with vLLM-Omni v0.34.0 (generated 2026-12-07 16:32:43)
+> Serving latency, throughput, and scaling for text-to-image and multi-image edit on one 16-card Ascend node · measured on A3 with vLLM-Omni v0.34.0 (generated 2026-12-08 03:39:50)
 
 ## Summary
 
@@ -310,10 +310,10 @@ that configuration.
 
 | Par. | Model | Task | Resolution | Devices | Avg baseline (MB) | Avg peak (MB) | Avg delta (MB) | Total delta (MB) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| TP1 | base | Multi-image edit | 1024x1024 | 1 | 3174 | 65468 | 62294 | 62294 |
-| TP2 | base | Multi-image edit | 1024x1024 | 2 | 3029 | 52884 | 49855 | 99710 |
-| SP2 | base | Multi-image edit | 1024x1024 | 2 | 4604 | 65494 | 60889 | 121778 |
-| SP4 | base | Multi-image edit | 1024x1024 | 4 | 19432 | 65494 | 46062 | 184249 |
+| TP1 | base | Multi-image edit | 1024x1024 | 1 | 3176 | 48583 | 45407 | 45407 |
+| TP2 | base | Multi-image edit | 1024x1024 | 2 | 8556 | 38205 | 29649 | 59298 |
+| SP2 | base | Multi-image edit | 1024x1024 | 2 | 5632 | 50040 | 44408 | 88816 |
+| SP4 | base | Multi-image edit | 1024x1024 | 4 | 3684 | 49320 | 45636 | 182544 |
 | TP1 | base | Text-to-image | 1024x1024 | 1 | 3174 | 40716 | 37542 | 37542 |
 | TP1 | base | Text-to-image | 1536x1536 | 1 | 3540 | 48005 | 44465 | 44465 |
 | TP1 | base | Text-to-image | 2048x2048 | 1 | 3175 | 57819 | 54644 | 54644 |
@@ -329,14 +329,18 @@ that configuration.
 | SP4 | base | Text-to-image | 1536x1536 | 4 | 3083 | 48592 | 45510 | 182038 |
 | SP4 | base | Text-to-image | 2048x2048 | 4 | 5165 | 59576 | 54411 | 217644 |
 | SP4 | base | Text-to-image | 512x512 | 4 | 4331 | 65517 | 61186 | 244746 |
-| TP1 | turbo | Multi-image edit | 1024x1024 | 1 | 3174 | 65478 | 62304 | 62304 |
-| TP2 | turbo | Multi-image edit | 1024x1024 | 2 | 8553 | 52884 | 44330 | 88661 |
-| SP2 | turbo | Multi-image edit | 1024x1024 | 2 | 29216 | 65513 | 36298 | 72595 |
-| SP4 | turbo | Multi-image edit | 1024x1024 | 4 | 4332 | 64942 | 60610 | 242440 |
+| TP1 | turbo | Multi-image edit | 1024x1024 | 1 | 3176 | 48583 | 45407 | 45407 |
+| TP2 | turbo | Multi-image edit | 1024x1024 | 2 | 8478 | 38204 | 29727 | 59454 |
+| SP2 | turbo | Multi-image edit | 1024x1024 | 2 | 3037 | 50041 | 47004 | 94008 |
+| SP4 | turbo | Multi-image edit | 1024x1024 | 4 | 4590 | 49362 | 44773 | 179091 |
 | TP1 | turbo | Text-to-image | 1024x1024 | 1 | 3174 | 65480 | 62306 | 62306 |
+| TP1 | turbo | Text-to-image | 2048x2048 | 1 | 3176 | 57821 | 54645 | 54645 |
 | TP2 | turbo | Text-to-image | 1024x1024 | 2 | 8015 | 34080 | 26066 | 52131 |
+| TP2 | turbo | Text-to-image | 2048x2048 | 2 | 8230 | 51467 | 43237 | 86474 |
 | SP2 | turbo | Text-to-image | 1024x1024 | 2 | 5116 | 41158 | 36042 | 72085 |
+| SP2 | turbo | Text-to-image | 2048x2048 | 2 | 3784 | 58564 | 54779 | 109558 |
 | SP4 | turbo | Text-to-image | 1024x1024 | 4 | 4588 | 41240 | 36652 | 146608 |
+| SP4 | turbo | Text-to-image | 2048x2048 | 4 | 4078 | 58522 | 54444 | 217775 |
 
 ### Detail (all completed cells)
 

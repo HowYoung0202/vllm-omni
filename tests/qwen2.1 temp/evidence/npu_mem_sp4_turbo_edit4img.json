@@ -1,22 +1,22 @@
 {
   "4": {
-    "baseline_mb": 3172,
-    "peak_mb": 65509,
-    "delta_mb": 62337
+    "baseline_mb": 9390,
+    "peak_mb": 49463,
+    "delta_mb": 40073
   },
   "5": {
-    "baseline_mb": 8082,
-    "peak_mb": 65515,
-    "delta_mb": 57433
+    "baseline_mb": 2900,
+    "peak_mb": 49179,
+    "delta_mb": 46279
   },
   "6": {
-    "baseline_mb": 3172,
-    "peak_mb": 63228,
-    "delta_mb": 60056
+    "baseline_mb": 3170,
+    "peak_mb": 49629,
+    "delta_mb": 46459
   },
   "7": {
-    "baseline_mb": 2901,
-    "peak_mb": 65515,
-    "delta_mb": 62614
+    "baseline_mb": 2899,
+    "peak_mb": 49179,
+    "delta_mb": 46280
   }
 }
