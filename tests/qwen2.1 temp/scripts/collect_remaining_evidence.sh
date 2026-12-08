@@ -23,6 +23,8 @@ FORCE=${FORCE:-0}
 MAX_WAIT=${MAX_WAIT:-1800}
 REPORT=${REPORT:-1}
 PACK=${PACK:-0}
+TASKS=${TASKS:-all}
+RETRIES=${RETRIES:-1}
 DEVICES="4,5,6,7"
 FREE_LIMIT_MB=${FREE_LIMIT_MB:-6000}
 
@@ -95,27 +97,43 @@ run_task() {
   shift 2
   local log="$LOG_DIR/$(date +%Y%m%d-%H%M%S)_${label}.log"
 
+  if [[ "$TASKS" != "all" && ",${TASKS}," != *",${label},"* ]]; then
+    echo "[$(date +%H:%M:%S)] SKIP  ${label} (not selected)" | tee -a "$log"
+    return 0
+  fi
+
   if [[ "$FORCE" != "1" ]] && task_done "$suffix"; then
     echo "[$(date +%H:%M:%S)] SKIP  ${label} (evidence complete)" | tee -a "$log"
     return 0
   fi
 
-  cleanup_env
-  if ! wait_free; then
-    echo "[$(date +%H:%M:%S)] SKIP  ${label} (cards busy)" | tee -a "$log"
-    return 0
-  fi
+  local attempt=0
+  while :; do
+    cleanup_env
+    if ! wait_free; then
+      echo "[$(date +%H:%M:%S)] SKIP  ${label} (cards busy)" | tee -a "$log"
+      return 0
+    fi
 
-  echo "[$(date +%H:%M:%S)] START ${label}" | tee -a "$log"
-  env "$@" bash "$COLLECT" all >>"$log" 2>&1
-  local rc=$?
-  if (( rc != 0 )); then
+    echo "[$(date +%H:%M:%S)] START ${label} (attempt $((attempt + 1)))" | tee -a "$log"
+    env "$@" bash "$COLLECT" all >>"$log" 2>&1
+    local rc=$?
+    if (( rc == 0 )); then
+      echo "[$(date +%H:%M:%S)] OK    ${label} log=${log}" | tee -a "$log"
+      cleanup_env
+      return 0
+    fi
+    if (( attempt < RETRIES )); then
+      attempt=$((attempt + 1))
+      echo "[$(date +%H:%M:%S)] RETRY ${label} rc=${rc} (${attempt}/${RETRIES})" | tee -a "$log"
+      sleep 30
+      continue
+    fi
     echo "[$(date +%H:%M:%S)] FAIL  ${label} rc=${rc} log=${log}" | tee -a "$log"
     FAILED=$((FAILED + 1))
-  else
-    echo "[$(date +%H:%M:%S)] OK    ${label} log=${log}" | tee -a "$log"
-  fi
-  cleanup_env
+    cleanup_env
+    return 0
+  done
 }
 
 echo "== remaining evidence run $(date -Iseconds) =="
