@@ -1,6 +1,6 @@
 # Qwen-Image-2.1 / 2.1-Turbo performance — Ascend NPU A3
 
-> Serving latency, throughput, and scaling for text-to-image and multi-image edit on one 16-card Ascend node · measured on A3 with vLLM-Omni v0.34.0 (generated 2026-12-08 04:47:47)
+> Serving latency, throughput, and scaling for text-to-image and multi-image edit on one 16-card Ascend node · measured on A3 with vLLM-Omni v0.34.0 (generated 2026-12-08 06:34:31)
 
 ## Summary
 
@@ -359,20 +359,20 @@ that configuration.
 | TP2 | base | Text-to-image | 1024x1024 | 2 | 8520 | 34084 | 25564 | 51127 |
 | TP2 | base | Text-to-image | 1536x1536 | 2 | 8306 | 41536 | 33229 | 66458 |
 | TP2 | base | Text-to-image | 2048x2048 | 2 | 8570 | 51465 | 42895 | 85790 |
-| TP2 | base | Text-to-image | 512x512 | 2 | 3028 | 52330 | 49302 | 98603 |
+| TP2 | base | Text-to-image | 512x512 | 2 | 3034 | 29646 | 26612 | 53225 |
 | SP2 | base | Text-to-image | 1024x1024 | 2 | 4607 | 41159 | 36552 | 73104 |
 | SP2 | base | Text-to-image | 1536x1536 | 2 | 4092 | 48615 | 44522 | 89045 |
 | SP2 | base | Text-to-image | 2048x2048 | 2 | 4607 | 58564 | 53957 | 107914 |
-| SP2 | base | Text-to-image | 512x512 | 2 | 3036 | 36679 | 33643 | 67286 |
+| SP2 | base | Text-to-image | 512x512 | 2 | 3033 | 36674 | 33641 | 67282 |
 | SP4 | base | Text-to-image | 1024x1024 | 4 | 3309 | 41241 | 37932 | 151727 |
 | SP4 | base | Text-to-image | 1536x1536 | 4 | 3083 | 48592 | 45510 | 182038 |
 | SP4 | base | Text-to-image | 2048x2048 | 4 | 5165 | 59576 | 54411 | 217644 |
-| SP4 | base | Text-to-image | 512x512 | 4 | 4331 | 65517 | 61186 | 244746 |
+| SP4 | base | Text-to-image | 512x512 | 4 | 3027 | 36717 | 33690 | 134760 |
 | TP1 | turbo | Multi-image edit | 1024x1024 | 1 | 3176 | 48583 | 45407 | 45407 |
 | TP2 | turbo | Multi-image edit | 1024x1024 | 2 | 8478 | 38204 | 29727 | 59454 |
 | SP2 | turbo | Multi-image edit | 1024x1024 | 2 | 3037 | 50041 | 47004 | 94008 |
 | SP4 | turbo | Multi-image edit | 1024x1024 | 4 | 4590 | 49362 | 44773 | 179091 |
-| TP1 | turbo | Text-to-image | 1024x1024 | 1 | 3174 | 65480 | 62306 | 62306 |
+| TP1 | turbo | Text-to-image | 1024x1024 | 1 | 3169 | 40712 | 37543 | 37543 |
 | TP1 | turbo | Text-to-image | 2048x2048 | 1 | 3176 | 57821 | 54645 | 54645 |
 | TP2 | turbo | Text-to-image | 1024x1024 | 2 | 8015 | 34080 | 26066 | 52131 |
 | TP2 | turbo | Text-to-image | 2048x2048 | 2 | 8230 | 51467 | 43237 | 86474 |

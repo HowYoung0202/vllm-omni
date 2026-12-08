@@ -1,5 +1,5 @@
-{"i": 0, "status": 200, "latency_s": 6.5662}
-{"i": 1, "status": 200, "latency_s": 6.2633}
-{"i": 2, "status": 200, "latency_s": 6.4327}
-{"i": 3, "status": 200, "latency_s": 6.3508}
-{"i": 4, "status": 200, "latency_s": 6.2559}
+{"i": 0, "status": 200, "latency_s": 1.4447}
+{"i": 1, "status": 200, "latency_s": 1.3753}
+{"i": 2, "status": 200, "latency_s": 1.5424}
+{"i": 3, "status": 200, "latency_s": 1.4996}
+{"i": 4, "status": 200, "latency_s": 1.6856}
