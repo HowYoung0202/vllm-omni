@@ -82,9 +82,13 @@ def send(row):
     if task == "t2i":
         return requests.post(url, json=payload(row), timeout=1800)
     data = payload(row)
+    # JSONL image_paths are relative to <repo>/tests (the perf runner's cwd).
+    tests_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(dataset))))
     handles, files = [], []
     try:
         for path in row.get("image_paths", []):
+            if not os.path.isabs(path):
+                path = os.path.join(tests_dir, path)
             fh = open(path, "rb")
             handles.append(fh)
             files.append(("image", (os.path.basename(path), fh, "image/png")))
