@@ -1,6 +1,6 @@
 # Qwen-Image-2.1 / 2.1-Turbo performance — Ascend NPU A3
 
-> Serving latency, throughput, and scaling for text-to-image and multi-image edit on one 16-card Ascend node · measured on A3 with vLLM-Omni v0.34.0 (generated 2026-12-08 03:39:50)
+> Serving latency, throughput, and scaling for text-to-image and multi-image edit on one 16-card Ascend node · measured on A3 with vLLM-Omni v0.34.0 (generated 2026-12-08 11:47:05)
 
 ## Summary
 
@@ -103,6 +103,12 @@ cd /data/vllm-omni && VLLM_OMNI_TARGET_DEVICE=npu pip install -v -e . --no-build
 
 The example mounts cards 0–7; the node has 16 cards, and this test uses 4–7. Adjust `--device` to the free cards on the host.
 
+The in-repo benchmark client also needs a few Python packages:
+
+```bash
+pip install pandas pillow aiohttp tqdm requests
+```
+
 ### Serve profiles
 
 | Profile | Cards | Key flags |
@@ -143,7 +149,31 @@ vllm serve /data/models/Qwen-Image-2.1-Turbo --omni --host 0.0.0.0 --port 8091 \
 For the base model, change the checkpoint path and `--served-model-name
 Qwen/Qwen-Image-2.1`, and set `num_inference_steps` per request (20 or 50).
 
+```bash
+vllm serve /data/models/Qwen-Image-2.1 --omni --host 0.0.0.0 --port 8091 \
+  --served-model-name Qwen/Qwen-Image-2.1 \
+  --num-gpus 1 --enforce-eager --trust-remote-code
+```
+
+Replace `/data/models/...` with the local checkpoint path or the Hugging Face
+repository id (`Qwen/Qwen-Image-2.1-Turbo`).
+
 ### Benchmark client
+
+The client reads one request per JSONL line. A minimal text-to-image file:
+
+```jsonl
+{"prompt": "A ceramic teapot on a wooden table", "seed": 42, "true_cfg_scale": 1.0}
+```
+
+For edits add `image_paths`; paths are resolved from `<repo>/tests` (the
+perf runner's working directory), so use repo-relative paths or absolute paths:
+
+```jsonl
+{"prompt": "Picture 1 is the subject, Picture 2 is the background. Combine them.", "seed": 42, "image_paths": ["/abs/path/ref1.png", "/abs/path/ref2.png"]}
+```
+
+Measure 1024² text-to-image (20 prompts, one warmup discarded):
 
 ```bash
 python benchmarks/diffusion/diffusion_benchmark_serving.py \
@@ -155,13 +185,16 @@ python benchmarks/diffusion/diffusion_benchmark_serving.py \
   --output-file t2i_1024_metrics.json
 ```
 
-For edits use `--endpoint /v1/images/edits --task i2i`; each JSONL row must carry
-`image_paths`.
+`--dataset-path` is resolved from the repo root; `image_paths` rows are
+resolved from `<repo>/tests`. The full fixed corpus used here is an internal
+asset; any JSONL in this schema reproduces the method, but numbers are
+comparable only when the same inputs are used.
 
 ## Verification
 
 ```bash
-curl -sf http://127.0.0.1:8091/health
+# Wait for the server, then check the health endpoint
+until curl -sf http://127.0.0.1:8091/health; do sleep 5; done
 
 curl -sS -X POST http://127.0.0.1:8091/v1/images/generations \
   -H 'Content-Type: application/json' \
@@ -174,8 +207,13 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/generations \
 curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
   -F model=Qwen/Qwen-Image-2.1-Turbo \
   -F 'prompt=Picture 1 is the subject, Picture 2 is the background. Combine them into one coherent image.' \
-  -F image=@ref1.png -F image=@ref2.png -F seed=42
+  -F image=@ref1.png -F image=@ref2.png -F seed=42 \
+  | jq -r '.data[0].b64_json' | base64 -d > edit.png
 ```
+
+Replace `ref1.png`/`ref2.png` with any two local images. Expected results:
+`out.png` and `edit.png` are non-empty PNG files (`test -s out.png`), and
+the API returns `200` with `data[0].b64_json`.
 
 ## Reproducibility
 

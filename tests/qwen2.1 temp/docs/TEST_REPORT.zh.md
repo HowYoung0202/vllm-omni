@@ -1,6 +1,6 @@
 # Qwen-Image-2.1 / 2.1-Turbo 性能测试 — Ascend NPU A3
 
-> 单机 16 卡昇腾 NPU 上文生图与多图编辑的时延、吞吐与伸缩参考 · 实测：A3，vLLM-Omni v0.34.0（报告生成于 2026-12-08 03:39:50）
+> 单机 16 卡昇腾 NPU 上文生图与多图编辑的时延、吞吐与伸缩参考 · 实测：A3，vLLM-Omni v0.34.0（报告生成于 2026-12-08 11:47:05）
 
 ## Summary
 
@@ -101,6 +101,12 @@ cd /data/vllm-omni && VLLM_OMNI_TARGET_DEVICE=npu pip install -v -e . --no-build
 
 容器示例挂载 0–7；本机共有 16 卡，测试使用其中的 4–7，实际按空闲卡调整 `--device`。
 
+仓库自带的 benchmark client 还需要以下依赖：
+
+```bash
+pip install pandas pillow aiohttp tqdm requests
+```
+
 ### 测试档位与启动命令
 
 | 档位 | 卡号 | 关键参数 |
@@ -140,7 +146,30 @@ vllm serve /data/models/Qwen-Image-2.1-Turbo --omni --host 0.0.0.0 --port 8091 \
 base 模型替换 checkpoint 路径与 `--served-model-name Qwen/Qwen-Image-2.1`，并按
 请求设置 `num_inference_steps`（20 或 50）。
 
+```bash
+vllm serve /data/models/Qwen-Image-2.1 --omni --host 0.0.0.0 --port 8091 \
+  --served-model-name Qwen/Qwen-Image-2.1 \
+  --num-gpus 1 --enforce-eager --trust-remote-code
+```
+
+将 `/data/models/...` 替换为本地 checkpoint 路径或 Hugging Face 仓库 id。
+
 ### Benchmark client
+
+客户端按 JSONL 每行一个请求。最小文生图文件：
+
+```jsonl
+{"prompt": "A ceramic teapot on a wooden table", "seed": 42, "true_cfg_scale": 1.0}
+```
+
+编辑任务在行内增加 `image_paths`；路径从 `<repo>/tests` 解析（perf runner 的工作目录），
+可用仓库相对路径或绝对路径：
+
+```jsonl
+{"prompt": "Picture 1 is the subject, Picture 2 is the background. Combine them.", "seed": 42, "image_paths": ["/abs/path/ref1.png", "/abs/path/ref2.png"]}
+```
+
+测量 1024² 文生图（20 条 prompt，丢弃 1 次 warmup）：
 
 ```bash
 python benchmarks/diffusion/diffusion_benchmark_serving.py \
@@ -152,13 +181,14 @@ python benchmarks/diffusion/diffusion_benchmark_serving.py \
   --output-file t2i_1024_metrics.json
 ```
 
-编辑任务把 `--endpoint` 换成 `/v1/images/edits`、`--task i2i`，输入 JSONL 行需带
-`image_paths`。
+`--dataset-path` 从仓库根解析；`image_paths` 从 `<repo>/tests` 解析。完整固定输入
+是内部资产；任何同 schema 的 JSONL 都能复现方法，但只有相同输入的数字可横向比较。
 
 ## Verification
 
 ```bash
-curl -sf http://127.0.0.1:8091/health
+# 等待服务就绪，再检查健康接口
+until curl -sf http://127.0.0.1:8091/health; do sleep 5; done
 
 curl -sS -X POST http://127.0.0.1:8091/v1/images/generations \
   -H 'Content-Type: application/json' \
@@ -171,8 +201,13 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/generations \
 curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
   -F model=Qwen/Qwen-Image-2.1-Turbo \
   -F 'prompt=Picture 1 is the subject, Picture 2 is the background. Combine them into one coherent image.' \
-  -F image=@ref1.png -F image=@ref2.png -F seed=42
+  -F image=@ref1.png -F image=@ref2.png -F seed=42 \
+  | jq -r '.data[0].b64_json' | base64 -d > edit.png
 ```
+
+将 `ref1.png`/`ref2.png` 替换为任意两张本地图片。预期结果：
+`out.png`、`edit.png` 为非空 PNG（`test -s out.png`），接口返回 `200` 且包含
+`data[0].b64_json`。
 
 ## Reproducibility
 
