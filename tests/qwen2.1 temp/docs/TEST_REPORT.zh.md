@@ -1,6 +1,6 @@
 # Qwen-Image-2.1 / 2.1-Turbo 性能测试 — Ascend NPU A3
 
-> 单机 16 卡昇腾 NPU 上文生图与多图编辑的时延、吞吐与伸缩参考 · 实测：A3，vLLM-Omni v0.34.0（报告生成于 2026-12-08 14:39:44）
+> 单机 16 卡昇腾 NPU 上文生图与多图编辑的时延、吞吐与伸缩参考 · 实测：A3，vLLM-Omni v0.34.0（报告生成于 2026-12-08 15:13:08）
 
 ## Summary
 
@@ -63,7 +63,7 @@
 | - | - |
 | 加速器 | Ascend A3 |
 | 单卡 HBM | 64 GB |
-| 设备数 | 16（测试使用空闲卡；首轮 TP1=4、TP2/SP2=4,5、SP4=4–7，补采使用 0–3） |
+| 设备数 | 16（测试使用空闲卡） |
 | 设备互联 | HCCS |
 | 资格范围 | 单机、独占所选卡；共享机器需跑前/跑后 `npu-smi` 对齐 |
 
@@ -99,7 +99,7 @@ git clone -b v0.34.0 https://github.com/vllm-project/vllm-omni.git /data/vllm-om
 cd /data/vllm-omni && VLLM_OMNI_TARGET_DEVICE=npu pip install -v -e . --no-build-isolation
 ```
 
-容器示例挂载 0–7；本机共有 16 卡。首轮使用 4–7，部分补采使用 0–3，实际按空闲卡调整 `--device`。
+容器示例挂载 0–7；本机共有 16 卡，测试使用空闲卡，按实际卡调整 `--device`。
 
 仓库自带的 benchmark client 还需要以下依赖：
 
@@ -109,16 +109,19 @@ pip install pandas pillow aiohttp tqdm requests
 
 ### 测试档位与启动命令
 
-| 档位 | 卡号 | 关键参数 |
+| 档位 | 设备数 | 关键参数 |
 | - | - | - |
-| TP1 | 4 | `--num-gpus 1` |
-| TP2 | 4,5 | `--num-gpus 2 --tensor-parallel-size 2` |
-| SP2 | 4,5 | `--num-gpus 2 --ulysses-degree 2 --ulysses-mode strict` |
-| SP4 | 4–7 | `--num-gpus 4 --ulysses-degree 4 --ulysses-mode strict` |
+| TP1 | 1 | `--num-gpus 1` |
+| TP2 | 2 | `--num-gpus 2 --tensor-parallel-size 2` |
+| SP2 | 2 | `--num-gpus 2 --ulysses-degree 2 --ulysses-mode strict` |
+| SP4 | 4 | `--num-gpus 4 --ulysses-degree 4 --ulysses-mode strict` |
 
-公共参数：`--enforce-eager --trust-remote-code`。表中卡号为示例；本次补采使用 0–3，实际按空闲卡调整。
+公共参数：`--enforce-eager --trust-remote-code`。每个命令前用
+`ASCEND_RT_VISIBLE_DEVICES` 选择空闲卡；`--num-gpus` 为卡数。
 
 ```bash
+export ASCEND_RT_VISIBLE_DEVICES="<free-card-ids>"   # 替换为空闲卡号
+
 # TP1（单卡）
 vllm serve /data/models/Qwen-Image-2.1-Turbo --omni --host 0.0.0.0 --port 8091 \
   --served-model-name Qwen/Qwen-Image-2.1-Turbo \
@@ -224,13 +227,17 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
   N 发正式请求，并发度 1；主指标为客户端端到端中位数，另记录 P95/P99、QPS；
   服务端 `OmniTiming ... engine=` 单独提取，不与客户端口径混用。仅采用 `failed=0`
   的完整记录。
-- **证据**：
-  - 原始聚合结果：`results/a3/raw/diffusion_result_*.json`（链接见 References），
-    每格取 timestamp 最新的成功记录；
-  - 逐请求引擎时延：phase 日志中的 `OmniTiming` 行；
-  - 逐请求客户端时延与代表性输出：见 PR 附件/证据包；
-  - 显存：`npu-smi` 每 die 的 baseline 与运行期峰值，峰值减基线得到增量
-    （共享卡必须减去基线）。
+- **证据**：PR 附件包含：
+  - `results/a3/raw/*.json`：延迟/加速比/明细表的原始记录（N=20/10/5）；
+  - `evidence/per_request_*.jsonl`：5 条探针，含 `i`、`status`、`latency_s`；
+  - `evidence/npu_mem_*.json`：每 die 的 `baseline_mb`、`peak_mb`、`delta_mb`；
+  - `evidence/omni_timing_*.txt`：服务端 `OmniTiming` 行；
+  - `evidence/sample_*.jpg`：原分辨率样图预览；
+  - `environment.json`、`image_digest.txt`、`model_*.txt`、`SHA256SUMS`。
+- **核对方法**：`sha256sum -c SHA256SUMS`；镜像与模型版本对照实测环境；表格每格取
+  raw 中 `failed_requests=0` 的最新 `timestamp` 记录，比对 `latency_median`；探针确认
+  5 行 `status=200`（中位数仅作抽查，不等同表格 N）；校验 `delta = peak - baseline`；
+  样图分辨率与负载一致。
 - **范围说明**：仅 A3 在 v0.34.0 镜像上重新测量；A2/A5 与 910B1 的数字为历史参考，
   不可读作本镜像的测量结果。
 
@@ -462,11 +469,9 @@ Qwen-Image-2.1-Turbo（固定 8 步蒸馏网格）的在线服务性能实测结
   按 `npu-smi` baseline/peak 方法评估，见 Reproducibility。
 - **显存表**：同一测试的多张卡取平均；分辨率和任务由采集参数决定（无后缀默认 1024² 文生图）；`设备数` 为该测试使用的 die 数；`平均增量 = 平均峰值 − 平均基线`，跨卡判断占用时看增量；“总增量”是各 die 增量之和。
 - **显存与并行**：Ulysses（SP）切分序列/token，不切分权重，每个 rank 仍持有完整文本编码器/DiT/VAE；batch 1 下激活占比小，所以 SP4 的单卡增量接近 TP1，而 TP2 因切分权重明显更低。SP4 的收益是时延，不是单卡显存；按总增量看，SP2/SP4 反而更高。
-- **2048² 极限档**：单独用 `EXTREME=1` 运行，不重跑常规矩阵。首轮 base SP4 记录尾延迟异常（p95 44.8 s）为共享卡干扰；复测后 base SP4 为 11.47 s、turbo 5.32 s，与证据脚本的逐请求结果一致。2048² 下 SP4 仍是最快档。显存以 `npu-smi` baseline/peak 为准。
+- **2048² 极限档**：单独运行，不重跑常规矩阵；2048² 下 SP4 仍是最快档，显存以 `npu-smi` baseline/peak 为准。
 - **测量局限**：单机、单次测量、共享主机；小于约 5% 的差异视为噪声，尤其是 512²
   的四卡档。
-- **数据选择**：raw 中存在多天、修复前后产生的记录，报告只取每格最新的成功记录。
-- **参考基线（historical）**：`Qwen-Image-2.1-NPU.md` 的 Turbo TP1 2.67 s、
   SP4 1.47 s，base TP1 6.25 s、SP4 2.87 s，来自 910B1 / vLLM 0.32.0，不是本镜像测量。
 
 ## Supported features

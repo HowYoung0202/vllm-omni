@@ -61,7 +61,7 @@ where the evidence lives.
 | - | - |
 | Accelerator | Ascend A3 |
 | HBM per device | 64 GB |
-| Devices | 16 (free cards; first pass TP1=4, TP2/SP2=4,5, SP4=4–7; re-collection used 0–3) |
+| Devices | 16 (the test uses free cards) |
 | Interconnect | HCCS |
 | Qualification scope | Single node, exclusive selected cards; align `npu-smi` before/after on shared hosts |
 
@@ -97,7 +97,7 @@ git clone -b v0.34.0 https://github.com/vllm-project/vllm-omni.git /data/vllm-om
 cd /data/vllm-omni && VLLM_OMNI_TARGET_DEVICE=npu pip install -v -e . --no-build-isolation
 ```
 
-The example mounts cards 0–7; the node has 16 cards. The first pass used 4–7 and part of the re-collection used 0–3; adjust `--device` to the free cards on the host.
+The example mounts cards 0–7; the node has 16 cards. The test uses free cards; adjust `--device` to the selected cards on the host.
 
 The in-repo benchmark client also needs a few Python packages:
 
@@ -107,17 +107,19 @@ pip install pandas pillow aiohttp tqdm requests
 
 ### Serve profiles
 
-| Profile | Cards | Key flags |
+| Profile | Devices | Key flags |
 | - | - | - |
-| TP1 | 4 | `--num-gpus 1` |
-| TP2 | 4,5 | `--num-gpus 2 --tensor-parallel-size 2` |
-| SP2 | 4,5 | `--num-gpus 2 --ulysses-degree 2 --ulysses-mode strict` |
-| SP4 | 4–7 | `--num-gpus 4 --ulysses-degree 4 --ulysses-mode strict` |
+| TP1 | 1 | `--num-gpus 1` |
+| TP2 | 2 | `--num-gpus 2 --tensor-parallel-size 2` |
+| SP2 | 2 | `--num-gpus 2 --ulysses-degree 2 --ulysses-mode strict` |
+| SP4 | 4 | `--num-gpus 4 --ulysses-degree 4 --ulysses-mode strict` |
 
-Common flags: `--enforce-eager --trust-remote-code`. Card ids above are
-examples; the re-collection used 0–3. Adjust them to the free devices on the host.
+Common flags: `--enforce-eager --trust-remote-code`. Before each command,
+select the free devices with `ASCEND_RT_VISIBLE_DEVICES`; `--num-gpus` is their count.
 
 ```bash
+export ASCEND_RT_VISIBLE_DEVICES="<free-card-ids>"   # replace
+
 # TP1 (single card)
 vllm serve /data/models/Qwen-Image-2.1-Turbo --omni --host 0.0.0.0 --port 8091 \
   --served-model-name Qwen/Qwen-Image-2.1-Turbo \
@@ -228,14 +230,19 @@ the API returns `200` with `data[0].b64_json`.
   P95/P99 and QPS; engine-side `OmniTiming ... engine=` values are extracted
   separately and never mixed with the client basis. Only fully successful
   (`failed=0`) records are used.
-- **Evidence**:
-  - raw aggregate results: `results/a3/raw/diffusion_result_*.json` (link under
-    References); each cell uses the newest successful record;
-  - per-request engine timings: `OmniTiming` lines in the phase logs;
-  - per-request client latencies and representative outputs: PR attachment /
-    evidence bundle;
-  - memory: per-die `npu-smi` baseline and peak during the run; peak minus
-    baseline gives the increment (required on shared cards).
+- **Evidence**: the PR attachment contains:
+  - `results/a3/raw/*.json` — benchmark records behind the tables (N=20/10/5);
+  - `evidence/per_request_*.jsonl` — 5-request probes with `i`, `status`, `latency_s`;
+  - `evidence/npu_mem_*.json` — per-device `baseline_mb`, `peak_mb`, `delta_mb`;
+  - `evidence/omni_timing_*.txt` — server-side `OmniTiming` lines;
+  - `evidence/sample_*.jpg` — output previews at the original dimensions;
+  - `environment.json`, `image_digest.txt`, `model_*.txt`, and `SHA256SUMS`.
+- **How to check**: run `sha256sum -c SHA256SUMS`; compare the image digest and
+  model revisions with the measured environment; for each table cell, use the
+  newest `raw/` record with `failed_requests=0` and compare `latency_median`;
+  confirm the probe files have five `status=200` rows (their median is a spot
+  check, not the table N); check `delta = peak - baseline`; and match sample
+  dimensions to the workload.
 - **Scope**: only A3 was remeasured on v0.34.0; A2/A5 and the 910B1 numbers are
   historical and must not be read as measurements from this image.
 
@@ -252,11 +259,9 @@ the API returns `200` with `data[0].b64_json`.
   method described in Reproducibility.
 - **Memory table**: values are averaged across the dies used by one test; resolution and task come from the collection parameters (no suffix means 1024² text-to-image); `Devices` is the die count; `avg delta = avg peak − avg baseline`, and delta is the number to use on shared cards; Total delta is the sum across the dies of a test.
 - **Memory vs parallelism**: Ulysses (SP) shards the sequence/tokens, not the weights; every rank still holds the full text encoder/DiT/VAE. At batch 1 the activation share is small, so SP4's per-die delta is close to TP1, while TP2 is clearly lower because it shards weights. SP4 buys latency, not per-die memory; by total delta, SP2/SP4 are higher.
-- **2048² extreme tier**: run separately with `EXTREME=1`. The first base SP4 record had an abnormal tail (p95 44.8 s) caused by neighbour interference; the re-measurement gives 11.47 s for base and 5.32 s for turbo, matching the per-request evidence run. SP4 remains the fastest tier at 2048². Memory comes from `npu-smi` baseline/peak.
+- **2048² extreme tier**: run separately; SP4 remains the fastest tier at 2048², with memory from `npu-smi` baseline/peak.
 - **Limits**: single machine, single measurement session, shared host;
   differences below about 5% are noise, especially the 512² four-card cell.
-- **Record selection**: raw results include multiple days and pre-fix runs; the
-  report uses only the newest successful record per cell.
 - **Reference baseline (historical)**: the Turbo TP1 2.67 s, SP4 1.47 s and base
   TP1 6.25 s, SP4 2.87 s in `Qwen-Image-2.1-NPU.md` come from 910B1 / vLLM
   0.32.0, not from this image.
