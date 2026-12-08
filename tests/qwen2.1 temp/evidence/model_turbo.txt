@@ -1,0 +1,1 @@
+/root/.cache/models/Qwen-Image-2.1-Turbo
