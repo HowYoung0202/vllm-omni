@@ -5,7 +5,8 @@
 #
 #   bash "tests/qwen2.1 temp/scripts/collect_remaining_evidence.sh"
 #   FORCE=1 ...        re-run tasks even if their evidence exists
-#   MAX_WAIT=3600 ...  wait up to N seconds for cards 4-7 to become free
+#   DEVICES=0,1,2,3 ... card set (default 4,5,6,7)
+#   MAX_WAIT=3600 ...  wait up to N seconds for the cards to become free
 #   REPORT=0 ...       skip fill_report.py at the end
 #   PACK=1 ...         also tar the evidence directory
 #
@@ -25,8 +26,16 @@ REPORT=${REPORT:-1}
 PACK=${PACK:-0}
 TASKS=${TASKS:-all}
 RETRIES=${RETRIES:-1}
-DEVICES="4,5,6,7"
+DEVICES=${DEVICES:-4,5,6,7}
 FREE_LIMIT_MB=${FREE_LIMIT_MB:-6000}
+
+# Derive per-profile card sets from DEVICES unless explicitly overridden.
+IFS=',' read -r -a _devs <<< "$DEVICES"
+DEVICES_TP1=${DEVICES_TP1:-${_devs[0]:-4}}
+DEVICES_TP2=${DEVICES_TP2:-${_devs[0]:-4},${_devs[1]:-5}}
+DEVICES_SP2=${DEVICES_SP2:-${_devs[0]:-4},${_devs[1]:-5}}
+DEVICES_SP4=${DEVICES_SP4:-$DEVICES}
+export DEVICES_TP1 DEVICES_TP2 DEVICES_SP2 DEVICES_SP4
 
 mkdir -p "$LOG_DIR" "$EVID"
 

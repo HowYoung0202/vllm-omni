@@ -209,17 +209,22 @@ run_profile() {
   echo "=== ${label} done"
 }
 
+DEVICES_TP1=${DEVICES_TP1:-4}
+DEVICES_TP2=${DEVICES_TP2:-4,5}
+DEVICES_SP2=${DEVICES_SP2:-4,5}
+DEVICES_SP4=${DEVICES_SP4:-4,5,6,7}
+
 TARGET=${1:-all}
 case "$TARGET" in
-  tp1) run_profile tp1 4 1 ;;
-  tp2) run_profile tp2 4,5 2 --tensor-parallel-size 2 ;;
-  sp2) run_profile sp2 4,5 2 --ulysses-degree 2 --ulysses-mode strict ;;
-  sp4) run_profile sp4 4,5,6,7 4 --ulysses-degree 4 --ulysses-mode strict ;;
+  tp1) run_profile tp1 "$DEVICES_TP1" 1 ;;
+  tp2) run_profile tp2 "$DEVICES_TP2" 2 --tensor-parallel-size 2 ;;
+  sp2) run_profile sp2 "$DEVICES_SP2" 2 --ulysses-degree 2 --ulysses-mode strict ;;
+  sp4) run_profile sp4 "$DEVICES_SP4" 4 --ulysses-degree 4 --ulysses-mode strict ;;
   all)
-    run_profile tp1 4 1
-    run_profile tp2 4,5 2 --tensor-parallel-size 2
-    run_profile sp2 4,5 2 --ulysses-degree 2 --ulysses-mode strict
-    run_profile sp4 4,5,6,7 4 --ulysses-degree 4 --ulysses-mode strict
+    run_profile tp1 "$DEVICES_TP1" 1
+    run_profile tp2 "$DEVICES_TP2" 2 --tensor-parallel-size 2
+    run_profile sp2 "$DEVICES_SP2" 2 --ulysses-degree 2 --ulysses-mode strict
+    run_profile sp4 "$DEVICES_SP4" 4 --ulysses-degree 4 --ulysses-mode strict
     ;;
   *) echo "usage: $0 [tp1|tp2|sp2|sp4|all]" >&2; exit 1 ;;
 esac
