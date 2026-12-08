@@ -59,7 +59,7 @@
 | - | - |
 | 加速器 | Ascend A3 |
 | 单卡 HBM | 64 GB |
-| 设备数 | 16（本测试使用空闲卡，TP1=4、TP2/SP2=4,5、SP4=4–7） |
+| 设备数 | 16（测试使用空闲卡；首轮 TP1=4、TP2/SP2=4,5、SP4=4–7，补采使用 0–3） |
 | 设备互联 | HCCS |
 | 资格范围 | 单机、独占所选卡；共享机器需跑前/跑后 `npu-smi` 对齐 |
 
@@ -95,7 +95,7 @@ git clone -b v0.34.0 https://github.com/vllm-project/vllm-omni.git /data/vllm-om
 cd /data/vllm-omni && VLLM_OMNI_TARGET_DEVICE=npu pip install -v -e . --no-build-isolation
 ```
 
-容器示例挂载 0–7；本机共有 16 卡，测试使用其中的 4–7，实际按空闲卡调整 `--device`。
+容器示例挂载 0–7；本机共有 16 卡。首轮使用 4–7，部分补采使用 0–3，实际按空闲卡调整 `--device`。
 
 仓库自带的 benchmark client 还需要以下依赖：
 
@@ -112,7 +112,7 @@ pip install pandas pillow aiohttp tqdm requests
 | SP2 | 4,5 | `--num-gpus 2 --ulysses-degree 2 --ulysses-mode strict` |
 | SP4 | 4–7 | `--num-gpus 4 --ulysses-degree 4 --ulysses-mode strict` |
 
-公共参数：`--enforce-eager --trust-remote-code`。卡号按实际空闲卡调整。
+公共参数：`--enforce-eager --trust-remote-code`。表中卡号为示例；本次补采使用 0–3，实际按空闲卡调整。
 
 ```bash
 # TP1（单卡）

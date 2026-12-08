@@ -1,6 +1,6 @@
 # Qwen-Image-2.1 / 2.1-Turbo performance — Ascend NPU A3
 
-> Serving latency, throughput, and scaling for text-to-image and multi-image edit on one 16-card Ascend node · measured on A3 with vLLM-Omni v0.34.0 (generated 2026-12-08 06:34:31)
+> Serving latency, throughput, and scaling for text-to-image and multi-image edit on one 16-card Ascend node · measured on A3 with vLLM-Omni v0.34.0 (generated 2026-12-08 14:39:44)
 
 ## Summary
 
@@ -65,7 +65,7 @@ where the evidence lives.
 | - | - |
 | Accelerator | Ascend A3 |
 | HBM per device | 64 GB |
-| Devices | 16 (this test uses free cards: TP1=4, TP2/SP2=4,5, SP4=4–7) |
+| Devices | 16 (free cards; first pass TP1=4, TP2/SP2=4,5, SP4=4–7; re-collection used 0–3) |
 | Interconnect | HCCS |
 | Qualification scope | Single node, exclusive selected cards; align `npu-smi` before/after on shared hosts |
 
@@ -101,7 +101,7 @@ git clone -b v0.34.0 https://github.com/vllm-project/vllm-omni.git /data/vllm-om
 cd /data/vllm-omni && VLLM_OMNI_TARGET_DEVICE=npu pip install -v -e . --no-build-isolation
 ```
 
-The example mounts cards 0–7; the node has 16 cards, and this test uses 4–7. Adjust `--device` to the free cards on the host.
+The example mounts cards 0–7; the node has 16 cards. The first pass used 4–7 and part of the re-collection used 0–3; adjust `--device` to the free cards on the host.
 
 The in-repo benchmark client also needs a few Python packages:
 
@@ -118,8 +118,8 @@ pip install pandas pillow aiohttp tqdm requests
 | SP2 | 4,5 | `--num-gpus 2 --ulysses-degree 2 --ulysses-mode strict` |
 | SP4 | 4–7 | `--num-gpus 4 --ulysses-degree 4 --ulysses-mode strict` |
 
-Common flags: `--enforce-eager --trust-remote-code`. Adjust card ids to the free
-devices on the host.
+Common flags: `--enforce-eager --trust-remote-code`. Card ids above are
+examples; the re-collection used 0–3. Adjust them to the free devices on the host.
 
 ```bash
 # TP1 (single card)
