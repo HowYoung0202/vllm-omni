@@ -33,7 +33,7 @@ fi
 
 cd "${REPO_DIR}" || exit 1
 OUT_DIR="${REPO_DIR}/tests/qwen2.1 temp/results/samples/${TAG}"
-DATASET="${REPO_DIR}/tests/qwen2.1 temp/prompts/t2i.jsonl"
+DATASET="${REPO_DIR}/examples/Qwen-Image-2.1/prompts/t2i.jsonl"
 
 export ASCEND_RT_VISIBLE_DEVICES="${DEVICE}"
 export VLLM_WORKER_MULTIPROC_METHOD="${VLLM_WORKER_MULTIPROC_METHOD:-spawn}"

@@ -11,6 +11,7 @@ set -uo pipefail
 
 REPO_DIR=${REPO_DIR:-/data/vllm-omni}
 CAMPAIGN="$REPO_DIR/tests/qwen2.1 temp"
+DATA_DIR="$REPO_DIR/examples/Qwen-Image-2.1"
 EVID="$CAMPAIGN/evidence"
 MODEL=${MODEL:-${BASE_MODEL:?}}
 MODEL_NAME=${MODEL_NAME:-"Qwen/Qwen-Image-2.1"}
@@ -28,9 +29,9 @@ if [ -z "${SUFFIX:-}" ]; then
 fi
 PORT_BASE=${PORT_BASE:-$([ "$SIZE" = "1024" ] && echo 18091 || echo 18101)}
 if [ "$TASK" = "i2i" ]; then
-  DATASET="$CAMPAIGN/prompts/edit${IMAGES}.jsonl"
+  DATASET="$DATA_DIR/prompts/edit${IMAGES}.jsonl"
 else
-  DATASET="$CAMPAIGN/prompts/t2i.jsonl"
+  DATASET="$DATA_DIR/prompts/t2i.jsonl"
 fi
 mkdir -p "$EVID"
 
@@ -83,7 +84,7 @@ def send(row):
         return requests.post(url, json=payload(row), timeout=1800)
     data = payload(row)
     # JSONL image_paths are relative to <repo>/tests (the perf runner's cwd).
-    tests_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(dataset))))
+    tests_dir = os.path.join(os.environ.get("REPO_DIR", os.getcwd()), "tests")
     handles, files = [], []
     try:
         for path in row.get("image_paths", []):

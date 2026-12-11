@@ -31,11 +31,17 @@ from pathlib import Path
 # cwd=<repo>/tests, so dataset and save-dir paths in configs are resolved
 # relative to that directory (not the repo root).
 CAMPAIGN_REL = "tests/qwen2.1 temp"
+DATA_REL = "examples/Qwen-Image-2.1"
 
 
 def runner_relative(campaign: str) -> str:
     """Path relative to <repo>/tests, which is the runner subprocess cwd."""
     return campaign[len("tests/") :] if campaign.startswith("tests/") else campaign
+
+
+def data_relative(data_rel: str) -> str:
+    """Dataset path relative to <repo>/tests."""
+    return "../" + data_rel if not data_rel.startswith("..") else data_rel
 
 
 MODEL_PATHS = {
@@ -72,12 +78,12 @@ def serve_args_for(parallelism: str, degree: int) -> dict:
     return {"num-gpus": degree, "ulysses-degree": degree, "ulysses-mode": "strict", **common}
 
 
-def make_entry(campaign: str, name, dataset, task, nprompts, steps, width, height, save_dir=None):
+def make_entry(campaign: str, data_rel: str, name, dataset, task, nprompts, steps, width, height, save_dir=None):
     e = {
         "name": name,
         "dataset": "custom",
         "task": task,
-        "dataset-path": f"{campaign}/prompts/{dataset}",
+        "dataset-path": f"{data_rel}/prompts/{dataset}",
         "num-prompts": nprompts,
         "max-concurrency": 1,
         "warmup-requests": 1,
@@ -92,10 +98,11 @@ def make_entry(campaign: str, name, dataset, task, nprompts, steps, width, heigh
     return e
 
 
-def t2i_entries(campaign: str, model_key: str, steps: int, tag: str, n: int) -> list[dict]:
+def t2i_entries(campaign: str, data_rel: str, model_key: str, steps: int, tag: str, n: int) -> list[dict]:
     entries = [
         make_entry(
             campaign,
+            data_rel,
             "anchor_1024_teapot",
             "anchor_teapot.jsonl",
             "t2i",
@@ -110,6 +117,7 @@ def t2i_entries(campaign: str, model_key: str, steps: int, tag: str, n: int) -> 
         entries.append(
             make_entry(
                 campaign,
+                data_rel,
                 "anchor_1024_teapot_steps50",
                 "anchor_teapot.jsonl",
                 "t2i",
@@ -126,17 +134,26 @@ def t2i_entries(campaign: str, model_key: str, steps: int, tag: str, n: int) -> 
         ("1280x704_banner", 1280, 704),
         ("1536_square", 1536, 1536),
     ):
-        entries.append(make_entry(campaign, f"t2i_{label}", "t2i.jsonl", "t2i", n, steps, w, h))
+        entries.append(make_entry(campaign, data_rel, f"t2i_{label}", "t2i.jsonl", "t2i", n, steps, w, h))
     return entries
 
 
-def edit_entries(campaign: str, steps: int, tag: str, n: int) -> list[dict]:
+def edit_entries(campaign: str, data_rel: str, steps: int, tag: str, n: int) -> list[dict]:
     entries = []
     for count in (1, 2, 3, 4):
         save = f"{campaign}/results/samples/{tag}_edit4img" if count == 4 else None
         entries.append(
             make_entry(
-                campaign, f"edit_{count}img_1024", f"edit{count}.jsonl", "i2i", n, steps, 1024, 1024, save_dir=save
+                campaign,
+                data_rel,
+                f"edit_{count}img_1024",
+                f"edit{count}.jsonl",
+                "i2i",
+                n,
+                steps,
+                1024,
+                1024,
+                save_dir=save,
             )
         )
     return entries
@@ -159,6 +176,7 @@ def make_case(test_name, description, model_path, serve_args, endpoint, params, 
 
 def build_cases(args) -> list[dict]:
     campaign = runner_relative(args.campaign_rel)
+    data_rel = data_relative(args.data_rel)
     degree = parse_degree(args.parallelism)
     devices = parse_devices(args.devices)
     if len(devices) != degree:
@@ -210,6 +228,7 @@ def build_cases(args) -> list[dict]:
                     [
                         make_entry(
                             campaign,
+                            data_rel,
                             "t2i_2048_square",
                             "t2i.jsonl",
                             "t2i",
@@ -240,7 +259,7 @@ def build_cases(args) -> list[dict]:
                         path_for[model_key],
                         serve_args,
                         "/v1/images/generations",
-                        t2i_entries(campaign, model_key, steps, tag, args.num_prompts_t2i),
+                        t2i_entries(campaign, data_rel, model_key, steps, tag, args.num_prompts_t2i),
                         mark=marks(degree),
                     )
                 )
@@ -253,7 +272,7 @@ def build_cases(args) -> list[dict]:
                         path_for[model_key],
                         serve_args,
                         "/v1/images/edits",
-                        edit_entries(campaign, steps, tag, args.num_prompts_edit),
+                        edit_entries(campaign, data_rel, steps, tag, args.num_prompts_edit),
                         mark=marks(degree),
                     )
                 )
@@ -280,7 +299,7 @@ def build_cases(args) -> list[dict]:
                             "name": "t2i_1024_conc_sweep",
                             "dataset": "custom",
                             "task": "t2i",
-                            "dataset-path": f"{campaign}/prompts/t2i.jsonl",
+                            "dataset-path": f"{data_rel}/prompts/t2i.jsonl",
                             "num-prompts": [20, 40, 60, 80],
                             "max-concurrency": [1, 2, 4, 8],
                             "warmup-requests": 1,
@@ -312,6 +331,7 @@ def main() -> None:
     ap.add_argument("--concurrency", action="store_true")
     ap.add_argument("--extreme", action="store_true", help="only the 2048x2048 t2i probe")
     ap.add_argument("--campaign-rel", default=CAMPAIGN_REL)
+    ap.add_argument("--data-rel", default=DATA_REL)
     ap.add_argument("--machine", default="", help="a3; enables NPU hardware marks")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()

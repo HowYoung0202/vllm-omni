@@ -107,19 +107,23 @@ pip install pandas pillow aiohttp tqdm requests
 
 ### 3. Replay 输入
 
-内部测试包已提供 `tests/qwen2.1 temp/`。如果缺失，可从 r3 证据包下载并复制：
+内部测试包已提供 `examples/Qwen-Image-2.1/`。如果缺失，可从 r3 证据包下载并复制：
 
 ```bash
 curl -L -o /tmp/qwen21-evidence.tar.gz \
-  https://github.com/HowYoung0202/vllm-omni/releases/download/qwen21-a3-evidence-20261208-r3/qwen21_a3_evidence_20261208_r3.tar.gz
+  https://github.com/HowYoung0202/vllm-omni/releases/download/qwen21-a3-evidence-20261208-r3/qwen21_a3_evidence_20261208_r4.tar.gz
 mkdir -p /tmp/qwen21-evidence
 tar -xzf /tmp/qwen21-evidence.tar.gz -C /tmp/qwen21-evidence
-mkdir -p tests
-cp -r "/tmp/qwen21-evidence/replay/tests/qwen2.1 temp" tests/
+export REPO_ROOT="$(pwd)"
+export QWEN21_ROOT="$REPO_ROOT/examples/Qwen-Image-2.1"
+export ASSETS="$QWEN21_ROOT/assets"
+export PROMPTS="$QWEN21_ROOT/prompts"
+
+cp -r "/tmp/qwen21-evidence/replay/examples/Qwen-Image-2.1" examples/
 ```
 
 所有客户端命令都在 `/data/vllm-omni`（仓库根）执行。manifest 位于
-`tests/qwen2.1 temp/prompts/...`；编辑任务的 `image_paths` 按仓库根解析。
+`$PROMPTS/...`；编辑任务的 `image_paths` 按仓库根解析。
 
 ### 4. 启动服务（TP1）
 
@@ -157,7 +161,7 @@ vllm serve Qwen/Qwen-Image-2.1-Turbo --omni --host 0.0.0.0 --port 8091 \
 python benchmarks/diffusion/diffusion_benchmark_serving.py \
   --host 127.0.0.1 --port 8091 --model Qwen/Qwen-Image-2.1-Turbo \
   --endpoint /v1/images/generations --task t2i \
-  --dataset custom --dataset-path "tests/qwen2.1 temp/prompts/t2i.jsonl" \
+  --dataset custom --dataset-path "$PROMPTS/t2i.jsonl" \
   --num-prompts 20 --warmup-requests 1 \
   --width 1024 --height 1024 --num-inference-steps 8 --seed 42 \
   --output-file t2i_1024_metrics.json
@@ -170,7 +174,7 @@ python benchmarks/diffusion/diffusion_benchmark_serving.py \
   --host 127.0.0.1 --port 8091 --model Qwen/Qwen-Image-2.1-Turbo \
   --endpoint /v1/images/edits --task i2i \
   --dataset custom \
-  --dataset-path "tests/qwen2.1 temp/prompts/edit4.jsonl" \
+  --dataset-path "$PROMPTS/edit4.jsonl" \
   --num-prompts 10 --warmup-requests 1 \
   --width 1024 --height 1024 --num-inference-steps 8 --seed 42 \
   --output-file edit4_metrics.json
@@ -193,7 +197,7 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/generations \
 curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
   -F model=Qwen/Qwen-Image-2.1-Turbo \
   -F 'prompt=Picture 1 is the subject, Picture 2 is the background. Combine them into one coherent image.' \
-  -F image=@"tests/qwen2.1 temp/assets/ref1.png" -F image=@"tests/qwen2.1 temp/assets/ref2.png" -F seed=42 \
+  -F image=@"$ASSETS/ref1.png" -F image=@"$ASSETS/ref2.png" -F seed=42 \
   | jq -r '.data[0].b64_json' | base64 -d > edit.png
 ```
 
