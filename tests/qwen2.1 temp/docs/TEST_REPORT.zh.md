@@ -1,6 +1,6 @@
 # Qwen-Image-2.1 / 2.1-Turbo 性能测试 — Ascend NPU A3
 
-> 单机 16 卡昇腾 NPU 上文生图与多图编辑的时延、吞吐与伸缩参考 · 实测：A3，vLLM-Omni v0.34.0（报告生成于 2026-12-11 17:37:26）
+> 单机 16 卡昇腾 NPU 上文生图与多图编辑的时延、吞吐与伸缩参考 · 实测：A3，vLLM-Omni v0.34.0（报告生成于 2026-12-11 17:39:35）
 
 ## Summary
 
@@ -115,7 +115,7 @@ pip install pandas pillow aiohttp tqdm requests
 
 ```bash
 curl -L -o /tmp/qwen21-evidence.tar.gz \
-  https://github.com/HowYoung0202/vllm-omni/releases/download/qwen21-a3-evidence-20261208-r3/qwen21_a3_evidence_20261208_r4.tar.gz
+  https://github.com/HowYoung0202/vllm-omni/releases/download/qwen21-a3-evidence-20261208-r4/qwen21_a3_evidence_20261208_r4.tar.gz
 mkdir -p /tmp/qwen21-evidence
 tar -xzf /tmp/qwen21-evidence.tar.gz -C /tmp/qwen21-evidence
 export REPO_ROOT="$(pwd)"
