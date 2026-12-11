@@ -5,7 +5,7 @@
   [`Qwen/Qwen-Image-2.1-Turbo`](https://huggingface.co/Qwen/Qwen-Image-2.1-Turbo) (8-step distilled)
 - Task: text-to-image and multi-image edit (up to 10 condition images)
 - Mode: OpenAI-compatible online serving (`/v1/images/generations`, `/v1/images/edits`)
-- Hardware: Atlas 800I A3, Ascend 910B family, 64 GB HBM per device
+- Hardware: Atlas 800I A3, Ascend 910B family, 64 GB HBM per die
 - Maintainer: Community
 - Measurement scope: A3 only, image `quay.io/ascend/vllm-omni:v0.34.0-a3`. The
   910B1 / vLLM 0.32.0 numbers in `Qwen-Image-2.1-NPU.md` are historical
@@ -60,8 +60,9 @@ where the evidence lives.
 | Item | A3 |
 | - | - |
 | Accelerator | Ascend A3 |
-| HBM per device | 64 GB |
-| Devices | 16 (the test uses free cards) |
+| HBM per die | 64 GB |
+| Physical cards | 16 |
+| Visible dies per profile | 1 (TP1), 2 (TP2/SP2), 4 (SP4) |
 | Interconnect | HCCS |
 | Qualification scope | Single node, exclusive selected cards; align `npu-smi` before/after on shared hosts |
 
@@ -79,114 +80,105 @@ where the evidence lives.
 
 ## Command
 
+Required tools: `git`, `docker`, `curl`, `tar`, `jq`, `base64`, `python3`.
+
+### 1. Start the container (TP1 example)
+
 ```bash
-export IMAGE=quay.io/ascend/vllm-omni:v0.34.0-a3
 docker run --rm --name vllm-omni-npu --shm-size=64g \
-  --device /dev/davinci0 --device /dev/davinci1 --device /dev/davinci2 \
-  --device /dev/davinci3 --device /dev/davinci4 --device /dev/davinci5 \
-  --device /dev/davinci6 --device /dev/davinci7 --device /dev/davinci_manager \
+  --device /dev/davinci0 --device /dev/davinci_manager \
   --device /dev/devmm_svm --device /dev/hisi_hdc \
   -v /usr/local/dcmi:/usr/local/dcmi -v /usr/local/bin/npu-smi:/usr/local/bin/npu-smi \
   -v /usr/local/Ascend/driver/lib64/:/usr/local/Ascend/driver/lib64/ \
   -v /usr/local/Ascend/driver/version.info:/usr/local/Ascend/driver/version.info \
   -v /etc/ascend_install.info:/etc/ascend_install.info \
-  -v /data:/data -p 8091:8091 -it "$IMAGE" bash
-
-# Inside the container: install vLLM-Omni v0.34.0
-git clone -b v0.34.0 https://github.com/vllm-project/vllm-omni.git /data/vllm-omni
-cd /data/vllm-omni && VLLM_OMNI_TARGET_DEVICE=npu pip install -v -e . --no-build-isolation
+  -v /data:/data -p 8091:8091 -it quay.io/ascend/vllm-omni:v0.34.0-a3 bash
 ```
 
-The example mounts cards 0–7; the node has 16 cards. The test uses free cards; adjust `--device` to the selected cards on the host.
+This is the single-die TP1 example. For TP2/SP2/SP4, add the matching
+`--device /dev/davinciN` flags; see the profile table below.
 
-The in-repo benchmark client also needs a few Python packages:
+### 2. Install vLLM-Omni and client dependencies
 
 ```bash
+git clone -b v0.34.0 https://github.com/vllm-project/vllm-omni.git /data/vllm-omni
+cd /data/vllm-omni
+VLLM_OMNI_TARGET_DEVICE=npu pip install -v -e . --no-build-isolation
 pip install pandas pillow aiohttp tqdm requests
 ```
 
+### 3. Replay inputs
+
+The internal test package provides `tests/qwen2.1 temp/`. If it is absent,
+download the r3 evidence bundle and copy the replay inputs:
+
+```bash
+curl -L -o /tmp/qwen21-evidence.tar.gz \
+  https://github.com/HowYoung0202/vllm-omni/releases/download/qwen21-a3-evidence-20261208-r3/qwen21_a3_evidence_20261208_r3.tar.gz
+mkdir -p /tmp/qwen21-evidence
+tar -xzf /tmp/qwen21-evidence.tar.gz -C /tmp/qwen21-evidence
+mkdir -p tests
+cp -r "/tmp/qwen21-evidence/replay/tests/qwen2.1 temp" tests/
+```
+
+Run all client commands from `/data/vllm-omni` (the repository root). The
+manifests are `tests/qwen2.1 temp/prompts/...`; edit `image_paths` are
+repo-root-relative.
+
+### 4. Start the server (TP1)
+
+```bash
+export VLLM_WORKER_MULTIPROC_METHOD=spawn
+export PYTORCH_NPU_ALLOC_CONF=expandable_segments:True
+export ASCEND_RT_VISIBLE_DEVICES=0
+
+vllm serve Qwen/Qwen-Image-2.1-Turbo --omni --host 0.0.0.0 --port 8091 \
+  --served-model-name Qwen/Qwen-Image-2.1-Turbo \
+  --num-gpus 1 --enforce-eager --trust-remote-code
+```
+
+`Qwen/Qwen-Image-2.1-Turbo` is the public model ID. To serve the base model,
+use `Qwen/Qwen-Image-2.1` and set 20 steps per request.
+
 ### Serve profiles
 
-| Profile | Devices | Key flags |
-| - | - | - |
-| TP1 | 1 | `--num-gpus 1` |
-| TP2 | 2 | `--num-gpus 2 --tensor-parallel-size 2` |
-| SP2 | 2 | `--num-gpus 2 --ulysses-degree 2 --ulysses-mode strict` |
-| SP4 | 4 | `--num-gpus 4 --ulysses-degree 4 --ulysses-mode strict` |
+| Profile | Example visible dies | `--num-gpus` | Additional flags |
+| - | - | -: | - |
+| TP1 | `0` | 1 | — |
+| TP2 | `0,1` | 2 | `--tensor-parallel-size 2` |
+| SP2 | `0,1` | 2 | `--ulysses-degree 2 --ulysses-mode strict` |
+| SP4 | `0-3` | 4 | `--ulysses-degree 4 --ulysses-mode strict` |
 
-Common flags: `--enforce-eager --trust-remote-code`. Before each command,
-select the free devices with `ASCEND_RT_VISIBLE_DEVICES`; `--num-gpus` is their count.
-
-```bash
-export ASCEND_RT_VISIBLE_DEVICES="<free-card-ids>"   # replace
-
-# TP1 (single card)
-vllm serve /data/models/Qwen-Image-2.1-Turbo --omni --host 0.0.0.0 --port 8091 \
-  --served-model-name Qwen/Qwen-Image-2.1-Turbo \
-  --num-gpus 1 --enforce-eager --trust-remote-code
-
-# TP2 (2-card tensor parallel)
-vllm serve /data/models/Qwen-Image-2.1-Turbo --omni --host 0.0.0.0 --port 8091 \
-  --served-model-name Qwen/Qwen-Image-2.1-Turbo \
-  --num-gpus 2 --tensor-parallel-size 2 \
-  --enforce-eager --trust-remote-code
-
-# SP2 (2-card Ulysses)
-vllm serve /data/models/Qwen-Image-2.1-Turbo --omni --host 0.0.0.0 --port 8091 \
-  --served-model-name Qwen/Qwen-Image-2.1-Turbo \
-  --num-gpus 2 --ulysses-degree 2 --ulysses-mode strict \
-  --enforce-eager --trust-remote-code
-
-# SP4 (4-card Ulysses)
-vllm serve /data/models/Qwen-Image-2.1-Turbo --omni --host 0.0.0.0 --port 8091 \
-  --served-model-name Qwen/Qwen-Image-2.1-Turbo \
-  --num-gpus 4 --ulysses-degree 4 --ulysses-mode strict \
-  --enforce-eager --trust-remote-code
-```
-
-For the base model, change the checkpoint path and `--served-model-name
-Qwen/Qwen-Image-2.1`, and set `num_inference_steps` per request (20 or 50).
-
-```bash
-vllm serve /data/models/Qwen-Image-2.1 --omni --host 0.0.0.0 --port 8091 \
-  --served-model-name Qwen/Qwen-Image-2.1 \
-  --num-gpus 1 --enforce-eager --trust-remote-code
-```
-
-Replace `/data/models/...` with the local checkpoint path or the Hugging Face
-repository id (`Qwen/Qwen-Image-2.1-Turbo`).
+The die ids above are examples. Use `npu-smi` to pick free dies, set
+`ASCEND_RT_VISIBLE_DEVICES` to those visible dies, and add the matching
+`--device /dev/davinciN` flags to `docker run`.
 
 ### Benchmark client
 
-The client reads one request per JSONL line. A minimal text-to-image file:
-
-```jsonl
-{"prompt": "A ceramic teapot on a wooden table", "seed": 42, "true_cfg_scale": 1.0}
-```
-
-For edits add `image_paths`; paths are resolved from `<repo>/tests` (the
-perf runner's working directory), so use repo-relative paths or absolute paths:
-
-```jsonl
-{"prompt": "Picture 1 is the subject, Picture 2 is the background. Combine them.", "seed": 42, "image_paths": ["/abs/path/ref1.png", "/abs/path/ref2.png"]}
-```
-
-Measure 1024² text-to-image (20 prompts, one warmup discarded):
+Text-to-image (20 prompts, one warmup discarded):
 
 ```bash
 python benchmarks/diffusion/diffusion_benchmark_serving.py \
   --host 127.0.0.1 --port 8091 --model Qwen/Qwen-Image-2.1-Turbo \
   --endpoint /v1/images/generations --task t2i \
-  --dataset custom --dataset-path fixed_inputs.jsonl \
+  --dataset custom --dataset-path "tests/qwen2.1 temp/prompts/t2i.jsonl" \
   --num-prompts 20 --warmup-requests 1 \
   --width 1024 --height 1024 --num-inference-steps 8 --seed 42 \
   --output-file t2i_1024_metrics.json
 ```
 
-`--dataset-path` is resolved from the repo root; `image_paths` rows are
-resolved from `<repo>/tests`. The full fixed corpus used here is an internal
-asset; any JSONL in this schema reproduces the method, but numbers are
-comparable only when the same inputs are used.
+Multi-image edit (10 prompts, one warmup discarded):
+
+```bash
+python benchmarks/diffusion/diffusion_benchmark_serving.py \
+  --host 127.0.0.1 --port 8091 --model Qwen/Qwen-Image-2.1-Turbo \
+  --endpoint /v1/images/edits --task i2i \
+  --dataset custom \
+  --dataset-path "tests/qwen2.1 temp/prompts/edit4.jsonl" \
+  --num-prompts 10 --warmup-requests 1 \
+  --width 1024 --height 1024 --num-inference-steps 8 --seed 42 \
+  --output-file edit4_metrics.json
+```
 
 ## Verification
 
@@ -205,11 +197,11 @@ curl -sS -X POST http://127.0.0.1:8091/v1/images/generations \
 curl -sS -X POST http://127.0.0.1:8091/v1/images/edits \
   -F model=Qwen/Qwen-Image-2.1-Turbo \
   -F 'prompt=Picture 1 is the subject, Picture 2 is the background. Combine them into one coherent image.' \
-  -F image=@ref1.png -F image=@ref2.png -F seed=42 \
+  -F image=@"tests/qwen2.1 temp/assets/ref1.png" -F image=@"tests/qwen2.1 temp/assets/ref2.png" -F seed=42 \
   | jq -r '.data[0].b64_json' | base64 -d > edit.png
 ```
 
-Replace `ref1.png`/`ref2.png` with any two local images. Expected results:
+The edit images come from the replay fixtures. Run this from the repository root.
 `out.png` and `edit.png` are non-empty PNG files (`test -s out.png`), and
 the API returns `200` with `data[0].b64_json`.
 

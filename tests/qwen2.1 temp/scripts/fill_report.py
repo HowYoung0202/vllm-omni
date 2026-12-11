@@ -445,7 +445,7 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
                 machine.upper(),
                 str(env.get("hardware_detected") or "—"),
                 str(env.get("image") or "—"),
-                (str(env.get("image_digest"))[:19] if env.get("image_digest") else "—"),
+                (str(env.get("image_digest")) if env.get("image_digest") else "—"),
                 str(env.get("vllm_omni_tag") or "—"),
                 str(env.get("vllm_omni_commit") or "—")[:12] or "—",
                 str(env.get("cann_version") or "—"),
