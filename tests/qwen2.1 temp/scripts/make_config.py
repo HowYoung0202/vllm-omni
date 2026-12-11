@@ -41,7 +41,7 @@ def runner_relative(campaign: str) -> str:
 
 def data_relative(data_rel: str) -> str:
     """Dataset path relative to <repo>/tests."""
-    return "../" + data_rel if not data_rel.startswith("..") else data_rel
+    return data_rel
 
 
 MODEL_PATHS = {

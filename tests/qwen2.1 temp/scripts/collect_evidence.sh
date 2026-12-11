@@ -84,7 +84,7 @@ def send(row):
         return requests.post(url, json=payload(row), timeout=1800)
     data = payload(row)
     # JSONL image_paths are relative to <repo>/tests (the perf runner's cwd).
-    tests_dir = os.path.join(os.environ.get("REPO_DIR", os.getcwd()), "tests")
+    tests_dir = os.environ.get("REPO_DIR", os.getcwd())
     handles, files = [], []
     try:
         for path in row.get("image_paths", []):

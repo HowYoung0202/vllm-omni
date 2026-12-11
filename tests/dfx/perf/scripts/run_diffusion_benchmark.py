@@ -816,7 +816,10 @@ def run_benchmark(
             cmd,
             stdout=log_fh,
             stderr=log_fh,
-            cwd=str(Path(__file__).parent.parent.parent.parent),
+            cwd=os.environ.get(
+                "DIFFUSION_BENCHMARK_CWD",
+                str(Path(__file__).parent.parent.parent.parent),
+            ),
         )
         process.wait()
 

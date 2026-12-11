@@ -53,6 +53,7 @@ LOG_DIR="${CAMPAIGN}/results/${MACHINE}/logs"
 mkdir -p "${CFG_DIR}" "${RAW_DIR}" "${LOG_DIR}"
 
 export DIFFUSION_BENCHMARK_DIR="${REPO_DIR}/${RAW_DIR}"
+export DIFFUSION_BENCHMARK_CWD="${REPO_DIR}"
 export VLLM_WORKER_MULTIPROC_METHOD=spawn
 export PYTORCH_NPU_ALLOC_CONF=expandable_segments:True
 
