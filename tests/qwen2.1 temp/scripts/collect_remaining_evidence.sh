@@ -6,6 +6,7 @@
 #   bash "tests/qwen2.1 temp/scripts/collect_remaining_evidence.sh"
 #   FORCE=1 ...        re-run tasks even if their evidence exists
 #   DEVICES=0,1,2,3 ... card set (default 4,5,6,7)
+#   PROFILES=tp1 ...  profiles passed to collect_evidence.sh (default all)
 #   MAX_WAIT=3600 ...  wait up to N seconds for the cards to become free
 #   REPORT=0 ...       skip fill_report.py at the end
 #   PACK=1 ...         also tar the evidence directory
@@ -27,6 +28,7 @@ PACK=${PACK:-0}
 TASKS=${TASKS:-all}
 RETRIES=${RETRIES:-1}
 DEVICES=${DEVICES:-4,5,6,7}
+PROFILES=${PROFILES:-all}
 FREE_LIMIT_MB=${FREE_LIMIT_MB:-6000}
 
 # Derive per-profile card sets from DEVICES unless explicitly overridden.
@@ -96,6 +98,12 @@ task_done() {
     if (( lines < 5 )); then
       return 1
     fi
+    for f in \
+      "$EVID/npu_mem_${profile}${suffix}.json" \
+      "$EVID/npu_mem_${profile}${suffix}.receipt.json" \
+      "$EVID/server_${profile}${suffix}.log"; do
+      [[ -s "$f" ]] || return 1
+    done
   done
   return 0
 }
@@ -125,7 +133,7 @@ run_task() {
     fi
 
     echo "[$(date +%H:%M:%S)] START ${label} (attempt $((attempt + 1)))" | tee -a "$log"
-    env "$@" bash "$COLLECT" all >>"$log" 2>&1
+    env "$@" bash "$COLLECT" "${PROFILES}" >>"$log" 2>&1
     local rc=$?
     if (( rc == 0 )); then
       echo "[$(date +%H:%M:%S)] OK    ${label} log=${log}" | tee -a "$log"

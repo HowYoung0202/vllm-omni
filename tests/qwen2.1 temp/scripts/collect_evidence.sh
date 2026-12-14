@@ -10,6 +10,7 @@
 set -uo pipefail
 
 REPO_DIR=${REPO_DIR:-/data/vllm-omni}
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 CAMPAIGN="$REPO_DIR/tests/qwen2.1 temp"
 DATA_DIR="$REPO_DIR/examples/Qwen-Image-2.1"
 EVID="$CAMPAIGN/evidence"
@@ -22,6 +23,14 @@ TASK=${TASK:-t2i}
 IMAGES=${IMAGES:-1}
 STEPS=${STEPS:-20}
 N=${N:-5}
+RUN_ID=${RUN_ID:-$(date +%Y%m%dT%H%M%S)}
+MODEL_REVISION=${MODEL_REVISION:-}
+if [ -z "${MODEL_REVISION:-}" ]; then
+  case "$MODEL_NAME" in
+    *Qwen-Image-2.1-Turbo*) MODEL_REVISION=fc13ba1986fcb905854dc8de2f52eee395f49b5b ;;
+    *Qwen-Image-2.1*) MODEL_REVISION=b3179ad355be050328e483a9dfdd9e60cd62adfa ;;
+  esac
+fi
 if [ -z "${SUFFIX:-}" ]; then
   SUFFIX="_${WIDTH}x${HEIGHT}_${TASK}"
   [ "$TASK" = "i2i" ] && SUFFIX="${SUFFIX}_${IMAGES}img"
@@ -201,6 +210,23 @@ run_profile() {
 
   summarize_npu "$EVID/npu_baseline_${label}.txt" "$EVID/npu_peak_${label}.txt" \
                 "$EVID/npu_mem_${label}.json" "$devices"
+
+  # Keep the per-device schema used by fill_report.py, but attach provenance
+  # to every device and write a separate receipt. This distinguishes runs
+  # even when their peak values happen to be identical.
+  python "$SCRIPT_DIR/annotate_memory.py" \
+    --memory "$EVID/npu_mem_${label}.json" \
+    --baseline "$EVID/npu_baseline_${label}.txt" \
+    --peak "$EVID/npu_peak_${label}.txt" \
+    --label "$label" \
+    --model "$MODEL" \
+    --model-name "$MODEL_NAME" \
+    --model-revision "$MODEL_REVISION" \
+    --task "$TASK" \
+    --width "$WIDTH" --height "$HEIGHT" \
+    --steps "$STEPS" --images "$IMAGES" --n "$N" \
+    --devices "$devices" \
+    --run-id "$RUN_ID"
 
   grep -h "OmniTiming" "$EVID/server_${label}.log" > "$EVID/omni_timing_${label}.txt" || true
 

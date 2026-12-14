@@ -584,7 +584,9 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
         out.append("")
 
     evidence_dir = Path(__file__).resolve().parent.parent / "evidence"
-    mem_files = sorted(evidence_dir.glob("npu_mem_*.json"))
+    mem_files = [
+        path for path in sorted(evidence_dir.glob("npu_mem_*.json")) if not path.name.endswith(".receipt.json")
+    ]
     if mem_files:
         out.append(s["memory"])
         out.append("")
