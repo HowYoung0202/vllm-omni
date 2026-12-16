@@ -15,6 +15,7 @@ from typing import Any
 
 from .campaign import (
     CampaignError,
+    campaign_digest,
     load_campaign,
     resolve_profile_devices,
     workload_map,
@@ -128,12 +129,57 @@ def summary_is_success(summary: Mapping[str, Any] | None) -> bool:
     return isinstance(summary.get("median_s"), (int, float))
 
 
-def summary_file_is_success(path: str | Path) -> bool:
+def summary_matches_campaign(
+    summary: Mapping[str, Any] | None,
+    campaign: Mapping[str, Any],
+    *,
+    profile: str,
+    workload: str,
+    run_kind: str,
+) -> bool:
+    if not isinstance(summary, Mapping):
+        return False
+    recorded = summary.get("campaign_digest")
+    if not isinstance(recorded, str) or not recorded:
+        return False
+    expected = campaign_digest(campaign, profile=profile, workload=workload, run_kind=run_kind)
+    return recorded == expected
+
+
+def summary_is_current(
+    summary: Mapping[str, Any] | None,
+    campaign: Mapping[str, Any],
+    *,
+    profile: str,
+    workload: str,
+    run_kind: str,
+) -> bool:
+    return summary_is_success(summary) and summary_matches_campaign(
+        summary, campaign, profile=profile, workload=workload, run_kind=run_kind
+    )
+
+
+def summary_file_is_success(
+    path: str | Path,
+    campaign: Mapping[str, Any] | None = None,
+    *,
+    profile: str | None = None,
+    workload: str | None = None,
+    run_kind: str = "latency",
+) -> bool:
     try:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         return False
-    return summary_is_success(data)
+    if campaign is None:
+        return summary_is_success(data)
+    if not isinstance(data, Mapping):
+        return False
+    summary_profile = profile or data.get("profile")
+    summary_workload = workload if workload is not None else data.get("workload")
+    if not isinstance(summary_profile, str) or not isinstance(summary_workload, str) or not summary_workload:
+        return False
+    return summary_is_current(data, campaign, profile=summary_profile, workload=summary_workload, run_kind=run_kind)
 
 
 def load_raw_records(raw_dir: str | Path) -> list[dict[str, Any]]:
@@ -188,6 +234,18 @@ def _artifacts(
     }
 
 
+def _memory_failure_reason(memory: Mapping[str, Any] | None) -> str | None:
+    if memory is None:
+        return "memory samples missing"
+    if not memory.get("complete"):
+        return "memory samples incomplete"
+    if not isinstance(memory.get("peak_hbm_per_die_gb"), (int, float)) or isinstance(
+        memory.get("peak_hbm_per_die_gb"), bool
+    ):
+        return "memory peak missing"
+    return None
+
+
 def record_to_summary(
     campaign: Mapping[str, Any],
     *,
@@ -199,6 +257,7 @@ def record_to_summary(
     artifacts: Mapping[str, Any],
     fallback_log: str = "",
     run_kind: str = "latency",
+    run_id: str = "",
 ) -> dict[str, Any]:
     params = record.get("benchmark_params")
     params = params if isinstance(params, Mapping) else {}
@@ -228,6 +287,12 @@ def record_to_summary(
             log_reason = classify_failure([], fallback_log)
             if log_reason != "no successful result":
                 error = f"{error} ({log_reason})"
+    if run_kind == "memory":
+        memory_reason = _memory_failure_reason(memory)
+        if memory_reason is not None:
+            success = False
+            if not error:
+                error = memory_reason
     generation = campaign["generation"]
     timestamp = str(record.get("timestamp") or "")
     return {
@@ -237,9 +302,11 @@ def record_to_summary(
         "profile": profile,
         "workload": name,
         "run_kind": run_kind,
+        "run_id": run_id,
         "task": campaign["task"],
         "model_id": campaign["model"]["hf_id"],
         "model_revision": campaign["model"]["revision"],
+        "campaign_digest": campaign_digest(campaign, profile=profile, workload=name, run_kind=run_kind),
         "git_sha": git_sha,
         "timestamp": timestamp,
         "steps": _as_int(params.get("num-inference-steps"), int(generation["steps"])),
@@ -279,6 +346,7 @@ def build_failed_summary(
     timestamp: str,
     memory: Mapping[str, Any] | None = None,
     run_kind: str = "latency",
+    run_id: str = "",
 ) -> dict[str, Any]:
     generation = campaign["generation"]
     return {
@@ -288,9 +356,11 @@ def build_failed_summary(
         "profile": profile,
         "workload": workload["name"],
         "run_kind": run_kind,
+        "run_id": run_id,
         "task": campaign["task"],
         "model_id": campaign["model"]["hf_id"],
         "model_revision": campaign["model"]["revision"],
+        "campaign_digest": campaign_digest(campaign, profile=profile, workload=workload, run_kind=run_kind),
         "git_sha": git_sha,
         "timestamp": timestamp,
         "steps": int(generation["steps"]),
@@ -318,10 +388,34 @@ def build_failed_summary(
     }
 
 
+def _failure_in_campaign(campaign: Mapping[str, Any], summary: Mapping[str, Any]) -> bool:
+    run_kind = str(summary.get("run_kind") or "latency")
+    profile = summary.get("profile")
+    workload = summary.get("workload")
+    profiles = campaign.get("profiles", {})
+    if not isinstance(profiles, Mapping) or profile not in profiles:
+        return False
+    workloads = [str(item["name"]) for item in campaign.get("workloads", []) if isinstance(item, Mapping)]
+    if run_kind == "latency":
+        allowed = set(workloads)
+    elif run_kind == "memory":
+        allowed = {str(name) for name in campaign.get("memory_table", [])}
+    elif run_kind == "smoke":
+        smoke = campaign.get("smoke", {})
+        if not isinstance(smoke, Mapping) or profile != smoke.get("profile"):
+            return False
+        count = int(smoke.get("workloads_per_task", 1))
+        allowed = set(workloads[:count])
+    else:
+        return False
+    return workload in allowed
+
+
 def refresh_failures(
     summaries_dir: str | Path,
     failures_file: str | Path,
     *,
+    campaign: Mapping[str, Any] | None = None,
     machine: str,
     updated_at: str | None = None,
 ) -> list[dict[str, Any]]:
@@ -334,6 +428,8 @@ def refresh_failures(
             except (OSError, json.JSONDecodeError):
                 continue
             if not isinstance(summary, dict) or summary_is_success(summary):
+                continue
+            if campaign is not None and not _failure_in_campaign(campaign, summary):
                 continue
             failures.append(
                 {
@@ -392,6 +488,7 @@ def summarize_run(
     timing_file: str | None = None,
     failures_file: str | Path | None = None,
     run_kind: str = "latency",
+    run_id: str = "",
 ) -> list[dict[str, Any]]:
     config_data = json.loads(Path(config_path).read_text(encoding="utf-8"))
     selected_params: list[dict[str, Any]] = []
@@ -408,15 +505,13 @@ def summarize_run(
         raw_records = [record for record in raw_records if str(record.get("test_name", "")) in case_names]
     log_text = _read_text_or_empty(log_file)
     sample_text = _read_text_or_empty(npu_samples)
-    if parse_npu_hbm_used_mb(sample_text):
-        sample_texts = [sample_text]
-    else:
-        sample_texts = [
-            _read_text_or_empty(npu_before),
-            sample_text,
-            _read_text_or_empty(npu_after),
-        ]
-    memory = summarize_memory(sample_texts, devices) if run_kind == "memory" else None
+    # Memory peaks must come from during-run samples only; never fall back to
+    # the single before/after snapshots.
+    memory = (
+        summarize_memory([sample_text], devices)
+        if run_kind == "memory" and parse_npu_hbm_used_mb(sample_text)
+        else None
+    )
     summaries: list[dict[str, Any]] = []
     for param in selected_params:
         name = str(param["name"])
@@ -441,6 +536,7 @@ def summarize_run(
                 artifacts=artifacts,
                 fallback_log=log_text,
                 run_kind=run_kind,
+                run_id=run_id,
             )
             if summary["status"] != "success" and not summary.get("error"):
                 summary["error"] = classify_failure([], log_text)
@@ -471,13 +567,14 @@ def summarize_run(
                 timestamp=run_timestamp,
                 memory=memory,
                 run_kind=run_kind,
+                run_id=run_id,
             )
         target = Path(summaries_dir) / run_kind / profile / f"{name}.json"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         summaries.append(summary)
     if failures_file is not None:
-        refresh_failures(summaries_dir, failures_file, machine=machine)
+        refresh_failures(summaries_dir, failures_file, campaign=campaign, machine=machine)
     return summaries
 
 
@@ -488,6 +585,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--campaign")
     parser.add_argument("--machine", default="a3")
     parser.add_argument("--profile")
+    parser.add_argument("--workload")
     parser.add_argument("--raw-dir")
     parser.add_argument("--config")
     parser.add_argument("--summaries-dir")
@@ -498,6 +596,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--log-file")
     parser.add_argument("--timing-file")
     parser.add_argument("--git-sha", default="")
+    parser.add_argument("--run-id", default="")
     parser.add_argument("--run-timestamp", default="")
     parser.add_argument("--exit-code", type=int, default=0)
     parser.add_argument("--failures-file")
@@ -505,11 +604,40 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.is_success:
-        return 0 if summary_file_is_success(args.is_success) else 1
+        campaign = None
+        if args.campaign:
+            try:
+                campaign = load_campaign(args.campaign)
+            except CampaignError as exc:
+                print(f"ERROR: {exc}", file=sys.stderr)
+                return 1
+        return (
+            0
+            if summary_file_is_success(
+                args.is_success,
+                campaign,
+                profile=args.profile,
+                workload=args.workload,
+                run_kind=args.run_kind,
+            )
+            else 1
+        )
     if args.refresh_failures_only:
         if not args.summaries_dir or not args.failures_file:
             parser.error("--refresh-failures-only needs --summaries-dir and --failures-file")
-        failures = refresh_failures(args.summaries_dir, args.failures_file, machine=args.machine)
+        campaign = None
+        if args.campaign:
+            try:
+                campaign = load_campaign(args.campaign)
+            except CampaignError as exc:
+                print(f"ERROR: {exc}", file=sys.stderr)
+                return 1
+        failures = refresh_failures(
+            args.summaries_dir,
+            args.failures_file,
+            campaign=campaign,
+            machine=args.machine,
+        )
         print(f"failures: {len(failures)}")
         return 0
     required = ["campaign", "profile", "raw_dir", "config", "summaries_dir"]
@@ -541,6 +669,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             timing_file=args.timing_file,
             failures_file=args.failures_file,
             run_kind=args.run_kind,
+            run_id=args.run_id,
         )
     except (CampaignError, OSError, json.JSONDecodeError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)

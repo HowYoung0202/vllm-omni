@@ -147,6 +147,7 @@
   "timeouts": {
     "server_start_s": 1800,
     "request_s": 900,
+    "run_s": 21600,
     "request_s_overrides": {
       "t2i_2048x2048": 1800
     }

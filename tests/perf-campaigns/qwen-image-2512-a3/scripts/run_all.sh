@@ -95,13 +95,28 @@ CAMPAIGN_ARGS=(--profile "${PROFILES_ARG}")
 if [[ "${SKIP_MEMORY}" == "1" ]]; then
   CAMPAIGN_ARGS+=(--skip-memory)
 fi
-bash "${SCRIPT_DIR}/run_campaign.sh" "${CAMPAIGN_ARGS[@]}" || RC=$?
+CAMPAIGN_RC=0
+bash "${SCRIPT_DIR}/run_campaign.sh" "${CAMPAIGN_ARGS[@]}" || CAMPAIGN_RC=$?
+if [[ "${CAMPAIGN_RC}" -ne 0 ]]; then
+  echo "run_campaign finished with errors (rc=${CAMPAIGN_RC}); continuing to fill_recipe and make_evidence" >&2
+  if [[ "${RC}" -eq 0 ]]; then RC="${CAMPAIGN_RC}"; fi
+fi
 
 echo "== fill_recipe =="
-"${PYTHON_BIN}" "${SCRIPT_DIR}/fill_recipe.py" --machine "${MACHINE}" || RC=1
+FILL_RC=0
+"${PYTHON_BIN}" "${SCRIPT_DIR}/fill_recipe.py" --machine "${MACHINE}" || FILL_RC=$?
+if [[ "${FILL_RC}" -ne 0 ]]; then
+  echo "fill_recipe failed (rc=${FILL_RC})" >&2
+  if [[ "${RC}" -eq 0 ]]; then RC="${FILL_RC}"; fi
+fi
 
 echo "== make_evidence =="
-bash "${SCRIPT_DIR}/make_evidence.sh" || RC=1
+EVIDENCE_RC=0
+bash "${SCRIPT_DIR}/make_evidence.sh" || EVIDENCE_RC=$?
+if [[ "${EVIDENCE_RC}" -ne 0 ]]; then
+  echo "make_evidence failed (rc=${EVIDENCE_RC})" >&2
+  if [[ "${RC}" -eq 0 ]]; then RC="${EVIDENCE_RC}"; fi
+fi
 
 if [[ "${RC}" -ne 0 ]]; then
   echo "run_all finished with errors (rc=${RC})" >&2

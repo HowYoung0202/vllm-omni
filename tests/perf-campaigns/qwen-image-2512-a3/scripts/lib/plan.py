@@ -11,7 +11,14 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from .campaign import CampaignError, load_campaign, resolve_request_timeout, resolve_server_start_timeout, workload_map
+from .campaign import (
+    CampaignError,
+    load_campaign,
+    resolve_request_timeout,
+    resolve_run_timeout,
+    resolve_server_start_timeout,
+    workload_map,
+)
 from .summarize import summary_file_is_success
 
 
@@ -79,7 +86,7 @@ def latency_phase_plans(
         pending: list[str] = []
         for name in selected:
             path = latency_summary_path(results_root, machine, profile, name)
-            if force or not summary_file_is_success(path):
+            if force or not summary_file_is_success(path, campaign, profile=profile, workload=name, run_kind="latency"):
                 pending.append(name)
         if pending:
             plans.append(
@@ -112,15 +119,18 @@ def memory_run_plans(
             raise CampaignError(f"unknown profile {profile!r}; available: {list(campaign['profiles'])}")
         for name in memory_names:
             path = memory_summary_path(results_root, machine, profile, name)
-            if force or not summary_file_is_success(path):
+            if force or not summary_file_is_success(path, campaign, profile=profile, workload=name, run_kind="memory"):
                 plans.append(MemoryRunPlan(profile=profile, workload=name))
     return plans
 
 
-def timeout_values(campaign: Mapping[str, Any], workload_names: Sequence[str] | None = None) -> tuple[float, float]:
+def timeout_values(
+    campaign: Mapping[str, Any], workload_names: Sequence[str] | None = None
+) -> tuple[float, float, float]:
     server_start_s = resolve_server_start_timeout(campaign)
     request_s = resolve_request_timeout(campaign, list(workload_names or []))
-    return server_start_s, request_s
+    run_s = resolve_run_timeout(campaign)
+    return server_start_s, request_s, run_s
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -139,8 +149,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         campaign = load_campaign(args.campaign)
         if args.mode == "timeouts":
             names = [item.strip() for item in args.workloads.split(",") if item.strip()]
-            server_start_s, request_s = timeout_values(campaign, names)
-            print(f"{server_start_s:g} {request_s:g}")
+            server_start_s, request_s, run_s = timeout_values(campaign, names)
+            print(f"{server_start_s:g} {request_s:g} {run_s:g}")
             return 0
         profiles = args.profile or list(campaign["profiles"].keys())
         results_root = (

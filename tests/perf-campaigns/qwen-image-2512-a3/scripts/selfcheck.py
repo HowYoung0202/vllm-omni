@@ -35,10 +35,12 @@ from lib import environment as environment_lib  # noqa: E402
 from lib.campaign import (  # noqa: E402
     PROFILE_ORDER,
     CampaignError,
+    campaign_digest,
     config_campaign_rel,
     load_campaign,
     resolve_profile_devices,
     resolve_request_timeout,
+    resolve_run_timeout,
     resolve_server_start_timeout,
     run_counts,
     validate_campaign,
@@ -53,8 +55,13 @@ from lib.configs import (  # noqa: E402
 )
 from lib.environment import (  # noqa: E402
     InputVerificationError,
+    omitted_env_key_names,
+    parse_direct_url_commit,
     parse_driver_version,
+    parse_version_file_commit,
+    public_env_values,
     resolve_model_snapshot,
+    resolve_vllm_omni_runtime,
     verify_inputs,
 )
 from lib.evidence import EvidenceError, build_evidence  # noqa: E402
@@ -119,11 +126,13 @@ def _sample_env() -> dict[str, Any]:
         "vllm_omni_version": "0.34.0",
         "vllm_omni_commit": "0" * 40,
         "vllm_omni_tag": "v0.34.0",
+        "campaign_checkout_commit": "f" * 40,
         "driver_version": "25.5.0",
         "env": {
             "VLLM_WORKER_MULTIPROC_METHOD": "spawn",
             "PYTORCH_NPU_ALLOC_CONF": "expandable_segments:True",
         },
+        "env_omitted_keys": [],
         "inputs_verified": [{"path": "prompts/x", "sha256_expected": "0" * 64, "sha256_actual": "0" * 64, "ok": True}],
         "model_snapshot": {"found": True, "revision_verified": True},
     }
@@ -166,9 +175,11 @@ def _success_summary(
         "profile": profile,
         "workload": workload["name"],
         "run_kind": run_kind,
+        "run_id": "test-run",
         "task": campaign["task"],
         "model_id": campaign["model"]["hf_id"],
         "model_revision": campaign["model"]["revision"],
+        "campaign_digest": campaign_digest(campaign, profile=profile, workload=workload["name"], run_kind=run_kind),
         "git_sha": "1" * 40,
         "timestamp": "2026-12-16T00:00:00Z",
         "steps": generation["steps"],
@@ -353,6 +364,19 @@ class CampaignTests(unittest.TestCase):
         mutate("missing timeouts", lambda d: d.pop("timeouts"))
         mutate("bad server timeout", lambda d: d["timeouts"].__setitem__("server_start_s", 0))
         mutate("bad request timeout", lambda d: d["timeouts"].__setitem__("request_s", -1))
+        mutate("fractional server timeout", lambda d: d["timeouts"].__setitem__("server_start_s", 1.5))
+        mutate("fractional request timeout", lambda d: d["timeouts"].__setitem__("request_s", 1.5))
+        mutate("missing run timeout", lambda d: d["timeouts"].pop("run_s"))
+        mutate("bad run timeout", lambda d: d["timeouts"].__setitem__("run_s", 0))
+        mutate(
+            "fractional override timeout",
+            lambda d: (
+                d["timeouts"]["request_s_overrides"].__setitem__("t2i_2048x2048", 1.5)
+                if "t2i_2048x2048" in d["timeouts"]["request_s_overrides"]
+                else d["timeouts"]["request_s_overrides"].__setitem__("edit_2048x2048_3img", 1.5)
+            ),
+        )
+        mutate("relative model.local_path", lambda d: d["model"].__setitem__("local_path", "relative/models/path"))
         mutate(
             "timeout override unknown workload",
             lambda d: d["timeouts"]["request_s_overrides"].__setitem__("unknown", 10),
@@ -386,10 +410,11 @@ class CampaignTests(unittest.TestCase):
         with self.assertRaises(CampaignError):
             resolve_profile_devices(self.campaign, "tp1", {"DEVICES": "x"})
         self.assertEqual(resolve_server_start_timeout(self.campaign), 1800.0)
+        self.assertEqual(resolve_run_timeout(self.campaign), 21600.0)
         self.assertEqual(resolve_request_timeout(self.campaign, [self.campaign["workloads"][0]["name"]]), 900.0)
         override_name = "t2i_2048x2048" if self.campaign["task"] == "t2i" else "edit_2048x2048_3img"
         self.assertEqual(resolve_request_timeout(self.campaign, [override_name]), 1800.0)
-        self.assertEqual(timeout_values(self.campaign, [override_name])[1], 1800.0)
+        self.assertEqual(timeout_values(self.campaign, [override_name]), (1800.0, 1800.0, 21600.0))
         counts = run_counts(self.campaign)
         if self.campaign["task"] == "t2i":
             self.assertEqual((counts["workloads"], counts["runs"]), (8, 32))
@@ -660,6 +685,16 @@ class PlanTests(unittest.TestCase):
                 machine="a3",
             )
             self.assertEqual(forced[0].pending_workloads, (workloads[0]["name"],))
+            # A changed campaign (different digest) invalidates an old success summary.
+            changed = copy.deepcopy(self.campaign)
+            changed["generation"]["steps"] += 1
+            stale_plans = latency_phase_plans(
+                changed,
+                [self.profiles[0]],
+                results_root=results_root,
+                machine="a3",
+            )
+            self.assertEqual(stale_plans[0].pending_workloads, tuple(w["name"] for w in workloads))
             self.assertEqual(
                 latency_summary_path(results_root, "a3", self.profiles[0], workloads[0]["name"]),
                 results_root / "a3" / "summaries" / "latency" / self.profiles[0] / f"{workloads[0]['name']}.json",
@@ -696,6 +731,17 @@ class PlanTests(unittest.TestCase):
                 machine="a3",
             )
             self.assertEqual([(p.profile, p.workload) for p in only_plans], [(first_profile, memory_names[0])])
+            # Changing memory_run invalidates old memory summaries (digest mismatch -> pending).
+            changed = copy.deepcopy(self.campaign)
+            changed["memory_run"]["num_prompts"] += 1
+            stale_plans = memory_run_plans(
+                changed,
+                [first_profile],
+                only=[memory_names[0]],
+                results_root=results_root,
+                machine="a3",
+            )
+            self.assertEqual([(p.profile, p.workload) for p in stale_plans], [(first_profile, memory_names[0])])
             self.assertEqual(
                 memory_summary_path(results_root, "a3", first_profile, memory_names[0]),
                 results_root / "a3" / "summaries" / "memory" / first_profile / f"{memory_names[0]}.json",
@@ -771,6 +817,10 @@ class SummaryTests(unittest.TestCase):
         )
         self.assertTrue(summary_is_success(summary))
         self.assertEqual(summary["run_kind"], "latency")
+        self.assertEqual(
+            summary["campaign_digest"],
+            campaign_digest(self.campaign, profile=profile, workload=workload["name"], run_kind="latency"),
+        )
         self.assertIsNone(summary["memory"])
         self.assertEqual(summary["median_s"], 12.345)
         self.assertEqual(summary["p95_s"], 13.0)
@@ -792,6 +842,19 @@ class SummaryTests(unittest.TestCase):
         )
         self.assertEqual(memory_summary["run_kind"], "memory")
         self.assertEqual(memory_summary["memory"]["per_die"]["0"]["peak_gb"], 40.0)
+        missing_memory_summary = record_to_summary(
+            self.campaign,
+            machine="a3",
+            profile=profile,
+            git_sha="2" * 40,
+            record=record,
+            memory=None,
+            artifacts={},
+            run_kind="memory",
+        )
+        self.assertFalse(summary_is_success(missing_memory_summary))
+        self.assertEqual(missing_memory_summary["error"], "memory samples missing")
+        self.assertIsNone(missing_memory_summary["memory"])
         failed_record: dict[str, Any] = copy.deepcopy(record)
         failed_record["result"]["failed_requests"] = 1
         failed_record["result"]["completed_requests"] = 0
@@ -862,7 +925,127 @@ class SummaryTests(unittest.TestCase):
             payload = json.loads(failures_file.read_text(encoding="utf-8"))
             self.assertEqual(len(payload["failures"]), 1)
             self.assertEqual(payload["failures"][0]["run_kind"], "latency")
-            self.assertEqual(len(refresh_failures(summaries_dir, failures_file, machine="a3")), 1)
+            self.assertEqual(
+                len(refresh_failures(summaries_dir, failures_file, campaign=self.campaign, machine="a3")), 1
+            )
+
+    def test_summarize_run_ignores_old_raw_and_memory_needs_during_samples(self) -> None:
+        workload = self.campaign["workloads"][0]
+        memory_workload = next(w for w in self.campaign["workloads"] if w["name"] == self.campaign["memory_table"][0])
+        latency_config = build_config(self.campaign, "tp1", "a3", only=[workload["name"]])
+        memory_config = build_memory_config(self.campaign, "tp1", "a3", memory_workload["name"])
+        old_record = {
+            "timestamp": "20261215-000000",
+            "test_name": latency_config[0]["test_name"],
+            "benchmark_params": dict(latency_config[0]["benchmark_params"][0], name=workload["name"]),
+            "result": {
+                "completed_requests": workload["num_prompts"],
+                "failed_requests": 0,
+                "latency_median": 1.0,
+            },
+        }
+        memory_record = {
+            "timestamp": "20261216-000001",
+            "test_name": memory_config[0]["test_name"],
+            "benchmark_params": memory_config[0]["benchmark_params"][0],
+            "result": {
+                "completed_requests": 2,
+                "failed_requests": 0,
+                "latency_median": 2.0,
+            },
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            tmpdir = Path(tmp)
+            old_raw = tmpdir / "raw" / "old-run"
+            old_raw.mkdir(parents=True)
+            (old_raw / "diffusion_result_old.json").write_text(json.dumps([old_record]), encoding="utf-8")
+            new_raw = tmpdir / "raw" / "new-run"
+            new_raw.mkdir(parents=True)
+            latency_cfg = tmpdir / "latency.json"
+            latency_cfg.write_text(dumps_config(latency_config), encoding="utf-8")
+            log_file = tmpdir / "run.log"
+            log_file.write_text("TimeoutError: benchmark timed out\n", encoding="utf-8")
+            summaries_dir = tmpdir / "summaries"
+            failures_file = tmpdir / "failures.json"
+            result = summarize_run(
+                campaign=self.campaign,
+                machine="a3",
+                profile="tp1",
+                raw_dir=new_raw,
+                config_path=latency_cfg,
+                summaries_dir=summaries_dir,
+                devices=["0"],
+                git_sha="3" * 40,
+                run_timestamp="20261216-000001",
+                exit_code=1,
+                log_file=str(log_file),
+                failures_file=failures_file,
+                run_kind="latency",
+                run_id="new-latency-run",
+            )
+            self.assertEqual(result[0]["status"], "failed")
+            self.assertEqual(result[0]["error"], "timeout")
+            self.assertEqual(result[0]["run_id"], "new-latency-run")
+            self.assertFalse(result[0]["artifacts"]["raw_file"])
+            self.assertNotEqual(result[0]["median_s"], 1.0)
+
+            # Memory run has a fresh success raw record but no during-run samples:
+            # before/after single snapshots must not be used to fabricate a peak.
+            memory_raw = tmpdir / "raw" / "new-memory-run"
+            memory_raw.mkdir(parents=True)
+            (memory_raw / "diffusion_result_memory.json").write_text(json.dumps([memory_record]), encoding="utf-8")
+            memory_cfg = tmpdir / "memory.json"
+            memory_cfg.write_text(dumps_config(memory_config), encoding="utf-8")
+            samples = tmpdir / "npu_samples.txt"
+            samples.write_text("no rows here\n", encoding="utf-8")
+            before = tmpdir / "npu_before.txt"
+            after = tmpdir / "npu_after.txt"
+            before.write_text(_npu_line(0, 40960) + "\n", encoding="utf-8")
+            after.write_text(_npu_line(0, 40960) + "\n", encoding="utf-8")
+            memory_result = summarize_run(
+                campaign=self.campaign,
+                machine="a3",
+                profile="tp1",
+                raw_dir=memory_raw,
+                config_path=memory_cfg,
+                summaries_dir=summaries_dir,
+                devices=["0"],
+                git_sha="3" * 40,
+                run_timestamp="20261216-000002",
+                exit_code=0,
+                npu_samples=str(samples),
+                npu_before=str(before),
+                npu_after=str(after),
+                run_kind="memory",
+                run_id="new-memory-run",
+            )
+            self.assertEqual(memory_result[0]["status"], "failed")
+            self.assertEqual(memory_result[0]["error"], "memory samples missing")
+            self.assertIsNone(memory_result[0]["memory"])
+            self.assertFalse(summary_is_success(memory_result[0]))
+
+    def test_refresh_failures_filters_to_current_campaign(self) -> None:
+        workload = self.campaign["workloads"][0]
+        with tempfile.TemporaryDirectory() as tmp:
+            summaries_dir = Path(tmp) / "summaries"
+            stale = _failed_summary(
+                self.campaign,
+                "tp1",
+                dict(workload, name="removed_workload"),
+                run_kind="latency",
+                reason="old failure",
+            )
+            current = _failed_summary(self.campaign, "tp1", workload, run_kind="latency", reason="current failure")
+            stale_path = summaries_dir / "latency" / "tp1" / "removed_workload.json"
+            stale_path.parent.mkdir(parents=True)
+            stale_path.write_text(json.dumps(stale), encoding="utf-8")
+            current_path = summaries_dir / "latency" / "tp1" / f"{workload['name']}.json"
+            current_path.write_text(json.dumps(current), encoding="utf-8")
+            failures_file = Path(tmp) / "failures.json"
+            filtered = refresh_failures(summaries_dir, failures_file, campaign=self.campaign, machine="a3")
+            self.assertEqual([item["workload"] for item in filtered], [workload["name"]])
+            unfiltered = refresh_failures(summaries_dir, failures_file, machine="a3")
+            self.assertEqual(len(unfiltered), 2)
 
 
 class RecipeTests(unittest.TestCase):
@@ -888,8 +1071,8 @@ class RecipeTests(unittest.TestCase):
                 fail_reason="OOM",
             )
             env = load_environment(results_root, "a3")
-            latency_summaries = load_summaries(results_root, "a3", "latency")
-            memory_summaries = load_summaries(results_root, "a3", "memory")
+            latency_summaries = load_summaries(results_root, "a3", "latency", campaign=self.campaign)
+            memory_summaries = load_summaries(results_root, "a3", "memory", campaign=self.campaign)
             replacements = build_replacements(self.campaign, env, latency_summaries, memory_summaries)
             self.assertEqual(set(replacements), set(self.required))
             self.assertIn("<table>", replacements["software-env"])
@@ -942,6 +1125,126 @@ class RecipeTests(unittest.TestCase):
         measured = render_measured_env({})
         self.assertEqual(measured.count("not collected"), 8)
 
+    def test_public_env_whitelist_and_measured_at(self) -> None:
+        env_values = {
+            "VLLM_WORKER_MULTIPROC_METHOD": "spawn",
+            "PYTORCH_NPU_ALLOC_CONF": "expandable_segments:True",
+            "HF_ENDPOINT": "https://hf-mirror.com",
+            "HF_HOME": "/secret/hf-home",
+            "HF_HUB_CACHE": "/secret/hf-cache",
+            "HUGGINGFACE_HUB_CACHE": "/secret/hf-cache2",
+            "REPO_DIR": "/secret/repo",
+            "MACHINE": "secret-machine",
+            "ASCEND_RT_VISIBLE_DEVICES": "4",
+        }
+        self.assertEqual(
+            public_env_values(env_values),
+            {
+                "VLLM_WORKER_MULTIPROC_METHOD": "spawn",
+                "PYTORCH_NPU_ALLOC_CONF": "expandable_segments:True",
+            },
+        )
+        omitted = omitted_env_key_names(env_values)
+        self.assertIn("HF_ENDPOINT", omitted)
+        self.assertIn("REPO_DIR", omitted)
+        self.assertIn("MACHINE", omitted)
+        self.assertNotIn("/secret/repo", omitted)
+        with tempfile.TemporaryDirectory() as tmp:
+            tmpdir = Path(tmp)
+            results_root = _make_results_root(tmpdir, self.campaign)
+            env = _sample_env()
+            env["collected_at"] = "1999-01-01T00:00:00Z"
+            env["env"] = env_values
+            env["env_omitted_keys"] = omitted
+            (results_root / "a3" / "environment.json").write_text(json.dumps(env, indent=2), encoding="utf-8")
+            recipe = tmpdir / "recipe.md"
+            shutil.copyfile(self.recipe_path, recipe)
+            rc = fill_recipe_file(
+                recipe_path=recipe,
+                campaign=self.campaign,
+                results_root=results_root,
+                machine="a3",
+                check=False,
+            )
+            self.assertEqual(rc, 0)
+            text = recipe.read_text(encoding="utf-8")
+            for forbidden in ("hf-mirror", "HF_ENDPOINT", "HF_HOME", "REPO_DIR", "MACHINE", "/secret/", "1999-01-01"):
+                self.assertNotIn(forbidden, text)
+            self.assertIn("VLLM_WORKER_MULTIPROC_METHOD=spawn", text)
+            self.assertIn("PYTORCH_NPU_ALLOC_CONF=expandable_segments:True", text)
+            self.assertIn("2026-12-16T00:00:00Z", text)
+            self.assertNotIn(
+                "1999-01-01T00:00:00Z",
+                render_measured_env({"collected_at": "1999-01-01T00:00:00Z"}),
+            )
+
+    def test_digest_mismatch_not_used_by_fill_or_render(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmpdir = Path(tmp)
+            results_root = _make_results_root(tmpdir, self.campaign)
+            changed = copy.deepcopy(self.campaign)
+            changed["generation"]["steps"] += 1
+            env = load_environment(results_root, "a3")
+            latency_summaries = load_summaries(results_root, "a3", "latency", campaign=changed)
+            memory_summaries = load_summaries(results_root, "a3", "memory", campaign=changed)
+            self.assertEqual(latency_summaries, {})
+            self.assertEqual(memory_summaries, {})
+            recipe = tmpdir / "recipe.md"
+            shutil.copyfile(self.recipe_path, recipe)
+            rc = fill_recipe_file(
+                recipe_path=recipe,
+                campaign=changed,
+                results_root=results_root,
+                machine="a3",
+                check=False,
+            )
+            self.assertEqual(rc, 0)
+            text = recipe.read_text(encoding="utf-8")
+            replacements = build_replacements(changed, env, latency_summaries, memory_summaries)
+            latency = replacements[f"{changed['task']}-latency"]
+            peak = replacements["peak-hbm"]
+            self.assertNotIn(" s</td>", latency)
+            self.assertNotIn(" GB</td>", peak)
+            self.assertIn(">—</td>", latency)
+            self.assertIn(">—</td>", peak)
+            self.assertIn("not measured", latency)
+            self.assertIn("memory not measured", peak)
+            self.assertIn("Missing cells:", text)
+            with redirect_stdout(io.StringIO()):
+                status, _blocks = check_recipe(
+                    self.recipe_path.read_text(encoding="utf-8"), changed, results_root, "a3"
+                )
+            self.assertEqual(status["software-env"], "data available")
+            self.assertEqual(status[f"{changed['task']}-latency"], "no data")
+            self.assertEqual(status["peak-hbm"], "no data")
+
+    def test_latency_table_uses_campaign_profiles(self) -> None:
+        reduced = copy.deepcopy(self.campaign)
+        reduced["profiles"] = {
+            profile: reduced["profiles"][profile] for profile in ("sp4", "tp2", "tp1") if profile in reduced["profiles"]
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            tmpdir = Path(tmp)
+            results_root = _make_results_root(tmpdir, reduced)
+            env = load_environment(results_root, "a3")
+            latency_summaries = load_summaries(results_root, "a3", "latency", campaign=reduced)
+            memory_summaries = load_summaries(results_root, "a3", "memory", campaign=reduced)
+            replacements = build_replacements(reduced, env, latency_summaries, memory_summaries)
+            latency = replacements[f"{reduced['task']}-latency"]
+            peak = replacements["peak-hbm"]
+            expected_order = [profile.upper() for profile in reduced["profiles"]]
+            positions = [latency.index(f"<th>{profile}</th>") for profile in expected_order]
+            self.assertEqual(positions, sorted(positions))
+            for profile in PROFILE_ORDER:
+                header = f"<th>{profile.upper()}</th>"
+                if profile in reduced["profiles"]:
+                    self.assertIn(header, latency)
+                    self.assertIn(f"<td>{profile.upper()}</td>", peak)
+                else:
+                    self.assertNotIn(header, latency)
+                    self.assertNotIn(f"{profile.upper()} ×", latency)
+                    self.assertNotIn(f"<td>{profile.upper()}</td>", peak)
+
     def test_fill_idempotent_preserves_outside_and_crlf(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tmpdir = Path(tmp)
@@ -980,8 +1283,8 @@ class RecipeTests(unittest.TestCase):
                 build_replacements(
                     self.campaign,
                     load_environment(results_root, "a3"),
-                    load_summaries(results_root, "a3", "latency"),
-                    load_summaries(results_root, "a3", "memory"),
+                    load_summaries(results_root, "a3", "latency", campaign=self.campaign),
+                    load_summaries(results_root, "a3", "memory", campaign=self.campaign),
                 ),
                 self.required,
             )
@@ -1090,6 +1393,181 @@ class EnvironmentTests(unittest.TestCase):
             self.assertTrue(local_result["revision_verified"])
         self.assertEqual(parse_driver_version("Version=25.5.0\nInnerversion=x\n"), "25.5.0")
         self.assertIsNone(parse_driver_version(""))
+
+    def test_resolve_vllm_omni_runtime_sources(self) -> None:
+        self.assertEqual(
+            parse_direct_url_commit('{"vcs_info": {"commit_id": "' + "b" * 40 + '"}}'),
+            "b" * 40,
+        )
+        self.assertIsNone(parse_direct_url_commit("not-json"))
+        self.assertEqual(
+            parse_version_file_commit('__version__ = "0.34.0.dev3+gdeadbeef"\n'),
+            "deadbeef",
+        )
+        self.assertIsNone(parse_version_file_commit("__version__ = '0.34.0'\n"))
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            module_dir = repo / "vllm_omni"
+            module_dir.mkdir(parents=True)
+            module_file = module_dir / "__init__.py"
+            module_file.write_text("", encoding="utf-8")
+            (repo / ".git").mkdir()
+            calls: list[list[str]] = []
+
+            def fake_git(cmd: list[str], **kwargs: Any) -> str | None:
+                calls.append(list(cmd))
+                if cmd[:2] == ["git", "-C"] and cmd[-2:] == ["rev-parse", "HEAD"]:
+                    return "a" * 40
+                if "describe" in cmd and "--exact-match" in cmd:
+                    return "v0.34.0"
+                return None
+
+            with mock.patch.object(environment_lib, "_sh", side_effect=fake_git):
+                resolved = resolve_vllm_omni_runtime(
+                    {
+                        "metadata_version": "0.34.0",
+                        "module_version": "dev",
+                        "module_file": str(module_file),
+                        "direct_url_text": '{"vcs_info": {"commit_id": "' + "b" * 40 + '"}}',
+                    }
+                )
+            self.assertEqual(resolved, {"version": "0.34.0", "commit": "a" * 40, "tag": "v0.34.0"})
+            self.assertTrue(any("describe" in cmd and "--exact-match" in cmd for cmd in calls))
+            self.assertFalse(any("--abbrev=0" in cmd for cmd in calls))
+
+            with mock.patch.object(environment_lib, "_nearest_git_root", return_value=None):
+                direct_url_only = resolve_vllm_omni_runtime(
+                    {
+                        "module_version": "0.34.0+npu",
+                        "module_file": str(module_file),
+                        "direct_url_text": '{"vcs_info": {"commit_id": "' + "c" * 40 + '"}}',
+                    }
+                )
+            self.assertEqual(
+                direct_url_only,
+                {"version": "0.34.0+npu", "commit": "c" * 40, "tag": "untagged"},
+            )
+
+            with mock.patch.object(environment_lib, "_nearest_git_root", return_value=repo):
+                calls.clear()
+
+                def no_exact_tag(cmd: list[str], **kwargs: Any) -> str | None:
+                    calls.append(list(cmd))
+                    if cmd[:2] == ["git", "-C"] and cmd[-2:] == ["rev-parse", "HEAD"]:
+                        return "d" * 40
+                    if "describe" in cmd:
+                        return None
+                    return None
+
+                with mock.patch.object(environment_lib, "_sh", side_effect=no_exact_tag):
+                    untagged = resolve_vllm_omni_runtime(
+                        {
+                            "metadata_version": "0.34.0",
+                            "module_file": str(module_file),
+                        }
+                    )
+            self.assertEqual(untagged, {"version": "0.34.0", "commit": "d" * 40, "tag": "untagged"})
+            self.assertFalse(any("--abbrev=0" in cmd for cmd in calls))
+
+            version_file_only = resolve_vllm_omni_runtime(
+                {
+                    "module_version": "0.34.0.dev3",
+                    "version_file_text": '__version__ = "0.34.0.dev3+gdeadbeef"\n',
+                }
+            )
+            self.assertEqual(
+                version_file_only,
+                {"version": "0.34.0.dev3", "commit": "deadbeef", "tag": "untagged"},
+            )
+            self.assertEqual(
+                resolve_vllm_omni_runtime({}),
+                {"version": None, "commit": "not determined", "tag": "untagged"},
+            )
+
+    def test_collect_environment_public_env_and_runtime_metadata(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmpdir = Path(tmp)
+            campaign_dir = tmpdir / "tests" / "perf-campaigns" / self.campaign["slug"]
+            campaign_dir.mkdir(parents=True)
+            campaign_path = campaign_dir / "campaign.json"
+            shutil.copyfile(CAMPAIGN_DIR / "campaign.json", campaign_path)
+            repo_dir = tmpdir / "repo"
+            repo_dir.mkdir()
+            environ = {
+                "PYTHON_BIN": sys.executable,
+                "HF_ENDPOINT": "https://hf-mirror.com",
+                "HF_HOME": str(tmpdir / "hf-home"),
+                "HF_HUB_CACHE": str(tmpdir / "hf-cache"),
+                "HUGGINGFACE_HUB_CACHE": str(tmpdir / "hf-cache2"),
+                "REPO_DIR": "/secret/repo",
+                "MACHINE": "secret-machine",
+                "ASCEND_RT_VISIBLE_DEVICES": "4",
+                "VLLM_WORKER_MULTIPROC_METHOD": "spawn",
+                "PYTORCH_NPU_ALLOC_CONF": "expandable_segments:True",
+            }
+
+            def fake_git(cmd: list[str], **kwargs: Any) -> str | None:
+                if cmd[:2] == ["git", "-C"] and cmd[-2:] == ["rev-parse", "HEAD"]:
+                    return "e" * 40
+                if cmd[:2] == ["git", "-C"] and cmd[-2:] == ["--abbrev-ref", "HEAD"]:
+                    return "feature-branch"
+                return None
+
+            with (
+                mock.patch.object(environment_lib, "verify_inputs", return_value=[]),
+                mock.patch.object(
+                    environment_lib,
+                    "collect_versions",
+                    return_value={
+                        "torch_npu": "2.10.0.post7",
+                        "torch": "2.10.0+cpu",
+                        "vllm": "0.34.0",
+                        "vllm_ascend": "0.34.0",
+                    },
+                ),
+                mock.patch.object(
+                    environment_lib,
+                    "collect_vllm_omni_runtime",
+                    return_value={"version": "0.34.0", "commit": "1" * 40, "tag": "v0.34.0"},
+                ),
+                mock.patch.object(
+                    environment_lib,
+                    "_collect_image",
+                    return_value={
+                        "tag": "quay.io/ascend/vllm-omni:v0.34.0-a3",
+                        "digest": "sha256:" + "a" * 64,
+                        "repo_digests": [],
+                        "repo_tags": [],
+                        "id": None,
+                    },
+                ),
+                mock.patch.object(environment_lib, "_os_label", return_value="Linux test"),
+                mock.patch.object(environment_lib, "_read_text", return_value=None),
+                mock.patch.object(environment_lib, "_sh", side_effect=fake_git),
+            ):
+                environment = environment_lib.collect_environment(
+                    campaign_path=campaign_path,
+                    repo_dir=repo_dir,
+                    machine="a3",
+                    environ=environ,
+                )
+            self.assertEqual(
+                environment["env"],
+                {
+                    "VLLM_WORKER_MULTIPROC_METHOD": "spawn",
+                    "PYTORCH_NPU_ALLOC_CONF": "expandable_segments:True",
+                },
+            )
+            self.assertIn("HF_ENDPOINT", environment["env_omitted_keys"])
+            self.assertIn("REPO_DIR", environment["env_omitted_keys"])
+            self.assertIn("MACHINE", environment["env_omitted_keys"])
+            self.assertEqual(environment["vllm_omni_version"], "0.34.0")
+            self.assertEqual(environment["vllm_omni_commit"], "1" * 40)
+            self.assertEqual(environment["vllm_omni_tag"], "v0.34.0")
+            self.assertEqual(environment["campaign_checkout_commit"], "e" * 40)
+            raw = (campaign_dir / "results" / "a3" / "environment.json").read_text(encoding="utf-8")
+            for forbidden in ("hf-mirror", "/secret/repo", "secret-machine"):
+                self.assertNotIn(forbidden, raw)
 
     def test_require_snapshot_flag(self) -> None:
         fake_env = {
