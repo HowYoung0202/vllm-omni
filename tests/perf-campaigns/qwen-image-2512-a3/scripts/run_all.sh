@@ -12,7 +12,7 @@ set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CAMPAIGN_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
-REPO_DIR="${REPO_DIR:-$(cd "${SCRIPT_DIR}/../../.." && pwd)}"
+REPO_DIR="${REPO_DIR:-$(cd "${CAMPAIGN_DIR}/../../.." && pwd)}"
 PYTHON_BIN="${PYTHON_BIN:-python}"
 MACHINE="${MACHINE:-a3}"
 SKIP_SMOKE=0
