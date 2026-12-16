@@ -39,10 +39,11 @@ extreme probe.
 | Official aspect ratios (7 resolutions) | `t2i.jsonl` (first 10) | 42–51 | 10 | 1 |
 | 2048x2048 extreme probe | `t2i.jsonl` (first 10) | 42–51 | 10 | 1 |
 
-Each workload uses one warmup request and concurrency 1. The 2048x2048 extreme
-tier is the final workload in the same matrix. The prompts used for the tables
-are internal test assets; the automation harness is not synced to the
-repository.
+Each workload uses one warmup request and concurrency 1. Peak HBM/die is
+measured separately: for each memory-table row, a fresh server runs one warmup
+request and two measured requests of that workload. The 2048x2048 extreme tier
+is the final workload in the same matrix. The prompts used for the tables are
+internal test assets; the automation harness is not synced to the repository.
 
 ## References
 
@@ -197,21 +198,31 @@ the measured requests after one discarded warmup, in seconds (s). Peak HBM/die
 is the mean per-die `npu-smi` maximum during the run, in GB (1 GB = 1024 MB).
 Only rows with collected `npu-smi` evidence are listed.
 
+The Peak HBM/die table is measured separately from the latency tables. Each row
+starts a fresh server for that profile and runs the workload with one warmup
+request and two measured requests (same resolution, steps, and CFG); the value
+is the mean per-die `npu-smi` maximum during that run. The latency tables use
+the same workloads with N measured requests.
+
 ### Reproducing a workload
 
 Manifests are JSONL files with one JSON object per line. The fields used here
 are `prompt` (required), `seed` (optional), and `image_paths` (a list of
-condition-image paths for edit tasks). Other keys are passed through unchanged
-via `extra_body`.
+condition-image paths for edit tasks). Only keys outside the reserved set
+(`prompt`, `width`, `height`, `num_inference_steps`, `seed`, `image_paths`,
+`image_urls`, `video_paths`, `video_urls`) are passed through unchanged via
+`extra_body`; reserved keys keep their own roles, so a manifest `width`
+overrides the command-line value.
 
 Let the manifest have L rows. Request i (zero-based) uses row i mod L with that
 row's `prompt` and `seed`; when N is at most L this is the first N rows, and when
 N exceeds L the rows cycle in order. Width, height, and steps are client CLI
 flags applied to every request, while CFG is passed through `--extra-body`. The
-CLI `--seed 42` in the commands below is the fallback when a row has no `seed`.
+CLI `--seed 42` in the commands below is used only when the manifest has no
+`seed` field.
 
-The command below uses 1328x1328; for other resolutions, replace `--width` and
-`--height` with the width and height from the table above.
+The command below uses 1328x1328; for another workload, replace `--width` and
+`--height` with its width and height from the latency table below.
 
 ```bash
 python benchmarks/diffusion/diffusion_benchmark_serving.py \
