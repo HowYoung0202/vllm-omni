@@ -2154,5 +2154,22 @@ class RegistryDigestTests(unittest.TestCase):
         self.assertNotIn("huggingface_hub", (SCRIPTS_DIR / "setup_env.sh").read_text(encoding="utf-8"))
 
 
+class ShellScriptStaticTests(unittest.TestCase):
+    def test_repo_dir_resolution_uses_campaign_dir(self) -> None:
+        scripts = sorted(SCRIPTS_DIR.glob("*.sh"))
+        self.assertTrue(scripts)
+        checked = 0
+        pattern = re.compile(r"^\s*(?:export\s+)?REPO_DIR=")
+        for script in scripts:
+            for line_no, line in enumerate(script.read_text(encoding="utf-8").splitlines(), start=1):
+                if not pattern.match(line):
+                    continue
+                checked += 1
+                with self.subTest(script=script.name, line=line_no):
+                    self.assertIn("CAMPAIGN_DIR", line)
+                    self.assertNotIn("SCRIPT_DIR", line)
+        self.assertGreaterEqual(checked, 4)
+
+
 if __name__ == "__main__":
     unittest.main()
