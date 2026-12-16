@@ -2170,6 +2170,20 @@ class ShellScriptStaticTests(unittest.TestCase):
                     self.assertNotIn("SCRIPT_DIR", line)
         self.assertGreaterEqual(checked, 4)
 
+    def test_run_campaign_resolved_devices_name(self) -> None:
+        text = (SCRIPTS_DIR / "run_campaign.sh").read_text(encoding="utf-8")
+        env_device_assignments = [
+            line for line in text.splitlines() if re.match(r"^\s*(?:export\s+)?DEVICES=(?:\S|$)", line)
+        ]
+        self.assertEqual(env_device_assignments, [])
+        per_profile_assignments = [
+            line for line in text.splitlines() if re.match(r"^\s*(?:export\s+)?DEVICES_[A-Z0-9]+=", line)
+        ]
+        self.assertEqual(per_profile_assignments, [])  # reserved for user overrides, never assigned here
+        resolved_assignments = [line for line in text.splitlines() if re.match(r"^\s*RESOLVED_DEVICES=", line)]
+        self.assertGreaterEqual(len(resolved_assignments), 3)
+        self.assertNotIn("${DEVICES}", text)
+
 
 if __name__ == "__main__":
     unittest.main()
