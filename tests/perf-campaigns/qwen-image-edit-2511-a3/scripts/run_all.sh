@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: Copyright contributors to the vLLM-Omni project
+# Container side: setup -> collect env -> smoke -> full matrix -> fill recipe -> evidence.
+#
+#   bash run_all.sh
+#   bash run_all.sh --skip-smoke
+#   bash run_all.sh --profiles tp1,sp4
+set -uo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_DIR="${REPO_DIR:-$(cd "${SCRIPT_DIR}/../../.." && pwd)}"
+PYTHON_BIN="${PYTHON_BIN:-python}"
+MACHINE="${MACHINE:-a3}"
+SKIP_SMOKE=0
+PROFILES_ARG="tp1,tp2,sp2,sp4"
+
+usage() {
+  cat <<'EOF'
+Usage: bash run_all.sh [options]
+  --skip-smoke           skip the TP1 smoke run
+  --profiles a,b,c       comma list of profiles (default tp1,tp2,sp2,sp4)
+  -h, --help             show this help
+EOF
+}
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --skip-smoke)
+      SKIP_SMOKE=1
+      shift
+      ;;
+    --profiles)
+      [[ $# -ge 2 ]] || { echo "--profiles requires a value" >&2; exit 2; }
+      PROFILES_ARG="$2"
+      shift 2
+      ;;
+    --profiles=*)
+      PROFILES_ARG="${1#*=}"
+      shift
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      echo "unknown argument: $1" >&2
+      usage >&2
+      exit 2
+      ;;
+  esac
+done
+
+export REPO_DIR PYTHON_BIN MACHINE
+export VLLM_WORKER_MULTIPROC_METHOD=spawn
+export PYTORCH_NPU_ALLOC_CONF=expandable_segments:True
+
+RC=0
+echo "== setup_env =="
+if ! bash "${SCRIPT_DIR}/setup_env.sh"; then
+  echo "setup_env failed; aborting" >&2
+  exit 1
+fi
+
+echo "== collect_env =="
+if ! bash "${SCRIPT_DIR}/collect_env.sh"; then
+  echo "collect_env failed; aborting" >&2
+  exit 1
+fi
+
+if [[ "${SKIP_SMOKE}" != "1" ]]; then
+  echo "== smoke =="
+  if ! bash "${SCRIPT_DIR}/run_campaign.sh" --smoke; then
+    echo "smoke failed; aborting before the full matrix" >&2
+    exit 1
+  fi
+fi
+
+echo "== campaign profiles=${PROFILES_ARG} =="
+bash "${SCRIPT_DIR}/run_campaign.sh" --profile "${PROFILES_ARG}" || RC=$?
+
+echo "== fill_recipe =="
+"${PYTHON_BIN}" "${SCRIPT_DIR}/fill_recipe.py" --machine "${MACHINE}" || RC=1
+
+echo "== make_evidence =="
+bash "${SCRIPT_DIR}/make_evidence.sh" || RC=1
+
+if [[ "${RC}" -ne 0 ]]; then
+  echo "run_all finished with errors (rc=${RC})" >&2
+else
+  echo "run_all finished successfully"
+fi
+exit "${RC}"

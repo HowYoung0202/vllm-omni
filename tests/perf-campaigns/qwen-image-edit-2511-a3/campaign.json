@@ -1,0 +1,224 @@
+{
+  "schema_version": 1,
+  "slug": "qwen-image-edit-2511-a3",
+  "model": {
+    "display_name": "Qwen-Image-Edit-2511",
+    "hf_id": "Qwen/Qwen-Image-Edit-2511",
+    "revision": "6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9",
+    "local_path": ""
+  },
+  "task": "edit",
+  "task_label": "Multi-image edit",
+  "endpoint": "/v1/images/edits",
+  "generation": {
+    "steps": 40,
+    "seed": 42,
+    "true_cfg_scale": 4.0,
+    "guidance_scale": 1.0,
+    "negative_prompt": null
+  },
+  "profiles": {
+    "tp1": {
+      "device_count": 1,
+      "devices": ["0"],
+      "serve_args": {
+        "num-gpus": 1
+      }
+    },
+    "tp2": {
+      "device_count": 2,
+      "devices": ["0", "1"],
+      "serve_args": {
+        "num-gpus": 2,
+        "tensor-parallel-size": 2
+      }
+    },
+    "sp2": {
+      "device_count": 2,
+      "devices": ["0", "1"],
+      "serve_args": {
+        "num-gpus": 2,
+        "ulysses-degree": 2,
+        "ulysses-mode": "strict"
+      }
+    },
+    "sp4": {
+      "device_count": 4,
+      "devices": ["0", "1", "2", "3"],
+      "serve_args": {
+        "num-gpus": 4,
+        "ulysses-degree": 4,
+        "ulysses-mode": "strict"
+      }
+    }
+  },
+  "workloads": [
+    {
+      "name": "edit_1024x1024_1img",
+      "dataset": "edit1.jsonl",
+      "width": 1024,
+      "height": 1024,
+      "condition_images": 1,
+      "num_prompts": 10,
+      "warmup_requests": 1,
+      "max_concurrency": 1
+    },
+    {
+      "name": "edit_1024x1024_2img",
+      "dataset": "edit2.jsonl",
+      "width": 1024,
+      "height": 1024,
+      "condition_images": 2,
+      "num_prompts": 10,
+      "warmup_requests": 1,
+      "max_concurrency": 1
+    },
+    {
+      "name": "edit_1024x1024_3img",
+      "dataset": "edit3.jsonl",
+      "width": 1024,
+      "height": 1024,
+      "condition_images": 3,
+      "num_prompts": 10,
+      "warmup_requests": 1,
+      "max_concurrency": 1
+    },
+    {
+      "name": "edit_1328x1328_1img",
+      "dataset": "edit1.jsonl",
+      "width": 1328,
+      "height": 1328,
+      "condition_images": 1,
+      "num_prompts": 10,
+      "warmup_requests": 1,
+      "max_concurrency": 1
+    },
+    {
+      "name": "edit_1328x1328_2img",
+      "dataset": "edit2.jsonl",
+      "width": 1328,
+      "height": 1328,
+      "condition_images": 2,
+      "num_prompts": 10,
+      "warmup_requests": 1,
+      "max_concurrency": 1
+    },
+    {
+      "name": "edit_1328x1328_3img",
+      "dataset": "edit3.jsonl",
+      "width": 1328,
+      "height": 1328,
+      "condition_images": 3,
+      "num_prompts": 10,
+      "warmup_requests": 1,
+      "max_concurrency": 1
+    },
+    {
+      "name": "edit_1664x928_1img",
+      "dataset": "edit1.jsonl",
+      "width": 1664,
+      "height": 928,
+      "condition_images": 1,
+      "num_prompts": 10,
+      "warmup_requests": 1,
+      "max_concurrency": 1
+    },
+    {
+      "name": "edit_1664x928_2img",
+      "dataset": "edit2.jsonl",
+      "width": 1664,
+      "height": 928,
+      "condition_images": 2,
+      "num_prompts": 10,
+      "warmup_requests": 1,
+      "max_concurrency": 1
+    },
+    {
+      "name": "edit_1664x928_3img",
+      "dataset": "edit3.jsonl",
+      "width": 1664,
+      "height": 928,
+      "condition_images": 3,
+      "num_prompts": 10,
+      "warmup_requests": 1,
+      "max_concurrency": 1
+    },
+    {
+      "name": "edit_928x1664_1img",
+      "dataset": "edit1.jsonl",
+      "width": 928,
+      "height": 1664,
+      "condition_images": 1,
+      "num_prompts": 10,
+      "warmup_requests": 1,
+      "max_concurrency": 1
+    },
+    {
+      "name": "edit_928x1664_2img",
+      "dataset": "edit2.jsonl",
+      "width": 928,
+      "height": 1664,
+      "condition_images": 2,
+      "num_prompts": 10,
+      "warmup_requests": 1,
+      "max_concurrency": 1
+    },
+    {
+      "name": "edit_928x1664_3img",
+      "dataset": "edit3.jsonl",
+      "width": 928,
+      "height": 1664,
+      "condition_images": 3,
+      "num_prompts": 10,
+      "warmup_requests": 1,
+      "max_concurrency": 1
+    },
+    {
+      "name": "edit_2048x2048_1img",
+      "dataset": "edit1.jsonl",
+      "width": 2048,
+      "height": 2048,
+      "condition_images": 1,
+      "num_prompts": 10,
+      "warmup_requests": 1,
+      "max_concurrency": 1
+    },
+    {
+      "name": "edit_2048x2048_2img",
+      "dataset": "edit2.jsonl",
+      "width": 2048,
+      "height": 2048,
+      "condition_images": 2,
+      "num_prompts": 10,
+      "warmup_requests": 1,
+      "max_concurrency": 1
+    },
+    {
+      "name": "edit_2048x2048_3img",
+      "dataset": "edit3.jsonl",
+      "width": 2048,
+      "height": 2048,
+      "condition_images": 3,
+      "num_prompts": 10,
+      "warmup_requests": 1,
+      "max_concurrency": 1
+    }
+  ],
+  "smoke": {
+    "profile": "tp1",
+    "workloads_per_task": 1,
+    "num_prompts": 1,
+    "warmup_requests": 1
+  },
+  "sample_workloads": ["edit_1024x1024_1img", "edit_1024x1024_3img"],
+  "peak_hbm_workloads": ["edit_1024x1024_3img", "edit_2048x2048_3img"],
+  "recipe": "recipes/Qwen/Qwen-Image-Edit-2511-NPU-A3.md",
+  "image": {
+    "tag": "quay.io/ascend/vllm-omni:v0.34.0-a3",
+    "container_default": "qwen-image-edit-2511-a3-perf"
+  },
+  "inputs_dir": "inputs",
+  "prompts_dir": "inputs/prompts",
+  "assets_dir": "inputs/assets",
+  "results_dir": "results"
+}
