@@ -12,12 +12,14 @@ import platform
 import re
 import subprocess
 import sys
+import tempfile
 from collections.abc import Mapping, Sequence
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from .campaign import CampaignError, load_campaign
+from .setup_env import read_setup_state
 
 ENV_KEYS = (
     "VLLM_WORKER_MULTIPROC_METHOD",
@@ -268,7 +270,14 @@ def resolve_vllm_omni_runtime(payload: Mapping[str, Any]) -> dict[str, str | Non
 
 
 def collect_vllm_omni_runtime(python_bin: str) -> dict[str, str | None]:
-    output = _sh([python_bin, "-c", _RUNTIME_PROBE], timeout=120)
+    # Probe outside the checkout so a workspace source tree (without
+    # _version.py/.git metadata of the image install) cannot shadow the runtime
+    # package installed in the image.
+    output = _sh(
+        [python_bin, "-c", _RUNTIME_PROBE],
+        cwd=tempfile.gettempdir(),
+        timeout=120,
+    )
     payload: dict[str, Any] = {}
     if output:
         try:
@@ -393,11 +402,14 @@ def collect_environment(
     vllm_runtime = collect_vllm_omni_runtime(python_bin)
     campaign_checkout_commit = _sh(["git", "-C", str(repo), "rev-parse", "HEAD"])
     campaign_checkout_branch = _sh(["git", "-C", str(repo), "rev-parse", "--abbrev-ref", "HEAD"])
+    setup_state_path = campaign_dir / str(campaign["results_dir"]) / machine / "setup_env.json"
+    installed_by_setup = read_setup_state(setup_state_path)
     environment = {
         "schema_version": 1,
         "slug": campaign["slug"],
         "machine": machine,
         "collected_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "installed_by_setup": installed_by_setup,
         "hostname": platform.node(),
         "hardware": env.get("HARDWARE") or "Atlas 800I A3",
         "os": _os_label(),

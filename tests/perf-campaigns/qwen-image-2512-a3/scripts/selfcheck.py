@@ -32,6 +32,7 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 from lib import environment as environment_lib  # noqa: E402
+from lib import setup_env as setup_env_lib  # noqa: E402
 from lib.campaign import (  # noqa: E402
     PROFILE_ORDER,
     CampaignError,
@@ -86,6 +87,14 @@ from lib.recipe import (  # noqa: E402
     render_software_env,
     replace_recipe_blocks,
 )
+from lib.setup_env import (  # noqa: E402
+    EXIT_ERROR,
+    EXIT_INSTALL,
+    EXIT_SKIP,
+    decide_setup_action,
+    read_setup_state,
+    write_setup_state,
+)
 from lib.summarize import (  # noqa: E402
     build_failed_summary,
     classify_failure,
@@ -110,6 +119,7 @@ def _sample_env() -> dict[str, Any]:
         "schema_version": 1,
         "slug": load_campaign(CAMPAIGN_DIR / "campaign.json")["slug"],
         "machine": "a3",
+        "installed_by_setup": False,
         "collected_at": "2026-12-16T00:00:00Z",
         "hardware": "Atlas 800I A3",
         "os": "Linux test",
@@ -1493,6 +1503,7 @@ class EnvironmentTests(unittest.TestCase):
             shutil.copyfile(CAMPAIGN_DIR / "campaign.json", campaign_path)
             repo_dir = tmpdir / "repo"
             repo_dir.mkdir()
+            write_setup_state(campaign_dir / "results" / "a3" / "setup_env.json", True)
             environ = {
                 "PYTHON_BIN": sys.executable,
                 "HF_ENDPOINT": "https://hf-mirror.com",
@@ -1565,9 +1576,102 @@ class EnvironmentTests(unittest.TestCase):
             self.assertEqual(environment["vllm_omni_commit"], "1" * 40)
             self.assertEqual(environment["vllm_omni_tag"], "v0.34.0")
             self.assertEqual(environment["campaign_checkout_commit"], "e" * 40)
+            self.assertIs(environment["installed_by_setup"], True)
             raw = (campaign_dir / "results" / "a3" / "environment.json").read_text(encoding="utf-8")
             for forbidden in ("hf-mirror", "/secret/repo", "secret-machine"):
                 self.assertNotIn(forbidden, raw)
+
+    def test_setup_env_decision_and_state(self) -> None:
+        skip_probe = {
+            "importable": True,
+            "version": "0.34.0",
+            "file": "/opt/vllm-omni/vllm_omni/__init__.py",
+            "error": None,
+        }
+        skip_decision = decide_setup_action(skip_probe)
+        self.assertEqual(skip_decision["action"], "skip")
+        self.assertFalse(skip_decision["install"])
+        self.assertEqual(skip_decision["exit_code"], EXIT_SKIP)
+        self.assertEqual(skip_decision["version"], "0.34.0")
+        self.assertEqual(skip_decision["file"], "/opt/vllm-omni/vllm_omni/__init__.py")
+        self.assertEqual(decide_setup_action(dict(skip_probe, version="v0.34.0"))["action"], "skip")
+
+        install_probe = {
+            "importable": False,
+            "version": None,
+            "file": None,
+            "error": "ModuleNotFoundError: No module named 'vllm_omni'",
+        }
+        install_decision = decide_setup_action(install_probe)
+        self.assertEqual(install_decision["action"], "install")
+        self.assertTrue(install_decision["install"])
+        self.assertEqual(install_decision["exit_code"], EXIT_INSTALL)
+
+        mismatch = decide_setup_action(dict(skip_probe, version="dev"))
+        self.assertEqual(mismatch["action"], "error")
+        self.assertFalse(mismatch["install"])
+        self.assertEqual(mismatch["exit_code"], EXIT_ERROR)
+        probe_failed = decide_setup_action({"importable": False, "probe_failed": True, "error": "failed"})
+        self.assertEqual(probe_failed["action"], "error")
+        self.assertFalse(probe_failed["install"])
+        self.assertEqual(probe_failed["exit_code"], EXIT_ERROR)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmpdir = Path(tmp)
+            state_file = tmpdir / "results" / "a3" / "setup_env.json"
+            self.assertFalse(read_setup_state(state_file))
+            self.assertEqual(
+                setup_env_lib.main(["state", "--state-file", str(state_file), "--installed", "true"]),
+                0,
+            )
+            self.assertTrue(read_setup_state(state_file))
+            write_setup_state(state_file, False)
+            self.assertFalse(read_setup_state(state_file))
+
+            # Skip path: no install triggered, state reset to false.
+            with mock.patch.object(setup_env_lib, "probe_runtime_vllm_omni", return_value=skip_probe):
+                with redirect_stdout(io.StringIO()) as out:
+                    rc = setup_env_lib.main(["check", "--probe-cwd", str(tmpdir), "--state-file", str(state_file)])
+            self.assertEqual(rc, EXIT_SKIP)
+            self.assertFalse(read_setup_state(state_file))
+            self.assertIn("vllm_omni.__version__: 0.34.0", out.getvalue())
+            self.assertIn("vllm_omni.__file__: /opt/vllm-omni/vllm_omni/__init__.py", out.getvalue())
+
+            # Only a non-importable runtime package requests the editable install.
+            with mock.patch.object(setup_env_lib, "probe_runtime_vllm_omni", return_value=install_probe):
+                with redirect_stdout(io.StringIO()) as out:
+                    rc = setup_env_lib.main(["check", "--probe-cwd", str(tmpdir), "--state-file", str(state_file)])
+            self.assertEqual(rc, EXIT_INSTALL)
+            self.assertFalse(read_setup_state(state_file))
+            self.assertIn("setup action: install", out.getvalue())
+
+            with mock.patch.object(
+                setup_env_lib, "probe_runtime_vllm_omni", return_value=dict(skip_probe, version="dev")
+            ):
+                with redirect_stdout(io.StringIO()):
+                    rc = setup_env_lib.main(["check", "--probe-cwd", str(tmpdir)])
+            self.assertEqual(rc, EXIT_ERROR)
+
+    def test_runtime_probe_runs_outside_checkout(self) -> None:
+        captured: dict[str, Any] = {}
+
+        def fake_sh(cmd: list[str], **kwargs: Any) -> str:
+            captured["cmd"] = cmd
+            captured.update(kwargs)
+            return json.dumps(
+                {
+                    "metadata_version": "0.34.0",
+                    "module_version": "0.34.0",
+                    "module_file": None,
+                    "direct_url_text": None,
+                    "version_file_text": None,
+                }
+            )
+
+        with mock.patch.object(environment_lib, "_sh", side_effect=fake_sh):
+            runtime = environment_lib.collect_vllm_omni_runtime(sys.executable)
+        self.assertEqual(runtime, {"version": "0.34.0", "commit": "not determined", "tag": "untagged"})
+        self.assertEqual(captured.get("cwd"), tempfile.gettempdir())
 
     def test_require_snapshot_flag(self) -> None:
         fake_env = {
