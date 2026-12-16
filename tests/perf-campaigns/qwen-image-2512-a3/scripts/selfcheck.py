@@ -57,16 +57,21 @@ from lib.configs import (  # noqa: E402
 )
 from lib.environment import (  # noqa: E402
     InputVerificationError,
+    image_manifest_url,
     omitted_env_key_names,
     parse_direct_url_commit,
+    parse_docker_content_digest,
     parse_driver_version,
+    parse_image_reference,
     parse_version_file_commit,
     public_env_values,
     resolve_model_snapshot,
+    resolve_registry_image_digest,
     resolve_vllm_omni_runtime,
     verify_inputs,
 )
 from lib.evidence import EvidenceError, build_evidence  # noqa: E402
+from lib.model_cache import decide_model_fetch, fetch_model  # noqa: E402
 from lib.plan import (  # noqa: E402
     latency_phase_plans,
     latency_summary_path,
@@ -2061,6 +2066,179 @@ class EvidenceTests(unittest.TestCase):
                     machine="no-such-machine",
                     out_dir=Path(tmp),
                 )
+
+
+class ModelCacheAndDigestTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.campaign = load_campaign(CAMPAIGN_DIR / "campaign.json")
+
+    def test_model_cache_three_cases_pure(self) -> None:
+        local_model = dict(self.campaign["model"], local_path=str(Path(tempfile.gettempdir()) / "local-model"))
+        local_decision = decide_model_fetch(local_model)
+        self.assertEqual(local_decision["action"], "local_path")
+        self.assertEqual(local_decision["snapshot_dir"], local_model["local_path"])
+        self.assertIn("使用本地模型路径", local_decision["message"])
+
+        normal_model = dict(self.campaign["model"], local_path="")
+        cached_decision = decide_model_fetch(normal_model, cached_snapshot="/cache/snapshots/rev")
+        self.assertEqual(cached_decision["action"], "cached")
+        self.assertEqual(cached_decision["snapshot_dir"], "/cache/snapshots/rev")
+        self.assertEqual(cached_decision["repo_id"], normal_model["hf_id"])
+        self.assertEqual(cached_decision["revision"], normal_model["revision"])
+
+        download_decision = decide_model_fetch(normal_model)
+        self.assertEqual(download_decision["action"], "download")
+        self.assertIsNone(download_decision["snapshot_dir"])
+        self.assertIn("downloading", download_decision["message"])
+
+    def test_model_cache_fetch_flow(self) -> None:
+        local_campaign = copy.deepcopy(self.campaign)
+        local_campaign["model"]["local_path"] = str(Path(tempfile.gettempdir()) / "local-model")
+        messages: list[str] = []
+
+        def fail_if_called(*args: Any, **kwargs: Any) -> str:
+            raise AssertionError("snapshot_download must not be called for local_path")
+
+        rc = fetch_model(local_campaign, snapshot_download=fail_if_called, echo=messages.append)
+        self.assertEqual(rc, 0)
+        self.assertTrue(any("使用本地模型路径" in line for line in messages))
+
+        normal_campaign = copy.deepcopy(self.campaign)
+        normal_campaign["model"]["local_path"] = ""
+        cached_calls: list[tuple[str, str, bool]] = []
+
+        def cached_snapshot(repo_id: str, revision: str, local_files_only: bool = False) -> str:
+            cached_calls.append((repo_id, revision, local_files_only))
+            if local_files_only:
+                return "/cache/snapshots/rev"
+            raise AssertionError("online download must not run when cached")
+
+        messages = []
+        rc = fetch_model(normal_campaign, snapshot_download=cached_snapshot, echo=messages.append)
+        self.assertEqual(rc, 0)
+        self.assertEqual(
+            cached_calls,
+            [(normal_campaign["model"]["hf_id"], normal_campaign["model"]["revision"], True)],
+        )
+        self.assertTrue(any("/cache/snapshots/rev" in line for line in messages))
+
+        download_calls: list[tuple[str, str, bool]] = []
+
+        def download_snapshot(repo_id: str, revision: str, local_files_only: bool = False) -> str:
+            download_calls.append((repo_id, revision, local_files_only))
+            if local_files_only:
+                raise FileNotFoundError("not cached")
+            return "/cache/downloaded"
+
+        messages = []
+        rc = fetch_model(normal_campaign, snapshot_download=download_snapshot, echo=messages.append)
+        self.assertEqual(rc, 0)
+        self.assertEqual(
+            download_calls,
+            [
+                (normal_campaign["model"]["hf_id"], normal_campaign["model"]["revision"], True),
+                (normal_campaign["model"]["hf_id"], normal_campaign["model"]["revision"], False),
+            ],
+        )
+        self.assertTrue(any("Downloading model" in line for line in messages))
+        self.assertTrue(any("Model download complete" in line for line in messages))
+        self.assertTrue(any("/cache/downloaded" in line for line in messages))
+
+        errors: list[str] = []
+
+        def failing_snapshot(*args: Any, **kwargs: Any) -> str:
+            raise RuntimeError("network down")
+
+        rc = fetch_model(
+            normal_campaign, snapshot_download=failing_snapshot, echo=lambda _text: None, error=errors.append
+        )
+        self.assertEqual(rc, 1)
+        self.assertTrue(any("ERROR: model download failed" in line for line in errors))
+        self.assertTrue(any("network down" in line for line in errors))
+
+    def test_registry_digest_parsing_and_collect_image(self) -> None:
+        tag = self.campaign["image"]["tag"]
+        self.assertEqual(parse_image_reference(tag), ("quay.io", "ascend/vllm-omni", "v0.34.0-a3"))
+        self.assertIsNone(parse_image_reference("quay.io/ascend/vllm-omni"))
+        self.assertIsNone(parse_image_reference("quay.io/ascend/vllm-omni:"))
+        self.assertIsNone(parse_image_reference(""))
+        self.assertEqual(
+            image_manifest_url(tag),
+            "https://quay.io/v2/ascend/vllm-omni/manifests/v0.34.0-a3",
+        )
+        digest = "sha256:" + "a" * 64
+        index_headers = (
+            "HTTP/1.1 200 OK\r\n"
+            "Content-Type: application/vnd.oci.image.index.v1+json\r\n"
+            f"Docker-Content-Digest: {digest}\r\n"
+            "\r\n"
+        )
+        self.assertEqual(parse_docker_content_digest(index_headers), digest)
+        manifest_list_headers = (
+            "HTTP/1.1 200 OK\r\n"
+            "content-type: application/vnd.docker.distribution.manifest.list.v2+json\r\n"
+            f"docker-content-digest: SHA256:{'B' * 64}\r\n"
+        )
+        self.assertEqual(parse_docker_content_digest(manifest_list_headers), "sha256:" + "b" * 64)
+        self.assertIsNone(parse_docker_content_digest("HTTP/1.1 404 Not Found\r\nContent-Type: text/plain\r\n"))
+        self.assertIsNone(parse_docker_content_digest("Docker-Content-Digest: not-a-digest\r\n"))
+        self.assertIsNone(parse_docker_content_digest(None))
+
+        seen_urls: list[str] = []
+
+        def fake_headers(url: str) -> str:
+            seen_urls.append(url)
+            return index_headers
+
+        resolved = resolve_registry_image_digest(tag, header_fetcher=fake_headers)
+        self.assertEqual(resolved, f"quay.io/ascend/vllm-omni@{digest}")
+        self.assertEqual(seen_urls, ["https://quay.io/v2/ascend/vllm-omni/manifests/v0.34.0-a3"])
+        self.assertIsNone(resolve_registry_image_digest(tag, header_fetcher=lambda _url: ""))
+
+        with mock.patch.object(Path, "is_file", return_value=False):
+            messages = io.StringIO()
+            with redirect_stdout(messages):
+                image = environment_lib._collect_image(
+                    self.campaign,
+                    {},
+                    header_fetcher=fake_headers,
+                )
+            self.assertEqual(image["digest"], digest)
+            self.assertIn(f"quay.io/ascend/vllm-omni@{digest}", image["repo_digests"])
+            self.assertIn("image digest resolved from registry", messages.getvalue())
+            self.assertIn("RepoDigests", messages.getvalue())
+
+            env_digest = "sha256:" + "c" * 64
+
+            def fail_fetcher(_url: str) -> str:
+                raise AssertionError("registry lookup must not run when env digest is provided")
+
+            env_image = environment_lib._collect_image(
+                self.campaign,
+                {"IMAGE_REPO_DIGEST": f"quay.io/ascend/vllm-omni@{env_digest}"},
+                header_fetcher=fail_fetcher,
+            )
+            self.assertEqual(env_image["digest"], env_digest)
+
+    def test_setup_env_dependency_check_includes_huggingface_hub(self) -> None:
+        setup_text = (SCRIPTS_DIR / "setup_env.sh").read_text(encoding="utf-8")
+        self.assertRegex(setup_text, r"import [^\n]*\bhuggingface_hub\b")
+        deps_block = setup_text.split("runner dependencies", 1)[1].split("== 4/4", 1)[0]
+        self.assertIn("huggingface_hub", deps_block)
+        model_fetch = (SCRIPTS_DIR / "fetch_model.sh").read_text(encoding="utf-8")
+        self.assertIn("HF_ENDPOINT", model_fetch)
+        self.assertIn("lib.model_cache", model_fetch)
+
+    def test_run_all_has_overview_and_fetch_model_step(self) -> None:
+        run_all = (SCRIPTS_DIR / "run_all.sh").read_text(encoding="utf-8")
+        self.assertIn("run_all overview:", run_all)
+        self.assertIn("expected_service_starts=", run_all)
+        self.assertIn('export HF_ENDPOINT="${HF_ENDPOINT:-https://hf-mirror.com}"', run_all)
+        setup_pos = run_all.index('echo "== setup_env =="')
+        fetch_pos = run_all.index('echo "== fetch_model =="')
+        collect_pos = run_all.index('echo "== collect_env =="')
+        self.assertLess(setup_pos, fetch_pos)
+        self.assertLess(fetch_pos, collect_pos)
 
 
 if __name__ == "__main__":

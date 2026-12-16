@@ -10,6 +10,28 @@
 `campaign.json`、`inputs/` 和 recipe 不同；裁剪矩阵只需要编辑本包的
 `campaign.json`，不要改脚本。`model.local_path` 非空时必须是绝对路径。
 
+## 一键命令（容器内）
+
+在容器内进入本分支检出目录后，只需执行一条命令即可完成测试、回填和 evidence 打包：
+
+```bash
+cd /root/vllm-omni   # 或容器内任意检出路径
+bash tests/perf-campaigns/<slug>/scripts/run_all.sh
+```
+
+其中 `<slug>` 为本分支唯一包名（`qwen-image-2512-a3` 或 `qwen-image-edit-2511-a3`）。
+脚本开头会打印一行概览（`slug`、模型 HF ID 与 revision、档位、负载数、预计服务启动
+次数）和当前 `HF_ENDPOINT`，随后顺序执行：
+`setup_env` → `fetch_model`（本地路径/已缓存快照/在线预下载 pinned revision，避免首次
+下载 41 GB 模型拖垮冒烟超时）→ `collect_env` → TP1 冒烟 → 模型 revision 快照核对 →
+4 档时延 → 独立显存运行 → `fill_recipe` → `make_evidence`。
+`HF_ENDPOINT` 默认 `https://hf-mirror.com`（容器/环境已设置时沿用现值并打印）。
+镜像 digest 会自动按 `IMAGE_REPO_DIGEST`/`IMAGE_DIGEST` → `/var/tmp/vllm-omni-image-metadata.json`
+→ registry 查询（由 `campaign.json` 的 `image.tag` 查 manifest 的
+`Docker-Content-Digest`）顺序获取，通常无需手动 export；只有三种来源都失败时才会打印
+WARNING 提示手动设置。
+常用参数：`--skip-smoke`、`--skip-memory`、`--profiles tp1,sp4`；`--help` 查看全部。
+
 ## 前置条件
 
 - 已在 A3 宿主机上克隆对应脚本分支（任意目录，推荐一个可读写的路径，例如
@@ -51,7 +73,10 @@
    位置推导仓库根目录，也支持 `REPO_DIR` 覆盖，所以容器内路径可以任意。不设
    `REPO_DIR` 时 `run_container.sh` 与原命令完全一致，不会额外添加挂载。
 
-   自备容器方式不会自动写镜像元数据；请在容器内设置 `IMAGE_REPO_DIGEST`，例如：
+   自备容器方式优先自动从 registry 解析镜像 digest（由 `campaign.json` 的
+   `image.tag` 查询 `Docker-Content-Digest`，需要容器内 `curl` 能访问 registry）；
+   解析成功会打印一行说明并提示可用宿主机 `docker image inspect ... RepoDigests`
+   核对。若容器无法访问 registry 或查询失败，也可以手动设置 `IMAGE_REPO_DIGEST`，例如：
 
    ```bash
    IMAGE_REPO_DIGEST="$(docker image inspect quay.io/ascend/vllm-omni:v0.34.0-a3 \
@@ -60,8 +85,9 @@
    ```
 
    或在容器内写入 `/var/tmp/vllm-omni-image-metadata.json`（内容至少含
-   `{"repo_digests": ["<repo-digest>"]}`）。否则 `collect_env.sh` 会打印醒目的
-   `WARNING`，recipe 的 digest 列会是 `not collected`。
+   `{"repo_digests": ["<repo-digest>"]}`）。只有环境变量、元数据文件和 registry
+   查询都拿不到 digest 时，`collect_env.sh` 才会打印醒目的 `WARNING`，recipe 的
+   digest 列会是 `not collected`。
 
 3. 进入容器，并在与宿主机相同的检出路径下执行一键流程：
 
@@ -90,13 +116,19 @@
      `installed_by_setup: true`（并记录原始 `runtime_version`/`version_status`），
      探测失败则命令返回非零、脚本退出且状态写为 `installed_by_setup: false`（不会留
      `true`）；`collect_env.sh` 会把 `installed_by_setup` 写入
-     `environment.json`。随后补齐 runner 依赖并导出
-     `VLLM_WORKER_MULTIPROC_METHOD=spawn` 与
+     `environment.json`。随后补齐 runner 依赖（含 `huggingface_hub`，缺失时与原依赖
+     一并通过 pip 安装）并导出 `VLLM_WORKER_MULTIPROC_METHOD=spawn` 与
      `PYTORCH_NPU_ALLOC_CONF=expandable_segments:True`；
+   - `fetch_model.sh`（薄脚本 + `lib/model_cache.py`）：读 `campaign.json` 的
+     `model.hf_id`/`revision`/`local_path`；`local_path` 非空打印“使用本地模型路径”并
+     跳过下载；否则先尝试本地 HF 缓存中的 pinned revision 快照，已有则打印快照路径
+     跳过；没有才调用 `huggingface_hub.snapshot_download(repo_id=..., revision=...)`
+     在线下载并打印开始/完成/快照路径；下载失败打印错误并非零退出（`run_all.sh` 中止）。
+     脚本导出并打印 `HF_ENDPOINT`（默认 `https://hf-mirror.com`）。
    - `collect_env.sh`：校验输入文件 SHA256、采集环境/镜像 digest/版本/git SHA/
      驱动/环境变量、解析模型 HF 缓存快照 revision，写
-     `results/<machine>/environment.json`（缺快照此时只告警；缺镜像 digest 打印醒目
-     WARNING）；
+     `results/<machine>/environment.json`（缺快照此时只告警；镜像 digest 按环境变量 →
+     元数据文件 → registry 查询顺序自动获取并打印来源；三者都缺才打印醒目 WARNING）；
    - TP1 冒烟：1 个负载、1 条预热 + 1 条请求，验证模型起服务、端点、分辨率及
      两个 scale 参数；
    - `collect_env.sh --require-snapshot`：冒烟后再核对一次模型 revision 快照，

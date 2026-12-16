@@ -52,9 +52,9 @@ case "${CHECK_RC}" in
 esac
 
 echo "== 3/4 runner dependencies =="
-if ! "${PYTHON_BIN}" -c 'import aiohttp, numpy, pandas, PIL, psutil, pytest, pytest_asyncio, requests, tqdm, xdist, yaml' >/dev/null 2>&1; then
+if ! "${PYTHON_BIN}" -c 'import aiohttp, huggingface_hub, numpy, pandas, PIL, psutil, pytest, pytest_asyncio, requests, tqdm, xdist, yaml' >/dev/null 2>&1; then
   "${PYTHON_BIN}" -m pip install \
-    psutil pandas pillow pyyaml numpy aiohttp tqdm requests \
+    psutil pandas pillow pyyaml numpy aiohttp huggingface_hub tqdm requests \
     pytest pytest-xdist pytest-asyncio
 fi
 
