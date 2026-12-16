@@ -98,7 +98,7 @@ def make_entry(campaign: str, data_rel: str, name, dataset, task, nprompts, step
     return e
 
 
-def t2i_entries(campaign: str, data_rel: str, model_key: str, steps: int, tag: str, n: int) -> list[dict]:
+def t2i_entries(campaign: str, data_rel: str, steps: int, tag: str, n: int) -> list[dict]:
     entries = [
         make_entry(
             campaign,
@@ -113,21 +113,6 @@ def t2i_entries(campaign: str, data_rel: str, model_key: str, steps: int, tag: s
             save_dir=f"{campaign}/results/samples/{tag}_anchor",
         ),
     ]
-    if model_key == "base":
-        entries.append(
-            make_entry(
-                campaign,
-                data_rel,
-                "anchor_1024_teapot_steps50",
-                "anchor_teapot.jsonl",
-                "t2i",
-                5,
-                50,
-                1024,
-                1024,
-                save_dir=f"{campaign}/results/samples/{tag}_anchor50",
-            )
-        )
     for label, w, h in (
         ("512_square", 512, 512),
         ("1024_square", 1024, 1024),
@@ -259,7 +244,7 @@ def build_cases(args) -> list[dict]:
                         path_for[model_key],
                         serve_args,
                         "/v1/images/generations",
-                        t2i_entries(campaign, data_rel, model_key, steps, tag, args.num_prompts_t2i),
+                        t2i_entries(campaign, data_rel, steps, tag, args.num_prompts_t2i),
                         mark=marks(degree),
                     )
                 )
@@ -324,7 +309,7 @@ def main() -> None:
     ap.add_argument("--tasks", default="t2i,edit")
     ap.add_argument("--base-model", default=MODEL_PATHS["base"])
     ap.add_argument("--turbo-model", default=MODEL_PATHS["turbo"])
-    ap.add_argument("--base-steps", type=int, default=20)
+    ap.add_argument("--base-steps", type=int, default=50)
     ap.add_argument("--turbo-steps", type=int, default=8)
     ap.add_argument("--num-prompts-t2i", type=int, default=20)
     ap.add_argument("--num-prompts-edit", type=int, default=10)

@@ -8,7 +8,7 @@
 #
 # Knobs:
 #   MODEL      checkpoint path (required)
-#   STEPS      inference steps (default 20; use 8 for Turbo)
+#   STEPS      inference steps (default 50; use 8 for Turbo)
 #   NUM        number of prompts to render (default 4)
 #   WIDTH/HEIGHT default 1024x1024
 #   DEVICE     visible NPU (default 0)
@@ -18,7 +18,7 @@ set -uo pipefail
 
 REPO_DIR="${REPO_DIR:-/data/vllm-omni}"
 MODEL="${MODEL:-${BASE_MODEL:-}}"
-STEPS="${STEPS:-20}"
+STEPS="${STEPS:-50}"
 NUM="${NUM:-4}"
 WIDTH="${WIDTH:-1024}"
 HEIGHT="${HEIGHT:-1024}"

@@ -23,7 +23,7 @@
 | 任务 | 文生图（t2i）、多图编辑（i2i） |
 | 条件图 | 1–10 张；本测试取 1/2/3/4 张阶梯 |
 | 输出尺寸 | 32 的倍数；本测试取 512²、1024²、1280×704、1536²，另有 2048² 极限探测 |
-| 步数 | base 20（另测 50 步锚点）；Turbo 固定 8 步蒸馏网格 |
+| 步数 | base 50；Turbo 固定 8 步蒸馏网格 |
 | CFG | `true_cfg_scale=1.0`；Turbo 不应设置 >1 |
 | 部署档位 | TP1（1 卡）、TP2（2 卡张量并行）、SP2、SP4（Ulysses） |
 | 服务端 | `vllm serve <model> --omni --enforce-eager --trust-remote-code` |
@@ -35,7 +35,6 @@
 | 文生图分辨率阶梯（512²/1024²/1280×704/1536²） | `t2i.jsonl`（20 条） | 42–61 | 20 | 1 |
 | 2048² 极限探测（单独运行） | `t2i.jsonl`（前 5 条） | 42–46 | 5 | 1 |
 | teapot 锚点 | `anchor_teapot.jsonl`（1 条） | 42 | 5 | 1 |
-| teapot 50 步锚点（仅 base） | `anchor_teapot.jsonl` | 42 | 5 | 1 |
 | 多图编辑 1 图 | `edit1.jsonl`（5 条） | 1234–1238 | 10 | 1 |
 | 多图编辑 2 图 | `edit2.jsonl`（3 条） | 1334–1336 | 10 | 1 |
 | 多图编辑 3 图 | `edit3.jsonl`（3 条） | 2334–2336 | 10 | 1 |
@@ -138,7 +137,7 @@ vllm serve Qwen/Qwen-Image-2.1-Turbo --omni --host 0.0.0.0 --port 8091 \
 ```
 
 `Qwen/Qwen-Image-2.1-Turbo` 是公开模型 ID。base 模型使用
-`Qwen/Qwen-Image-2.1`，并在请求中设置 20 步。
+`Qwen/Qwen-Image-2.1`，并在请求中设置 50 步。
 
 ### 测试档位
 

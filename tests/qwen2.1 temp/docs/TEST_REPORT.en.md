@@ -28,7 +28,7 @@ resolution and the condition-image count.
 | Tasks | Text-to-image (t2i), multi-image edit (i2i) |
 | Condition images | 1–10 per request; this test uses the 1/2/3/4 ladder |
 | Output size | Multiples of 32; this test uses 512², 1024², 1280×704, 1536², plus a 2048² extreme probe |
-| Steps | base 20 (plus a 50-step anchor); Turbo's fixed 8-step distilled grid |
+| Steps | base 50; Turbo's fixed 8-step distilled grid |
 | CFG | `true_cfg_scale=1.0`; Turbo is not meaningful above 1 |
 | Deployment profiles | TP1 (1 card), TP2 (2-card TP), SP2, SP4 (Ulysses) |
 | Server | `vllm serve <model> --omni --enforce-eager --trust-remote-code` |
@@ -40,7 +40,6 @@ resolution and the condition-image count.
 | T2I resolution ladder (512²/1024²/1280×704/1536²) | `t2i.jsonl` (20) | 42–61 | 20 | 1 |
 | 2048² extreme probe (separate run) | `t2i.jsonl` (first 5) | 42–46 | 5 | 1 |
 | Teapot anchor | `anchor_teapot.jsonl` (1) | 42 | 5 | 1 |
-| Teapot 50-step anchor (base only) | `anchor_teapot.jsonl` | 42 | 5 | 1 |
 | Multi-image edit, 1 image | `edit1.jsonl` (5) | 1234–1238 | 10 | 1 |
 | Multi-image edit, 2 images | `edit2.jsonl` (3) | 1334–1336 | 10 | 1 |
 | Multi-image edit, 3 images | `edit3.jsonl` (3) | 2334–2336 | 10 | 1 |
@@ -146,7 +145,7 @@ vllm serve Qwen/Qwen-Image-2.1-Turbo --omni --host 0.0.0.0 --port 8091 \
 ```
 
 `Qwen/Qwen-Image-2.1-Turbo` is the public model ID. To serve the base model,
-use `Qwen/Qwen-Image-2.1` and set 20 steps per request.
+use `Qwen/Qwen-Image-2.1` and set 50 steps per request.
 
 ### Serve profiles
 
@@ -249,7 +248,7 @@ the API returns `200` with `data[0].b64_json`.
 ## Benchmarks (measured)
 
 This section reports measured online-serving performance on one A3 node (16 Ascend
-NPUs; the test uses a subset of free cards) for Qwen-Image-2.1 (20 steps) and Qwen-Image-2.1-Turbo (fixed 8-step
+NPUs; the test uses a subset of free cards) for Qwen-Image-2.1 (50 steps) and Qwen-Image-2.1-Turbo (fixed 8-step
 distilled schedule).
 
 **Purpose**: quantify text-to-image and multi-image edit latency and speedups

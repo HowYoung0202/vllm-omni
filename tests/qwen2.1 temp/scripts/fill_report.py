@@ -291,6 +291,7 @@ def flatten(machine: str, rec: dict) -> dict | None:
         ),
         "conc": conc,
         "n": params.get("num-prompts"),
+        "steps": params.get("num-inference-steps"),
         "median": f("latency_median"),
         "mean": f("latency_mean"),
         "p95": f("latency_p95"),
@@ -328,6 +329,12 @@ def load_actual(
                     workload = workload
                 elif (model, par, f"{workload}@c{row.get('conc')}") in expected:
                     workload = f"{workload}@c{row.get('conc')}"
+                else:
+                    continue
+                # Ignore records collected with a different step count so stale
+                # campaigns cannot back-fill cells for the current plan.
+                if row.get("steps") != expected[(model, par, workload)].get("steps"):
+                    continue
                 key = (row["machine"], model, par, workload)
                 prev = actual.get(key)
                 if prev is None:
@@ -386,7 +393,6 @@ def md_table(header: list[str], rows: list[list[str]]) -> str:
 def canonical_order(workloads: set[str]) -> list[str]:
     order_hint = [
         "anchor_1024_teapot",
-        "anchor_1024_teapot_steps50",
         "t2i_512_square",
         "t2i_1024_square",
         "t2i_1280x704_banner",
@@ -473,8 +479,8 @@ def build_results(lang: str, machines: list[str], expected, actual, envs, result
                     {k[2] for k in expected if k[0] == model and expected[k]["task"] == task and "@c" not in k[2]}
                 )
                 for w in workloads:
-                    # The 20-step teapot anchor duplicates the 20-step 1024x1024
-                    # ladder row; keep the 50-step anchor because its steps differ.
+                    # The teapot anchor duplicates the 1024x1024 ladder row
+                    # (same resolution and steps); keep one.
                     if w == "anchor_1024_teapot":
                         continue
                     cells = [cell(m, model, p, w) for m, p in columns]

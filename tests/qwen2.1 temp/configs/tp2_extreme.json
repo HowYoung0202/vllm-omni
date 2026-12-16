@@ -24,7 +24,7 @@
         "warmup-requests": 1,
         "width": 2048,
         "height": 2048,
-        "num-inference-steps": 20,
+        "num-inference-steps": 50,
         "seed": 42,
         "extra-body": {
           "true_cfg_scale": 1.0
