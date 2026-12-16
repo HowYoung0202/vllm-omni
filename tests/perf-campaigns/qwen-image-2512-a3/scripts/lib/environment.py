@@ -19,7 +19,11 @@ from pathlib import Path
 from typing import Any
 
 from .campaign import CampaignError, load_campaign
-from .setup_env import read_setup_state
+from .setup_env import (
+    read_setup_state,
+    runtime_version_warning,
+    select_runtime_version,
+)
 
 ENV_KEYS = (
     "VLLM_WORKER_MULTIPROC_METHOD",
@@ -247,8 +251,7 @@ def parse_version_file_commit(text: str | None) -> str | None:
 
 def resolve_vllm_omni_runtime(payload: Mapping[str, Any]) -> dict[str, str | None]:
     """Resolve runtime vllm_omni version, commit and exact tag from a probe payload."""
-    version = payload.get("metadata_version") or payload.get("module_version")
-    version_text = str(version) if version is not None and str(version).strip() else None
+    version_text = select_runtime_version(payload)
     module_file = payload.get("module_file")
     git_root = _nearest_git_root(Path(str(module_file))) if module_file else None
     commit: str | None = None
@@ -287,6 +290,19 @@ def collect_vllm_omni_runtime(python_bin: str) -> dict[str, str | None]:
         if isinstance(loaded, dict):
             payload = loaded
     return resolve_vllm_omni_runtime(payload)
+
+
+def collect_runner_vllm_omni_file(python_bin: str, repo_dir: str | Path) -> str | None:
+    """Record what pytest/runner imports when started from REPO_DIR (read-only fact)."""
+    output = _sh(
+        [python_bin, "-c", "import vllm_omni; print(getattr(vllm_omni, '__file__', '') or '')"],
+        cwd=repo_dir,
+        timeout=120,
+    )
+    if not output:
+        return None
+    value = output.strip()
+    return value or None
 
 
 def resolve_model_snapshot(campaign: Mapping[str, Any], environ: Mapping[str, str] | None = None) -> dict[str, Any]:
@@ -404,12 +420,17 @@ def collect_environment(
     campaign_checkout_branch = _sh(["git", "-C", str(repo), "rev-parse", "--abbrev-ref", "HEAD"])
     setup_state_path = campaign_dir / str(campaign["results_dir"]) / machine / "setup_env.json"
     installed_by_setup = read_setup_state(setup_state_path)
+    runner_vllm_omni = {
+        "file": collect_runner_vllm_omni_file(python_bin, repo),
+        "checkout_commit": campaign_checkout_commit,
+    }
     environment = {
         "schema_version": 1,
         "slug": campaign["slug"],
         "machine": machine,
         "collected_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "installed_by_setup": installed_by_setup,
+        "runner_vllm_omni": runner_vllm_omni,
         "hostname": platform.node(),
         "hardware": env.get("HARDWARE") or "Atlas 800I A3",
         "os": _os_label(),
@@ -454,12 +475,16 @@ def main(argv: Sequence[str] | None = None) -> int:
             repo_dir=args.repo_dir,
             machine=args.machine,
         )
+        campaign = load_campaign(args.campaign)
     except (CampaignError, InputVerificationError, OSError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
     campaign_dir = Path(args.campaign).resolve().parent
-    out_path = campaign_dir / "results" / args.machine / "environment.json"
+    out_path = campaign_dir / str(campaign["results_dir"]) / args.machine / "environment.json"
     print(f"wrote {out_path}")
+    version_warning = runtime_version_warning(environment.get("vllm_omni_version"))
+    if version_warning:
+        print(version_warning, file=sys.stderr)
     snapshot = environment["model_snapshot"]
     if snapshot.get("revision_verified"):
         print(f"model snapshot verified: {snapshot.get('snapshot_dir')}")

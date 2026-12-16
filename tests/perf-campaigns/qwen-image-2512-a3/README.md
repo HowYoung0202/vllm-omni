@@ -74,14 +74,24 @@
    `run_all.sh` 顺序执行：
 
    - `setup_env.sh`：在仓库目录之外（默认 cwd `/tmp`，可用 `SETUP_PROBE_CWD` 覆盖）执行
-     `python -m lib.setup_env check`，只检查镜像里已安装运行时 `vllm_omni` 的
-     `vllm_omni.__version__` 与 `vllm_omni.__file__`；运行时包可导入且版本为
-     `0.34.0` 时完全跳过 pip install；版本不符合或探测失败时报错退出（不会自动替换镜像
-     安装）；只有运行时包不可导入时才在原 `REPO_DIR` 下执行原有参数的 editable 安装
+     `python -m lib.setup_env check`，只检查镜像里已安装运行时 `vllm_omni` 的版本与
+     `__file__`（版本来源先 `importlib.metadata.version("vllm-omni")`，取不到再回退
+     模块 `__version__`，与 `environment.py` 运行时探测共用同一逻辑）；打印
+     `vllm_omni.__version__` 与 `vllm_omni.__file__`。运行时包可导入且版本为 `0.34.0`
+     （允许前导 `v`）时完全跳过 pip install；`0.34.0+...`、`0.34.0.postN`
+     （含可选 `+...` 后缀）变体也跳过安装，但打印一行 `WARNING` 说明不是精确
+     `0.34.0`，原始版本字符串记入 `setup_env.json`（`runtime_version`）与
+     `environment.json`（`vllm_omni_version`）；其他版本（如 `0.34.1.dev...`、`dev`）
+     或探测失败时报错退出（不会自动替换镜像安装）；只有运行时包不可导入时才在原
+     `REPO_DIR` 下执行原有参数的 editable 安装
      （`VLLM_OMNI_TARGET_DEVICE=npu ... pip install -v -e . --no-build-isolation
-     --extra-index-url ...`），安装成功后记录 `results/<machine>/setup_env.json`
-     （`collect_env.sh` 会把 `installed_by_setup: true` 写入 `environment.json`）；
-     随后补齐 runner 依赖并导出 `VLLM_WORKER_MULTIPROC_METHOD=spawn` 与
+     --extra-index-url ...`）。安装后执行 `lib.setup_env post-install` 再探测：只有
+     可导入且版本可接受（精确或变体）时才把 `results/<machine>/setup_env.json` 记为
+     `installed_by_setup: true`（并记录原始 `runtime_version`/`version_status`），
+     探测失败则命令返回非零、脚本退出且状态写为 `installed_by_setup: false`（不会留
+     `true`）；`collect_env.sh` 会把 `installed_by_setup` 写入
+     `environment.json`。随后补齐 runner 依赖并导出
+     `VLLM_WORKER_MULTIPROC_METHOD=spawn` 与
      `PYTORCH_NPU_ALLOC_CONF=expandable_segments:True`；
    - `collect_env.sh`：校验输入文件 SHA256、采集环境/镜像 digest/版本/git SHA/
      驱动/环境变量、解析模型 HF 缓存快照 revision，写
@@ -145,18 +155,31 @@
 - runner 补丁基于旧 `qwen21-npu-perf-v034` 补丁，**不再与其逐字节一致**；在旧补丁
   基础上增加了：离线模式下 `_resolve_offline_model` 把 `serve_args` 的 `revision`
   传给 `snapshot_download(model, revision=..., local_files_only=True)`（解析到
-  `snapshots/<revision>`）；服务启动失败/等待端口超时或 fixture `__enter__` 抛异常
+  `snapshots/<revision>`；`repo_id/subfolder` 分支同样传 `revision`）；服务启动失败/等待端口超时或 fixture `__enter__` 抛异常
   时清理服务子进程树，避免遗留 vLLM 进程占用 NPU；启动服务子进程时从子进程环境
   去掉 timeout hook 目录（`PYTHONPATH` 中对应段）和 `DIFFUSION_REQUEST_TIMEOUT`。
 - 每次运行使用唯一的 `run_id`，runner 原始 JSON 和客户端日志写入
   `results/<machine>/raw/<run_id>/`；`summarize_run` 只读取这次运行的 raw 子目录，
   本次没有新记录就写失败 summary，不会复用旧 raw。summary 以 `run_id` 记录来源，
-  并写入 `campaign_digest`（模型 hf_id/revision、task、endpoint、generation 全部字段、
-  profile 名字与 `serve_args`、workload 全部字段、run_kind、`memory_run` 的哈希）；
+  并写入按 `run_kind` 分 payload 的 `campaign_digest`：
+    - latency digest：`run_kind`、模型（`hf_id`、`revision`，以及非空时的
+    `local_path`）、`task`、`endpoint`、`image.tag`、`generation` 全部字段、profile
+    （名字、`serve_args`、`device_count`）、workload 中影响时延的字段（`dataset`、
+    `width`、`height`、`condition_images`、`num_prompts`、`warmup_requests`、
+    `max_concurrency`）；**不含 `memory_run`**；
+    - memory digest：`run_kind`、同样的模型/`task`/`endpoint`/`image.tag`/`generation`/
+    profile 字段、workload 身份（`name`、`dataset`、`width`、`height`、
+    `condition_images`、`max_concurrency`）以及 `memory_run`（`num_prompts`、
+    `warmup_requests`）；**不含 latency 的 `num_prompts`/`warmup_requests`**。
   `plan` 判成功与 `fill_recipe` 取值都要求 digest 一致，不一致视为缺失/pending。
-  修改 `campaign.json` 任何影响测量的字段后旧 summary 会自动失效重跑。
+  修改 `campaign.json` 中某类参数只会让该类 summary 失效（latency 与 memory 分开）：
+  例如只改 `memory_run` 不影响 latency summary，改 `memory_run`/latency 采样数只影响
+  各自类别；改模型（含 `local_path`）、`generation`、`image.tag`、task/endpoint 或
+  profile 参数会让两类 summary 都失效。
 - `run_campaign.sh` 的失败汇总 `refresh_failures` 只统计当前 `campaign.json` 中存在的
-  `(run_kind, profile, workload)`；刷新命令失败或计数无法解析时也会让脚本失败，
+  `(run_kind, profile, workload)` 且 `campaign_digest` 与当前配置一致的失败 summary；
+  旧配置（digest 不符）或缺少 `campaign_digest` 的失败 summary 会被忽略，不计入
+  `failures.json` 和失败计数。刷新命令失败或计数无法解析时也会让脚本失败，
   不会被吞掉。
 
 ## 预计耗时与裁剪矩阵
@@ -203,11 +226,16 @@
 
 - `results/<machine>/environment.json`：硬件/镜像 tag 与可拉取 digest
   （`RepoDigests`）、OS、CANN、torch_npu、PyTorch、vLLM、vLLM-Ascend、运行时
-  `vllm_omni` 版本/commit/tag、脚本仓库检出 commit
-  （`campaign_checkout_commit`）、驱动版本、公开运行时环境变量、输入文件 SHA256
+  `vllm_omni` 原始版本/commit/tag、脚本仓库检出 commit
+  （`campaign_checkout_commit`）、`runner_vllm_omni: {file, checkout_commit}`（从
+  `REPO_DIR` 探测 pytest/runner 进程会导入的 `vllm_omni.__file__` 与脚本 checkout
+  HEAD，仅记录事实）、驱动版本、公开运行时环境变量、输入文件 SHA256
   校验、HF 缓存快照目录及 revision 核对结果。运行时 `vllm_omni` 指纹探测从
-  checkout 之外的临时目录执行（避免工作区源码遮蔽镜像安装包）；若本次 setup 确实
-  执行了 editable 安装，会记 `installed_by_setup: true`，否则为 `false`。环境画像只记录公开白名单变量
+  checkout 之外的临时目录执行（避免工作区源码遮蔽镜像安装包）；若 `vllm_omni_version`
+  是 `0.34.0+...`/`0.34.0.postN` 变体，`collect_env.sh` 会打印 `WARNING` 且
+  `environment.json` 保留原始版本字符串。若本次 setup 确实执行了 editable 安装，
+  会记 `installed_by_setup: true`，否则为 `false`（post-install 探测失败时也为
+  `false`）。环境画像只记录公开白名单变量
   `VLLM_WORKER_MULTIPROC_METHOD`、`PYTORCH_NPU_ALLOC_CONF` 的值；`HF_ENDPOINT`、
   `HF_HOME`、`HF_HUB_CACHE`、`HUGGINGFACE_HUB_CACHE`、`REPO_DIR`、`MACHINE`、
   `ASCEND_RT_VISIBLE_DEVICES` 等内部变量的值不会写入，只在
@@ -245,6 +273,9 @@
     生成 `_version.py`，进程内 `vllm_omni.version` 会回退 `dev` 并可能打印
     RuntimeWarning（当前脚本分支的 `vllm_omni/` 源码与 v0.34.0 相同，功能路径一致；
     若以后脚本分支修改 `vllm_omni/` 源码，pytest/runner 与镜像服务可能版本分叉）。
+    `environment.json` 的 `runner_vllm_omni: {file, checkout_commit}` 记录这项事实
+    （从 `REPO_DIR` 探测到的 `vllm_omni.__file__` 与脚本 checkout HEAD），不改变
+    runner 行为。
     - **benchmark 客户端子进程**：runner 用 `sys.executable -u <REPO_DIR>/benchmarks/diffusion/diffusion_benchmark_serving.py`
     启动，`cwd=DIFFUSION_BENCHMARK_CWD=REPO_DIR/tests`；脚本方式下 `sys.path[0]` 是
     脚本所在目录 `REPO_DIR/benchmarks/diffusion`（不是 `REPO_DIR` 也不是 `cwd`），

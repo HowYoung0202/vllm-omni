@@ -392,6 +392,8 @@ def _failure_in_campaign(campaign: Mapping[str, Any], summary: Mapping[str, Any]
     run_kind = str(summary.get("run_kind") or "latency")
     profile = summary.get("profile")
     workload = summary.get("workload")
+    if not isinstance(profile, str) or not isinstance(workload, str) or not workload:
+        return False
     profiles = campaign.get("profiles", {})
     if not isinstance(profiles, Mapping) or profile not in profiles:
         return False
@@ -408,7 +410,9 @@ def _failure_in_campaign(campaign: Mapping[str, Any], summary: Mapping[str, Any]
         allowed = set(workloads[:count])
     else:
         return False
-    return workload in allowed
+    if workload not in allowed:
+        return False
+    return summary_matches_campaign(summary, campaign, profile=profile, workload=workload, run_kind=run_kind)
 
 
 def refresh_failures(

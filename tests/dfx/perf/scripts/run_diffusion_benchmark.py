@@ -440,6 +440,7 @@ def _resolve_offline_model(model: str, revision: str | None = None) -> str:
         snapshot_root = hf_api().snapshot_download(
             repo_id,
             allow_patterns=[f"{subfolder}/**"],
+            revision=revision,
             local_files_only=huggingface_hub.constants.HF_HUB_OFFLINE,
         )
         return str(Path(snapshot_root) / subfolder)
