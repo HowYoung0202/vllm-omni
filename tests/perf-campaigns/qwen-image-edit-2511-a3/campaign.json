@@ -127,6 +127,7 @@
   "timeouts": {
     "server_start_s": 1800,
     "request_s": 900,
+    "run_s": 21600,
     "request_s_overrides": {
       "edit_2048x2048_1img": 1800,
       "edit_2048x2048_2img": 1800,

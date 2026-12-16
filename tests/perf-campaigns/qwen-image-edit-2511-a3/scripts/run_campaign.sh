@@ -136,8 +136,13 @@ print(",".join(resolve_profile_devices(campaign, sys.argv[2], os.environ)))
 
 is_success_summary() {
   local summary_file="$1"
+  local run_kind="$2"
+  local profile="$3"
+  local workload="$4"
   [[ -f "${summary_file}" ]] || return 1
-  "${PYTHON_BIN}" -m lib.summarize --is-success "${summary_file}" >/dev/null 2>&1
+  "${PYTHON_BIN}" -m lib.summarize --is-success "${summary_file}" \
+    --campaign "${CAMPAIGN_JSON}" --profile "${profile}" --workload "${workload}" \
+    --run-kind "${run_kind}" >/dev/null 2>&1
 }
 
 start_npu_sampler() {
@@ -168,20 +173,26 @@ run_pytest_config() {
   local log_file="$4"
   local server_timeout="$5"
   local request_timeout="$6"
+  local run_timeout="$7"
   local rc=0
   (
     cd "${REPO_DIR}" || exit 1
     PYTHONPATH="${TIMEOUT_HOOK_DIR}${PYTHONPATH:+:${PYTHONPATH}}" \
     DIFFUSION_SERVER_TIMEOUT="${server_timeout}" \
     DIFFUSION_REQUEST_TIMEOUT="${request_timeout}" \
+    DIFFUSION_TIMEOUT_HOOK_DIR="${TIMEOUT_HOOK_DIR}" \
     ASCEND_RT_VISIBLE_DEVICES="${devices}" \
     DIFFUSION_BENCHMARK_DIR="${raw_dir}" \
     DIFFUSION_BENCHMARK_CWD="${REPO_DIR}/tests" \
     VLLM_WORKER_MULTIPROC_METHOD=spawn \
     PYTORCH_NPU_ALLOC_CONF=expandable_segments:True \
+      timeout -k 30 "${run_timeout}" \
       "${PYTHON_BIN}" -m pytest tests/dfx/perf/scripts/run_diffusion_benchmark.py \
         --test-config-file "${config_file}" -q -s
   ) > "${log_file}" 2>&1 || rc=$?
+  if [[ "${rc}" -eq 124 || "${rc}" -eq 137 ]]; then
+    echo "ERROR: pytest timed out after ${run_timeout}s (outer timeout; process group killed)" >> "${log_file}"
+  fi
   return "${rc}"
 }
 
@@ -200,46 +211,53 @@ run_and_summarize() {
   mkdir -p "${base_dir}/logs" "${base_dir}/npu" "${base_dir}/timings"
   local TS
   TS="$(date +%Y%m%d-%H%M%S)"
-  local run_id="${run_kind}_${profile}${SUFFIX}_${run_label}_${TS}"
+  local run_id="${run_kind}_${profile}${SUFFIX}_${run_label}_${TS}_$$_${RANDOM}"
+  local run_raw_dir="${raw_dir}/${run_id}"
+  mkdir -p "${run_raw_dir}"
   local run_log="${base_dir}/logs/run_${run_id}.log"
   local npu_before="${base_dir}/npu/npu_before_${run_id}.txt"
   local npu_samples="${base_dir}/npu/npu_samples_${run_id}.txt"
   local npu_after="${base_dir}/npu/npu_after_${run_id}.txt"
   local timing_file="${base_dir}/timings/omni_timing_${run_id}.txt"
-  local timeout_values server_timeout request_timeout
+  local timeout_values server_timeout request_timeout run_timeout
   timeout_values="$("${PYTHON_BIN}" -m lib.plan --mode timeouts --campaign "${CAMPAIGN_JSON}" \
     --profile "${profile}" --workloads "${workloads_csv}")" || {
     echo "ERROR: could not resolve timeout settings for ${run_kind}/${profile}" >&2
     return 1
   }
-  read -r server_timeout request_timeout <<< "${timeout_values}"
-  if [[ -z "${server_timeout:-}" || -z "${request_timeout:-}" ]]; then
+  read -r server_timeout request_timeout run_timeout <<< "${timeout_values}"
+  if [[ -z "${server_timeout:-}" || -z "${request_timeout:-}" || -z "${run_timeout:-}" ]]; then
     echo "ERROR: invalid timeout settings for ${run_kind}/${profile}: ${timeout_values}" >&2
     return 1
   fi
   local git_sha
   git_sha="$(git -C "${REPO_DIR}" rev-parse HEAD 2>/dev/null || true)"
-  echo "   log=${run_log} server_timeout=${server_timeout}s request_timeout=${request_timeout}s"
+  echo "   log=${run_log} server_timeout=${server_timeout}s request_timeout=${request_timeout}s run_timeout=${run_timeout}s"
+  echo "   raw=${run_raw_dir} run_id=${run_id}"
   npu-smi info > "${npu_before}" 2>&1 || true
   start_npu_sampler "${npu_samples}"
   local rc=0
-  run_pytest_config "${config_file}" "${devices}" "${raw_dir}" "${run_log}" \
-    "${server_timeout}" "${request_timeout}" || rc=$?
+  run_pytest_config "${config_file}" "${devices}" "${run_raw_dir}" "${run_log}" \
+    "${server_timeout}" "${request_timeout}" "${run_timeout}" || rc=$?
   stop_npu_sampler
   npu-smi info > "${npu_after}" 2>&1 || true
   grep -h "OmniTiming" "${run_log}" > "${timing_file}" 2>/dev/null || true
-  "${PYTHON_BIN}" -m lib.summarize \
+  if ! "${PYTHON_BIN}" -m lib.summarize \
     --campaign "${CAMPAIGN_JSON}" --machine "${MACHINE}" --profile "${profile}" \
-    --run-kind "${run_kind}" --raw-dir "${raw_dir}" --config "${config_file}" \
+    --run-kind "${run_kind}" --raw-dir "${run_raw_dir}" --config "${config_file}" \
     --summaries-dir "${summaries_root}" --devices "${devices}" \
     --npu-samples "${npu_samples}" --npu-before "${npu_before}" --npu-after "${npu_after}" \
     --log-file "${run_log}" --timing-file "${timing_file}" \
-    --git-sha "${git_sha}" --run-timestamp "${TS}" --exit-code "${rc}" \
-    --failures-file "${failures_file}" || true
+    --git-sha "${git_sha}" --run-id "${run_id}" --run-timestamp "${TS}" --exit-code "${rc}" \
+    --failures-file "${failures_file}"; then
+    echo "ERROR: summarize failed for ${run_kind}/${profile}" >&2
+    rc=1
+  fi
   local workload
   local IFS=','
   for workload in ${workloads_csv}; do
-    if ! is_success_summary "${summaries_root}/${run_kind}/${profile}/${workload}.json"; then
+    if ! is_success_summary "${summaries_root}/${run_kind}/${profile}/${workload}.json" \
+      "${run_kind}" "${profile}" "${workload}"; then
       rc=1
     fi
   done
@@ -381,13 +399,25 @@ if [[ "${SKIP_MEMORY}" != "1" ]]; then
   done
 fi
 
+FAIL_RC=0
 FAIL_OUTPUT="$("${PYTHON_BIN}" -m lib.summarize --refresh-failures-only \
-  --summaries-dir "${SUMMARIES_DIR}" --failures-file "${FAILURES_FILE}" --machine "${MACHINE}" 2>&1)" || true
+  --campaign "${CAMPAIGN_JSON}" \
+  --summaries-dir "${SUMMARIES_DIR}" --failures-file "${FAILURES_FILE}" --machine "${MACHINE}" 2>&1)" || FAIL_RC=$?
 echo "${FAIL_OUTPUT}"
 echo "failures file: ${FAILURES_FILE}"
-FAIL_COUNT="${FAIL_OUTPUT##*: }"
-if [[ "${FAILED}" -gt 0 || "${FAIL_COUNT:-0}" -gt 0 ]]; then
-  echo "campaign finished with failures (new=${FAILED}, recorded=${FAIL_COUNT:-0})" >&2
+FAIL_REFRESH=0
+if [[ "${FAIL_RC}" -ne 0 ]]; then
+  echo "ERROR: failed to refresh failures.json (rc=${FAIL_RC})" >&2
+  FAIL_REFRESH=1
+fi
+FAIL_COUNT="$(printf '%s\n' "${FAIL_OUTPUT}" | sed -n 's/^failures: \([0-9][0-9]*\)$/\1/p' | tail -n 1)"
+if [[ ! "${FAIL_COUNT}" =~ ^[0-9]+$ ]]; then
+  echo "ERROR: could not parse failure count from refresh-failures output" >&2
+  FAIL_REFRESH=1
+  FAIL_COUNT=0
+fi
+if [[ "${FAILED}" -gt 0 || "${FAIL_REFRESH}" -ne 0 || "${FAIL_COUNT}" -gt 0 ]]; then
+  echo "campaign finished with failures (new=${FAILED}, recorded=${FAIL_COUNT}, refresh_rc=${FAIL_RC})" >&2
   exit 1
 fi
 echo "campaign finished: all selected workloads succeeded"

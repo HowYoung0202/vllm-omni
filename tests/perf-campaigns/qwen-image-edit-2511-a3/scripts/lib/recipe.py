@@ -13,8 +13,9 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from .campaign import PROFILE_ORDER, CampaignError, load_campaign
-from .summarize import summary_is_success
+from .campaign import CampaignError, load_campaign
+from .environment import ENV_KEYS as PUBLIC_ENV_KEYS
+from .summarize import summary_is_current, summary_is_success, summary_matches_campaign
 
 PLACEHOLDER = "_Not measured yet: this table is filled by the measurement run._"
 _MARKER_RE = re.compile(r"^<!-- fill:(begin|end) ([a-z0-9-]+) -->$")
@@ -29,7 +30,11 @@ def block_ids_for(campaign: Mapping[str, Any]) -> list[str]:
 
 
 def load_summaries(
-    results_root: str | Path, machine: str, run_kind: str = "latency"
+    results_root: str | Path,
+    machine: str,
+    run_kind: str = "latency",
+    *,
+    campaign: Mapping[str, Any] | None = None,
 ) -> dict[tuple[str, str], dict[str, Any]]:
     root = Path(results_root) / machine / "summaries" / run_kind
     latest: dict[tuple[str, str], tuple[str, int, dict[str, Any]]] = {}
@@ -47,6 +52,10 @@ def load_summaries(
         profile = data.get("profile")
         workload = data.get("workload")
         if not isinstance(profile, str) or not isinstance(workload, str):
+            continue
+        if campaign is not None and not summary_matches_campaign(
+            data, campaign, profile=profile, workload=workload, run_kind=run_kind
+        ):
             continue
         key = (profile, workload)
         stamp = str(data.get("timestamp") or "")
@@ -218,8 +227,13 @@ def render_software_env(env: Mapping[str, Any]) -> str:
             rendered.append(text if text.lower().startswith(label.lower()) else f"{label} {text}")
         runtime_value = "; ".join(rendered)
     env_vars = env.get("env")
-    if isinstance(env_vars, Mapping) and env_vars:
-        env_value = "; ".join(f"{key}={_nc(value)}" for key, value in sorted(env_vars.items()))
+    public_vars: dict[str, Any] = {}
+    if isinstance(env_vars, Mapping):
+        for key, value in env_vars.items():
+            if str(key) in PUBLIC_ENV_KEYS and value is not None:
+                public_vars[str(key)] = value
+    if public_vars:
+        env_value = "; ".join(f"{key}={_nc(value)}" for key, value in sorted(public_vars.items()))
     else:
         env_value = "not collected"
     rows = [
@@ -234,8 +248,9 @@ def render_software_env(env: Mapping[str, Any]) -> str:
     return _html_table(["Item", "Value"], rows)
 
 
-def render_measured_env(env: Mapping[str, Any]) -> str:
+def render_measured_env(env: Mapping[str, Any], *, measured_at: str | None = None) -> str:
     tag, digest = _image_parts(env)
+    measured_value = measured_at if measured_at is not None else env.get("measured_at")
     row = [
         (_nc(env.get("hardware")), False),
         (_nc(tag), False),
@@ -244,7 +259,7 @@ def render_measured_env(env: Mapping[str, Any]) -> str:
         (_nc(env.get("vllm_omni_commit")), False),
         (_nc(env.get("cann_version") or env.get("cann")), False),
         (_nc(env.get("torch_npu")), False),
-        (_nc(env.get("measured_at") or env.get("collected_at")), False),
+        (_nc(measured_value), False),
     ]
     return _html_table(
         ["Hardware", "Image", "digest", "vllm-omni tag", "commit", "CANN", "torch_npu", "Measured at"],
@@ -290,7 +305,8 @@ def render_latency_table(
     task = campaign["task"]
     model_name = str(campaign["model"]["display_name"])
     steps = str(int(campaign["generation"]["steps"]))
-    headers = ["Model", "Workload", "Steps", *[p.upper() for p in PROFILE_ORDER]]
+    profiles = list(campaign["profiles"].keys())
+    headers = ["Model", "Workload", "Steps", *[p.upper() for p in profiles]]
     rows: list[list[tuple[str, bool]]] = []
     missing: list[str] = []
     for workload in campaign["workloads"]:
@@ -304,8 +320,12 @@ def render_latency_table(
             (label, False),
             (steps, True),
         ]
-        for profile in PROFILE_ORDER:
+        for profile in profiles:
             summary = summaries.get((profile, name))
+            if summary is not None and not summary_matches_campaign(
+                summary, campaign, profile=profile, workload=name, run_kind="latency"
+            ):
+                summary = None
             median = summary.get("median_s") if summary is not None else None
             if (
                 summary is not None
@@ -341,11 +361,13 @@ def render_peak_hbm_table(
             resolution = f"{workload['width']}x{workload['height']}, {workload['condition_images']} img"
         else:
             resolution = f"{workload['width']}x{workload['height']}"
-        for profile in PROFILE_ORDER:
-            profile_cfg = campaign["profiles"].get(profile)
-            if profile_cfg is None:
-                continue
+        for profile in campaign["profiles"]:
+            profile_cfg = campaign["profiles"][profile]
             summary = summaries.get((profile, str(name)))
+            if summary is not None and not summary_matches_campaign(
+                summary, campaign, profile=profile, workload=str(name), run_kind="memory"
+            ):
+                summary = None
             memory = summary.get("memory") if isinstance(summary, Mapping) else None
             peak = memory.get("peak_hbm_per_die_gb") if isinstance(memory, Mapping) else None
             if summary_is_success(summary) and isinstance(peak, (int, float)):
@@ -367,15 +389,34 @@ def render_peak_hbm_table(
     return "\n".join(lines)
 
 
+def latest_measurement_timestamp(
+    campaign: Mapping[str, Any],
+    latency_summaries: Mapping[tuple[str, str], Mapping[str, Any]],
+    memory_summaries: Mapping[tuple[str, str], Mapping[str, Any]],
+) -> str | None:
+    stamps: list[str] = []
+    for run_kind, summaries in (("latency", latency_summaries), ("memory", memory_summaries)):
+        for (profile, workload), summary in summaries.items():
+            if not summary_is_current(
+                summary, campaign, profile=str(profile), workload=str(workload), run_kind=run_kind
+            ):
+                continue
+            stamp = summary.get("timestamp")
+            if isinstance(stamp, str) and stamp.strip():
+                stamps.append(stamp.strip())
+    return max(stamps) if stamps else None
+
+
 def build_replacements(
     campaign: Mapping[str, Any],
     env: Mapping[str, Any],
     latency_summaries: Mapping[tuple[str, str], Mapping[str, Any]],
     memory_summaries: Mapping[tuple[str, str], Mapping[str, Any]],
 ) -> dict[str, str]:
+    measured_at = latest_measurement_timestamp(campaign, latency_summaries, memory_summaries)
     return {
         "software-env": render_software_env(env),
-        "measured-env": render_measured_env(env),
+        "measured-env": render_measured_env(env, measured_at=measured_at),
         f"{campaign['task']}-latency": render_latency_table(campaign, latency_summaries),
         "peak-hbm": render_peak_hbm_table(campaign, memory_summaries),
     }
@@ -391,19 +432,24 @@ def check_recipe(
     required = block_ids_for(campaign)
     extract_blocks(recipe_text, required)
     env = load_environment(results_root, machine)
-    latency_summaries = load_summaries(results_root, machine, "latency")
-    memory_summaries = load_summaries(results_root, machine, "memory")
+    latency_summaries = load_summaries(results_root, machine, "latency", campaign=campaign)
+    memory_summaries = load_summaries(results_root, machine, "memory", campaign=campaign)
     latency_has_data = any(
-        summary_is_success(latency_summaries.get((profile, str(workload["name"]))))
-        for profile in PROFILE_ORDER
+        summary_is_current(
+            latency_summaries.get((profile, str(workload["name"]))),
+            campaign,
+            profile=profile,
+            workload=str(workload["name"]),
+            run_kind="latency",
+        )
+        for profile in campaign["profiles"]
         for workload in campaign["workloads"]
-        if profile in campaign["profiles"]
     )
     peak_has_data = False
-    for profile in PROFILE_ORDER:
+    for profile in campaign["profiles"]:
         for name in campaign["memory_table"]:
             summary = memory_summaries.get((profile, str(name)))
-            if not summary_is_success(summary):
+            if not summary_is_current(summary, campaign, profile=profile, workload=str(name), run_kind="memory"):
                 continue
             memory = summary.get("memory") if isinstance(summary, Mapping) else None
             if isinstance(memory, Mapping) and isinstance(memory.get("peak_hbm_per_die_gb"), (int, float)):
@@ -452,8 +498,8 @@ def fill_recipe_file(
             print(f"{block_id}: {status[block_id]}")
         return 0
     env = load_environment(results_root, machine)
-    latency_summaries = load_summaries(results_root, machine, "latency")
-    memory_summaries = load_summaries(results_root, machine, "memory")
+    latency_summaries = load_summaries(results_root, machine, "latency", campaign=campaign)
+    memory_summaries = load_summaries(results_root, machine, "memory", campaign=campaign)
     replacements = build_replacements(campaign, env, latency_summaries, memory_summaries)
     new_text = replace_recipe_blocks(text, replacements, required)
     path.write_bytes(new_text.encode("utf-8"))

@@ -22,6 +22,9 @@ from .campaign import CampaignError, load_campaign
 ENV_KEYS = (
     "VLLM_WORKER_MULTIPROC_METHOD",
     "PYTORCH_NPU_ALLOC_CONF",
+)
+PUBLIC_ENV_KEYS = ENV_KEYS
+OMITTED_ENV_KEYS = (
     "ASCEND_RT_VISIBLE_DEVICES",
     "HF_ENDPOINT",
     "HF_HOME",
@@ -30,7 +33,23 @@ ENV_KEYS = (
     "VLLM_OMNI_STORAGE_PATH",
     "MACHINE",
     "REPO_DIR",
+    "DEVICES",
+    "DEVICES_TP1",
+    "DEVICES_TP2",
+    "DEVICES_SP2",
+    "DEVICES_SP4",
+    "PYTHON_BIN",
 )
+
+
+def public_env_values(environ: Mapping[str, str]) -> dict[str, str]:
+    """Return only the public runtime variables allowed in recipe output."""
+    return {key: str(environ[key]) for key in ENV_KEYS if environ.get(key) is not None}
+
+
+def omitted_env_key_names(environ: Mapping[str, str]) -> list[str]:
+    """Return names (never values) of internal variables omitted from environment.json."""
+    return sorted(key for key in OMITTED_ENV_KEYS if environ.get(key) is not None)
 
 
 class InputVerificationError(ValueError):
@@ -133,10 +152,132 @@ def collect_versions(python_bin: str) -> dict[str, Any]:
             "    try:\n        import vllm_ascend; print(getattr(vllm_ascend, '__version__', ''))\n"
             "    except Exception:\n        pass",
         ),
-        "vllm_omni_version": _version_from_module(
-            python_bin, "import vllm_omni; print(getattr(vllm_omni, '__version__', ''))"
-        ),
     }
+
+
+_RUNTIME_PROBE = r"""
+import importlib.metadata as metadata
+import json
+from pathlib import Path
+
+info = {}
+try:
+    info["metadata_version"] = metadata.version("vllm-omni")
+except Exception as exc:
+    info["metadata_version_error"] = str(exc)
+try:
+    dist = metadata.distribution("vllm-omni")
+    info["direct_url_text"] = dist.read_text("direct_url.json")
+    version_text = None
+    for file_entry in dist.files or []:
+        if str(file_entry).replace("\\", "/").endswith("vllm_omni/_version.py"):
+            try:
+                version_text = dist.locate_file(file_entry).read_text(encoding="utf-8")
+            except Exception:
+                pass
+            break
+    if version_text:
+        info["version_file_text"] = version_text
+except Exception as exc:
+    info["distribution_error"] = str(exc)
+try:
+    import vllm_omni
+
+    info["module_version"] = getattr(vllm_omni, "__version__", None)
+    info["module_file"] = getattr(vllm_omni, "__file__", None)
+except Exception as exc:
+    info["module_error"] = str(exc)
+if not info.get("version_file_text") and info.get("module_file"):
+    try:
+        version_path = Path(str(info["module_file"])).resolve().parent / "_version.py"
+        if version_path.is_file():
+            info["version_file_text"] = version_path.read_text(encoding="utf-8")
+    except Exception:
+        pass
+print(json.dumps(info))
+"""
+
+
+def _nearest_git_root(start: Path) -> Path | None:
+    try:
+        current = start.resolve()
+    except OSError:
+        current = start
+    if not current.is_dir():
+        current = current.parent
+    for directory in (current, *current.parents):
+        if (directory / ".git").exists():
+            return directory
+    return None
+
+
+def parse_direct_url_commit(text: str | None) -> str | None:
+    if not text:
+        return None
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(data, Mapping):
+        return None
+    vcs_info = data.get("vcs_info")
+    if isinstance(vcs_info, Mapping):
+        commit = vcs_info.get("commit_id")
+        if isinstance(commit, str) and commit.strip():
+            return commit.strip()
+    return None
+
+
+def parse_version_file_commit(text: str | None) -> str | None:
+    if not text:
+        return None
+    patterns = (
+        r"""__commit_id__\s*=\s*['"]([0-9a-fA-F]{7,40})['"]""",
+        r"""commit_id\s*=\s*['"]([0-9a-fA-F]{7,40})['"]""",
+        r"""(?:__version__|version)\s*=\s*['"][^'"]*\+g([0-9a-fA-F]{7,40})['"]""",
+    )
+    for pattern in patterns:
+        match = re.search(pattern, text)
+        if match:
+            return match.group(1)
+    return None
+
+
+def resolve_vllm_omni_runtime(payload: Mapping[str, Any]) -> dict[str, str | None]:
+    """Resolve runtime vllm_omni version, commit and exact tag from a probe payload."""
+    version = payload.get("metadata_version") or payload.get("module_version")
+    version_text = str(version) if version is not None and str(version).strip() else None
+    module_file = payload.get("module_file")
+    git_root = _nearest_git_root(Path(str(module_file))) if module_file else None
+    commit: str | None = None
+    tag = "untagged"
+    if git_root is not None:
+        commit = _sh(["git", "-C", str(git_root), "rev-parse", "HEAD"])
+        exact_tag = _sh(["git", "-C", str(git_root), "describe", "--tags", "--exact-match", "HEAD"])
+        if exact_tag:
+            tag = exact_tag
+    if not commit:
+        commit = parse_direct_url_commit(payload.get("direct_url_text"))
+    if not commit:
+        commit = parse_version_file_commit(payload.get("version_file_text"))
+    return {
+        "version": version_text,
+        "commit": commit or "not determined",
+        "tag": tag,
+    }
+
+
+def collect_vllm_omni_runtime(python_bin: str) -> dict[str, str | None]:
+    output = _sh([python_bin, "-c", _RUNTIME_PROBE], timeout=120)
+    payload: dict[str, Any] = {}
+    if output:
+        try:
+            loaded = json.loads(output)
+        except json.JSONDecodeError:
+            loaded = {}
+        if isinstance(loaded, dict):
+            payload = loaded
+    return resolve_vllm_omni_runtime(payload)
 
 
 def resolve_model_snapshot(campaign: Mapping[str, Any], environ: Mapping[str, str] | None = None) -> dict[str, Any]:
@@ -249,11 +390,9 @@ def collect_environment(
     if not cann_version:
         cann_version = _read_text("/usr/local/Ascend/ascend-toolkit/latest/version.cfg")
     versions = collect_versions(python_bin)
-    vllm_omni_commit = _sh(["git", "-C", str(repo), "rev-parse", "HEAD"])
-    vllm_omni_tag = _sh(["git", "-C", str(repo), "describe", "--tags", "--exact-match", "HEAD"])
-    if not vllm_omni_tag:
-        vllm_omni_tag = _sh(["git", "-C", str(repo), "describe", "--tags", "--abbrev=0"])
-    vllm_omni_branch = _sh(["git", "-C", str(repo), "rev-parse", "--abbrev-ref", "HEAD"])
+    vllm_runtime = collect_vllm_omni_runtime(python_bin)
+    campaign_checkout_commit = _sh(["git", "-C", str(repo), "rev-parse", "HEAD"])
+    campaign_checkout_branch = _sh(["git", "-C", str(repo), "rev-parse", "--abbrev-ref", "HEAD"])
     environment = {
         "schema_version": 1,
         "slug": campaign["slug"],
@@ -268,13 +407,15 @@ def collect_environment(
         "torch": versions["torch"],
         "vllm": versions["vllm"],
         "vllm_ascend": versions["vllm_ascend"],
-        "vllm_omni_version": versions["vllm_omni_version"],
-        "vllm_omni_commit": vllm_omni_commit,
-        "vllm_omni_tag": vllm_omni_tag or "untagged",
-        "vllm_omni_branch": vllm_omni_branch,
+        "vllm_omni_version": vllm_runtime["version"],
+        "vllm_omni_commit": vllm_runtime["commit"],
+        "vllm_omni_tag": vllm_runtime["tag"],
+        "campaign_checkout_commit": campaign_checkout_commit,
+        "campaign_checkout_branch": campaign_checkout_branch,
         "driver_version": driver_version,
         "driver_version_info": driver_info,
-        "env": {key: env[key] for key in ENV_KEYS if env.get(key) is not None},
+        "env": public_env_values(env),
+        "env_omitted_keys": omitted_env_key_names(env),
         "inputs_verified": inputs,
         "model_snapshot": resolve_model_snapshot(campaign, env),
     }

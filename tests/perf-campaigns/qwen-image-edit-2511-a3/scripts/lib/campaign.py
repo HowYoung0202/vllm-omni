@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import os
@@ -180,6 +181,8 @@ def validate_campaign(data: Any, source: str = "campaign.json") -> dict[str, Any
     local_path = model.get("local_path", "")
     if not isinstance(local_path, str):
         _fail(source, "model.local_path must be a string")
+    if local_path.strip() and not Path(local_path).is_absolute():
+        _fail(source, "model.local_path must be an absolute path when set")
 
     task = _require(data, "task", source, "")
     if task not in {"t2i", "edit"}:
@@ -244,18 +247,13 @@ def validate_campaign(data: Any, source: str = "campaign.json") -> dict[str, Any
     timeouts = _require(data, "timeouts", source, "")
     if not isinstance(timeouts, dict):
         _fail(source, "field 'timeouts' must be an object")
-    _require_number(
-        _require(timeouts, "server_start_s", source, "timeouts"),
-        source,
-        "timeouts.server_start_s",
-        positive=True,
-    )
-    _require_number(
-        _require(timeouts, "request_s", source, "timeouts"),
-        source,
-        "timeouts.request_s",
-        positive=True,
-    )
+    for timeout_key in ("server_start_s", "request_s", "run_s"):
+        _require_int(
+            _require(timeouts, timeout_key, source, "timeouts"),
+            source,
+            f"timeouts.{timeout_key}",
+            minimum=1,
+        )
     overrides = timeouts.get("request_s_overrides", {})
     if not isinstance(overrides, dict):
         _fail(source, "timeouts.request_s_overrides must be an object")
@@ -263,7 +261,7 @@ def validate_campaign(data: Any, source: str = "campaign.json") -> dict[str, Any
     for name, value in overrides.items():
         if name not in known_workloads:
             _fail(source, f"timeouts.request_s_overrides references unknown workload {name!r}")
-        _require_number(value, source, f"timeouts.request_s_overrides.{name}", positive=True)
+        _require_int(value, source, f"timeouts.request_s_overrides.{name}", minimum=1)
 
     recipe = _require_str(_require(data, "recipe", source, ""), source, "recipe")
     if recipe.startswith("/") or ".." in Path(recipe).parts:
@@ -331,6 +329,10 @@ def resolve_server_start_timeout(campaign: Mapping[str, Any]) -> float:
     return float(campaign["timeouts"]["server_start_s"])
 
 
+def resolve_run_timeout(campaign: Mapping[str, Any]) -> float:
+    return float(campaign["timeouts"]["run_s"])
+
+
 def resolve_request_timeout(campaign: Mapping[str, Any], workload_names: list[str] | None = None) -> float:
     timeouts = campaign["timeouts"]
     base = float(timeouts["request_s"])
@@ -339,6 +341,38 @@ def resolve_request_timeout(campaign: Mapping[str, Any], workload_names: list[st
         return base
     resolved = [float(overrides.get(name, base)) for name in workload_names]
     return max(resolved) if resolved else base
+
+
+def campaign_digest(
+    campaign: Mapping[str, Any],
+    *,
+    profile: str,
+    workload: str | Mapping[str, Any],
+    run_kind: str,
+) -> str:
+    """Hash the campaign fields that affect one summary's measurement result."""
+    if isinstance(workload, Mapping):
+        workload_data = dict(workload)
+    else:
+        workload_data = dict(workload_map(campaign).get(str(workload), {"name": str(workload)}))
+    profiles = campaign.get("profiles", {})
+    profile_cfg = profiles.get(profile, {}) if isinstance(profiles, Mapping) else {}
+    serve_args = profile_cfg.get("serve_args", {}) if isinstance(profile_cfg, Mapping) else {}
+    payload = {
+        "model": {
+            "hf_id": campaign["model"]["hf_id"],
+            "revision": campaign["model"]["revision"],
+        },
+        "task": campaign["task"],
+        "endpoint": campaign["endpoint"],
+        "generation": dict(campaign["generation"]),
+        "profile": {"name": profile, "serve_args": dict(serve_args)},
+        "workload": workload_data,
+        "run_kind": run_kind,
+        "memory_run": dict(campaign["memory_run"]),
+    }
+    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
 def run_counts(campaign: Mapping[str, Any]) -> dict[str, Any]:
