@@ -146,7 +146,7 @@ def build_evidence(
                     for name, cfg in campaign["profiles"].items()
                 },
                 "workloads": campaign["workloads"],
-                "peak_hbm_workloads": campaign["peak_hbm_workloads"],
+                "memory_table": campaign["memory_table"],
                 "sample_workloads": campaign["sample_workloads"],
                 "counts": run_counts(campaign),
             },

@@ -59,7 +59,7 @@
       "width": 1328,
       "height": 1328,
       "condition_images": 0,
-      "num_prompts": 20,
+      "num_prompts": 10,
       "warmup_requests": 1,
       "max_concurrency": 1
     },
@@ -69,7 +69,7 @@
       "width": 1664,
       "height": 928,
       "condition_images": 0,
-      "num_prompts": 20,
+      "num_prompts": 10,
       "warmup_requests": 1,
       "max_concurrency": 1
     },
@@ -79,7 +79,7 @@
       "width": 928,
       "height": 1664,
       "condition_images": 0,
-      "num_prompts": 20,
+      "num_prompts": 10,
       "warmup_requests": 1,
       "max_concurrency": 1
     },
@@ -89,7 +89,7 @@
       "width": 1472,
       "height": 1104,
       "condition_images": 0,
-      "num_prompts": 20,
+      "num_prompts": 10,
       "warmup_requests": 1,
       "max_concurrency": 1
     },
@@ -99,7 +99,7 @@
       "width": 1104,
       "height": 1472,
       "condition_images": 0,
-      "num_prompts": 20,
+      "num_prompts": 10,
       "warmup_requests": 1,
       "max_concurrency": 1
     },
@@ -109,7 +109,7 @@
       "width": 1584,
       "height": 1056,
       "condition_images": 0,
-      "num_prompts": 20,
+      "num_prompts": 10,
       "warmup_requests": 1,
       "max_concurrency": 1
     },
@@ -119,7 +119,7 @@
       "width": 1056,
       "height": 1584,
       "condition_images": 0,
-      "num_prompts": 20,
+      "num_prompts": 10,
       "warmup_requests": 1,
       "max_concurrency": 1
     },
@@ -129,7 +129,7 @@
       "width": 2048,
       "height": 2048,
       "condition_images": 0,
-      "num_prompts": 5,
+      "num_prompts": 10,
       "warmup_requests": 1,
       "max_concurrency": 1
     }
@@ -141,7 +141,7 @@
     "warmup_requests": 1
   },
   "sample_workloads": ["t2i_1328x1328"],
-  "peak_hbm_workloads": ["t2i_1328x1328", "t2i_2048x2048"],
+  "memory_table": ["t2i_1328x1328", "t2i_2048x2048"],
   "recipe": "recipes/Qwen/Qwen-Image-2512-NPU-A3.md",
   "image": {
     "tag": "quay.io/ascend/vllm-omni:v0.34.0-a3",

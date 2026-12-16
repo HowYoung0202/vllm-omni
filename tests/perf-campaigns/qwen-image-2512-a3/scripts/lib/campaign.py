@@ -216,7 +216,7 @@ def validate_campaign(data: Any, source: str = "campaign.json") -> dict[str, Any
     _validate_profiles(data, source)
     _validate_workloads(data, source)
     _validate_names_list(data, "sample_workloads", source, allow_empty=True)
-    _validate_names_list(data, "peak_hbm_workloads", source, allow_empty=False)
+    _validate_names_list(data, "memory_table", source, allow_empty=False)
 
     smoke = _require(data, "smoke", source, "")
     if not isinstance(smoke, dict):
@@ -307,5 +307,5 @@ def run_counts(campaign: Mapping[str, Any]) -> dict[str, Any]:
         "total_requests_including_warmup": (measured_per_profile + warmup_per_profile) * len(profiles),
         "smoke_runs": int(campaign["smoke"]["workloads_per_task"]),
         "sample_workloads": list(campaign["sample_workloads"]),
-        "peak_hbm_workloads": list(campaign["peak_hbm_workloads"]),
+        "memory_table": list(campaign["memory_table"]),
     }

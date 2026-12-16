@@ -271,7 +271,7 @@ class CampaignTests(unittest.TestCase):
         mutate("duplicate workload", lambda d: d["workloads"].append(copy.deepcopy(d["workloads"][0])))
         mutate("bad profile args", lambda d: d["profiles"]["tp2"]["serve_args"].pop("tensor-parallel-size"))
         mutate("profile devices mismatch", lambda d: d["profiles"]["sp4"].__setitem__("devices", ["0"]))
-        mutate("unknown peak workload", lambda d: d.__setitem__("peak_hbm_workloads", ["nope"]))
+        mutate("unknown memory table workload", lambda d: d.__setitem__("memory_table", ["nope"]))
         mutate("smoke profile not tp1", lambda d: d["smoke"].__setitem__("profile", "sp4"))
         mutate(
             "unknown profile",
@@ -305,7 +305,7 @@ class CampaignTests(unittest.TestCase):
         if self.campaign["task"] == "t2i":
             self.assertEqual((counts["workloads"], counts["runs"]), (8, 32))
         else:
-            self.assertEqual((counts["workloads"], counts["runs"]), (15, 60))
+            self.assertEqual((counts["workloads"], counts["runs"]), (6, 24))
         self.assertEqual(counts["runs"], len(self.campaign["workloads"]) * len(self.campaign["profiles"]))
         self.assertEqual(
             counts["measured_requests_per_profile"],
@@ -566,8 +566,8 @@ class RecipeTests(unittest.TestCase):
 
     def test_rendered_tables_missing_and_failed_cells(self) -> None:
         workloads = self.campaign["workloads"]
-        missing = ("tp2", str(self.campaign["peak_hbm_workloads"][0]))
-        failed = ("sp2", str(self.campaign["peak_hbm_workloads"][1]))
+        missing = ("tp2", str(self.campaign["memory_table"][0]))
+        failed = ("sp2", str(self.campaign["memory_table"][1]))
         with tempfile.TemporaryDirectory() as tmp:
             results_root = _make_results_root(
                 Path(tmp), self.campaign, missing_cell=missing, failed_cell=failed, fail_reason="OOM"
@@ -608,11 +608,11 @@ class RecipeTests(unittest.TestCase):
             peak = replacements["peak-hbm"]
             self.assertIn("Peak HBM/die", peak)
             self.assertIn(" GB</td>", peak)
-            first_peak_name = self.campaign["peak_hbm_workloads"][0]
+            first_peak_name = self.campaign["memory_table"][0]
             first_peak_index = next(idx for idx, item in enumerate(workloads) if item["name"] == first_peak_name)
             self.assertIn(f"{20.0 + first_peak_index * 0.1:.1f} GB", peak)
             self.assertIn("Missing cells:", peak)
-            peak_rows = len(self.campaign["peak_hbm_workloads"]) * len(self.campaign["profiles"])
+            peak_rows = len(self.campaign["memory_table"]) * len(self.campaign["profiles"])
             self.assertEqual(peak.count("<tr>"), peak_rows + 1)
 
     def test_software_env_not_collected(self) -> None:
