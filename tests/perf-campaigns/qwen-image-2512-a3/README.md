@@ -21,11 +21,10 @@ bash tests/perf-campaigns/<slug>/scripts/run_all.sh
 
 其中 `<slug>` 为本分支唯一包名（`qwen-image-2512-a3` 或 `qwen-image-edit-2511-a3`）。
 脚本开头会打印一行概览（`slug`、模型 HF ID 与 revision、档位、负载数、预计服务启动
-次数）和当前 `HF_ENDPOINT`，随后顺序执行：
-`setup_env` → `fetch_model`（本地路径/已缓存快照/在线预下载 pinned revision，避免首次
-下载 41 GB 模型拖垮冒烟超时）→ `collect_env` → TP1 冒烟 → 模型 revision 快照核对 →
-4 档时延 → 独立显存运行 → `fill_recipe` → `make_evidence`。
-`HF_ENDPOINT` 默认 `https://hf-mirror.com`（容器/环境已设置时沿用现值并打印）。
+次数），随后顺序执行：`setup_env` → `collect_env` → TP1 冒烟（模型由冒烟阶段的
+`vllm serve` 按 HF ID + `--revision` 自行解析/下载）→ 模型 revision
+快照核对（`--require-snapshot`）→ 4 档时延 → 独立显存运行 → `fill_recipe` →
+`make_evidence`。
 镜像 digest 会自动按 `IMAGE_REPO_DIGEST`/`IMAGE_DIGEST` → `/var/tmp/vllm-omni-image-metadata.json`
 → registry 查询（由 `campaign.json` 的 `image.tag` 查 manifest 的
 `Docker-Content-Digest`）顺序获取，通常无需手动 export；只有三种来源都失败时才会打印
@@ -116,21 +115,14 @@ WARNING 提示手动设置。
      `installed_by_setup: true`（并记录原始 `runtime_version`/`version_status`），
      探测失败则命令返回非零、脚本退出且状态写为 `installed_by_setup: false`（不会留
      `true`）；`collect_env.sh` 会把 `installed_by_setup` 写入
-     `environment.json`。随后补齐 runner 依赖（含 `huggingface_hub`，缺失时与原依赖
-     一并通过 pip 安装）并导出 `VLLM_WORKER_MULTIPROC_METHOD=spawn` 与
+     `environment.json`。随后补齐 runner 依赖并导出 `VLLM_WORKER_MULTIPROC_METHOD=spawn` 与
      `PYTORCH_NPU_ALLOC_CONF=expandable_segments:True`；
-   - `fetch_model.sh`（薄脚本 + `lib/model_cache.py`）：读 `campaign.json` 的
-     `model.hf_id`/`revision`/`local_path`；`local_path` 非空打印“使用本地模型路径”并
-     跳过下载；否则先尝试本地 HF 缓存中的 pinned revision 快照，已有则打印快照路径
-     跳过；没有才调用 `huggingface_hub.snapshot_download(repo_id=..., revision=...)`
-     在线下载并打印开始/完成/快照路径；下载失败打印错误并非零退出（`run_all.sh` 中止）。
-     脚本导出并打印 `HF_ENDPOINT`（默认 `https://hf-mirror.com`）。
    - `collect_env.sh`：校验输入文件 SHA256、采集环境/镜像 digest/版本/git SHA/
      驱动/环境变量、解析模型 HF 缓存快照 revision，写
      `results/<machine>/environment.json`（缺快照此时只告警；镜像 digest 按环境变量 →
      元数据文件 → registry 查询顺序自动获取并打印来源；三者都缺才打印醒目 WARNING）；
-   - TP1 冒烟：1 个负载、1 条预热 + 1 条请求，验证模型起服务、端点、分辨率及
-     两个 scale 参数；
+   - TP1 冒烟：1 个负载、1 条预热 + 1 条请求，模型由 `vllm serve` 按 HF ID
+     - `--revision` 自行解析/下载，验证模型起服务、端点、分辨率及两个 scale 参数；
    - `collect_env.sh --require-snapshot`：冒烟后再核对一次模型 revision 快照，
      仍未核对上就失败退出，不跑全量；
    - 四个档位时延：每个档位一次 pytest（同档全部负载共享一个服务进程）；

@@ -71,7 +71,6 @@ from lib.environment import (  # noqa: E402
     verify_inputs,
 )
 from lib.evidence import EvidenceError, build_evidence  # noqa: E402
-from lib.model_cache import decide_model_fetch, fetch_model  # noqa: E402
 from lib.plan import (  # noqa: E402
     latency_phase_plans,
     latency_summary_path,
@@ -2068,93 +2067,9 @@ class EvidenceTests(unittest.TestCase):
                 )
 
 
-class ModelCacheAndDigestTests(unittest.TestCase):
+class RegistryDigestTests(unittest.TestCase):
     def setUp(self) -> None:
         self.campaign = load_campaign(CAMPAIGN_DIR / "campaign.json")
-
-    def test_model_cache_three_cases_pure(self) -> None:
-        local_model = dict(self.campaign["model"], local_path=str(Path(tempfile.gettempdir()) / "local-model"))
-        local_decision = decide_model_fetch(local_model)
-        self.assertEqual(local_decision["action"], "local_path")
-        self.assertEqual(local_decision["snapshot_dir"], local_model["local_path"])
-        self.assertIn("使用本地模型路径", local_decision["message"])
-
-        normal_model = dict(self.campaign["model"], local_path="")
-        cached_decision = decide_model_fetch(normal_model, cached_snapshot="/cache/snapshots/rev")
-        self.assertEqual(cached_decision["action"], "cached")
-        self.assertEqual(cached_decision["snapshot_dir"], "/cache/snapshots/rev")
-        self.assertEqual(cached_decision["repo_id"], normal_model["hf_id"])
-        self.assertEqual(cached_decision["revision"], normal_model["revision"])
-
-        download_decision = decide_model_fetch(normal_model)
-        self.assertEqual(download_decision["action"], "download")
-        self.assertIsNone(download_decision["snapshot_dir"])
-        self.assertIn("downloading", download_decision["message"])
-
-    def test_model_cache_fetch_flow(self) -> None:
-        local_campaign = copy.deepcopy(self.campaign)
-        local_campaign["model"]["local_path"] = str(Path(tempfile.gettempdir()) / "local-model")
-        messages: list[str] = []
-
-        def fail_if_called(*args: Any, **kwargs: Any) -> str:
-            raise AssertionError("snapshot_download must not be called for local_path")
-
-        rc = fetch_model(local_campaign, snapshot_download=fail_if_called, echo=messages.append)
-        self.assertEqual(rc, 0)
-        self.assertTrue(any("使用本地模型路径" in line for line in messages))
-
-        normal_campaign = copy.deepcopy(self.campaign)
-        normal_campaign["model"]["local_path"] = ""
-        cached_calls: list[tuple[str, str, bool]] = []
-
-        def cached_snapshot(repo_id: str, revision: str, local_files_only: bool = False) -> str:
-            cached_calls.append((repo_id, revision, local_files_only))
-            if local_files_only:
-                return "/cache/snapshots/rev"
-            raise AssertionError("online download must not run when cached")
-
-        messages = []
-        rc = fetch_model(normal_campaign, snapshot_download=cached_snapshot, echo=messages.append)
-        self.assertEqual(rc, 0)
-        self.assertEqual(
-            cached_calls,
-            [(normal_campaign["model"]["hf_id"], normal_campaign["model"]["revision"], True)],
-        )
-        self.assertTrue(any("/cache/snapshots/rev" in line for line in messages))
-
-        download_calls: list[tuple[str, str, bool]] = []
-
-        def download_snapshot(repo_id: str, revision: str, local_files_only: bool = False) -> str:
-            download_calls.append((repo_id, revision, local_files_only))
-            if local_files_only:
-                raise FileNotFoundError("not cached")
-            return "/cache/downloaded"
-
-        messages = []
-        rc = fetch_model(normal_campaign, snapshot_download=download_snapshot, echo=messages.append)
-        self.assertEqual(rc, 0)
-        self.assertEqual(
-            download_calls,
-            [
-                (normal_campaign["model"]["hf_id"], normal_campaign["model"]["revision"], True),
-                (normal_campaign["model"]["hf_id"], normal_campaign["model"]["revision"], False),
-            ],
-        )
-        self.assertTrue(any("Downloading model" in line for line in messages))
-        self.assertTrue(any("Model download complete" in line for line in messages))
-        self.assertTrue(any("/cache/downloaded" in line for line in messages))
-
-        errors: list[str] = []
-
-        def failing_snapshot(*args: Any, **kwargs: Any) -> str:
-            raise RuntimeError("network down")
-
-        rc = fetch_model(
-            normal_campaign, snapshot_download=failing_snapshot, echo=lambda _text: None, error=errors.append
-        )
-        self.assertEqual(rc, 1)
-        self.assertTrue(any("ERROR: model download failed" in line for line in errors))
-        self.assertTrue(any("network down" in line for line in errors))
 
     def test_registry_digest_parsing_and_collect_image(self) -> None:
         tag = self.campaign["image"]["tag"]
@@ -2220,25 +2135,23 @@ class ModelCacheAndDigestTests(unittest.TestCase):
             )
             self.assertEqual(env_image["digest"], env_digest)
 
-    def test_setup_env_dependency_check_includes_huggingface_hub(self) -> None:
-        setup_text = (SCRIPTS_DIR / "setup_env.sh").read_text(encoding="utf-8")
-        self.assertRegex(setup_text, r"import [^\n]*\bhuggingface_hub\b")
-        deps_block = setup_text.split("runner dependencies", 1)[1].split("== 4/4", 1)[0]
-        self.assertIn("huggingface_hub", deps_block)
-        model_fetch = (SCRIPTS_DIR / "fetch_model.sh").read_text(encoding="utf-8")
-        self.assertIn("HF_ENDPOINT", model_fetch)
-        self.assertIn("lib.model_cache", model_fetch)
-
-    def test_run_all_has_overview_and_fetch_model_step(self) -> None:
+    def test_run_all_has_overview_and_preserves_flow(self) -> None:
         run_all = (SCRIPTS_DIR / "run_all.sh").read_text(encoding="utf-8")
         self.assertIn("run_all overview:", run_all)
         self.assertIn("expected_service_starts=", run_all)
-        self.assertIn('export HF_ENDPOINT="${HF_ENDPOINT:-https://hf-mirror.com}"', run_all)
+        self.assertNotIn("fetch_model", run_all)
+        self.assertNotIn("HF_ENDPOINT", run_all)
+        self.assertIn('collect_env.sh" --require-snapshot', run_all)
         setup_pos = run_all.index('echo "== setup_env =="')
-        fetch_pos = run_all.index('echo "== fetch_model =="')
         collect_pos = run_all.index('echo "== collect_env =="')
-        self.assertLess(setup_pos, fetch_pos)
-        self.assertLess(fetch_pos, collect_pos)
+        smoke_pos = run_all.index('echo "== smoke =="')
+        snapshot_pos = run_all.index('echo "== verify model revision in HF cache =="')
+        campaign_pos = run_all.index('echo "== campaign profiles=')
+        self.assertLess(setup_pos, collect_pos)
+        self.assertLess(collect_pos, smoke_pos)
+        self.assertLess(smoke_pos, snapshot_pos)
+        self.assertLess(snapshot_pos, campaign_pos)
+        self.assertNotIn("huggingface_hub", (SCRIPTS_DIR / "setup_env.sh").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
