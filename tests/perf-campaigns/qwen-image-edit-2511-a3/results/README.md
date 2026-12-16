@@ -4,7 +4,7 @@
 
 ```text
 results/<machine>/
-  environment.json                  collect_env.sh 生成的环境指纹（含输入 SHA256 校验、公开环境变量白名单与模型快照核对）
+  environment.json                  collect_env.sh 生成的环境指纹（含输入 SHA256 校验、公开环境变量白名单、installed_by_setup 标记与模型快照核对）
   failures.json                     当前仍失败/未通过的负载清单（只含当前 campaign 的 run_kind/profile/workload）
   configs/
     tp1.json tp2.json sp2.json sp4.json       每个档位的完整时延 runner 配置（全部负载共享一个服务）

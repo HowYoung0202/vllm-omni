@@ -73,9 +73,15 @@
 
    `run_all.sh` 顺序执行：
 
-   - `setup_env.sh`：检查 `vllm_omni` 可导入且版本为 v0.34.0；否则按旧脚本方式
-     以 `VLLM_OMNI_TARGET_DEVICE=npu` editable 安装；补齐 runner 依赖；导出
-     `VLLM_WORKER_MULTIPROC_METHOD=spawn` 与
+   - `setup_env.sh`：在仓库目录之外（默认 cwd `/tmp`，可用 `SETUP_PROBE_CWD` 覆盖）执行
+     `python -m lib.setup_env check`，只检查镜像里已安装运行时 `vllm_omni` 的
+     `vllm_omni.__version__` 与 `vllm_omni.__file__`；运行时包可导入且版本为
+     `0.34.0` 时完全跳过 pip install；版本不符合或探测失败时报错退出（不会自动替换镜像
+     安装）；只有运行时包不可导入时才在原 `REPO_DIR` 下执行原有参数的 editable 安装
+     （`VLLM_OMNI_TARGET_DEVICE=npu ... pip install -v -e . --no-build-isolation
+     --extra-index-url ...`），安装成功后记录 `results/<machine>/setup_env.json`
+     （`collect_env.sh` 会把 `installed_by_setup: true` 写入 `environment.json`）；
+     随后补齐 runner 依赖并导出 `VLLM_WORKER_MULTIPROC_METHOD=spawn` 与
      `PYTORCH_NPU_ALLOC_CONF=expandable_segments:True`；
    - `collect_env.sh`：校验输入文件 SHA256、采集环境/镜像 digest/版本/git SHA/
      驱动/环境变量、解析模型 HF 缓存快照 revision，写
@@ -199,7 +205,9 @@
   （`RepoDigests`）、OS、CANN、torch_npu、PyTorch、vLLM、vLLM-Ascend、运行时
   `vllm_omni` 版本/commit/tag、脚本仓库检出 commit
   （`campaign_checkout_commit`）、驱动版本、公开运行时环境变量、输入文件 SHA256
-  校验、HF 缓存快照目录及 revision 核对结果。环境画像只记录公开白名单变量
+  校验、HF 缓存快照目录及 revision 核对结果。运行时 `vllm_omni` 指纹探测从
+  checkout 之外的临时目录执行（避免工作区源码遮蔽镜像安装包）；若本次 setup 确实
+  执行了 editable 安装，会记 `installed_by_setup: true`，否则为 `false`。环境画像只记录公开白名单变量
   `VLLM_WORKER_MULTIPROC_METHOD`、`PYTORCH_NPU_ALLOC_CONF` 的值；`HF_ENDPOINT`、
   `HF_HOME`、`HF_HUB_CACHE`、`HUGGINGFACE_HUB_CACHE`、`REPO_DIR`、`MACHINE`、
   `ASCEND_RT_VISIBLE_DEVICES` 等内部变量的值不会写入，只在
@@ -225,6 +233,34 @@
 
 ## 已知行为与限制
 
+- **运行时 vllm_omni 导入路径（事实记录，不改 runner 行为）**：
+    - **pytest / runner 进程**：`run_campaign.sh` 的 `run_pytest_config` 在 `cd REPO_DIR`
+    后以 `python -m pytest tests/dfx/perf/scripts/run_diffusion_benchmark.py ...` 启动，
+    `python -m` 会把当前目录 `REPO_DIR` 放到 `sys.path[0]`；仓库根存在工作区
+    `vllm_omni/` 源码包。pytest 导入 runner 时会导入 `tests.dfx.conftest` →
+    `tests.helpers.runtime`，后者在模块顶层 `from vllm_omni.config.stage_config ...`
+    与 `from vllm_omni.outputs ...`，runner 的 `_resolve_offline_model` 也在此进程内
+    导入 `vllm_omni.transformers_utils.repo_utils.hf_api`；因此 **pytest/runner 进程会
+    命中工作区 `${REPO_DIR}/vllm_omni` 源码，而不是镜像里安装的包**。工作区源码若未
+    生成 `_version.py`，进程内 `vllm_omni.version` 会回退 `dev` 并可能打印
+    RuntimeWarning（当前脚本分支的 `vllm_omni/` 源码与 v0.34.0 相同，功能路径一致；
+    若以后脚本分支修改 `vllm_omni/` 源码，pytest/runner 与镜像服务可能版本分叉）。
+    - **benchmark 客户端子进程**：runner 用 `sys.executable -u <REPO_DIR>/benchmarks/diffusion/diffusion_benchmark_serving.py`
+    启动，`cwd=DIFFUSION_BENCHMARK_CWD=REPO_DIR/tests`；脚本方式下 `sys.path[0]` 是
+    脚本所在目录 `REPO_DIR/benchmarks/diffusion`（不是 `REPO_DIR` 也不是 `cwd`），
+    继承的 `PYTHONPATH` 只有 timeout hook 目录与测试包 `scripts/` 目录；
+    `diffusion_benchmark_serving.py`/`backends.py` 不导入 `vllm_omni`，因此该子进程
+    **不导入 `vllm_omni`（既不命中工作区源码也不命中镜像安装）**。
+    - **`vllm serve` 服务子进程**：runner 以 `[sys.executable, "-m", "vllm_omni.entrypoints.cli.main", "serve", ...]`
+    启动，`cwd=REPO_DIR/tests`，环境由 `_service_subprocess_env` 传入（去掉 timeout
+    hook 目录/`DIFFUSION_REQUEST_TIMEOUT`，保留测试包 `scripts/` 的 `PYTHONPATH`，
+    不含 `REPO_DIR`）；`python -m` 的 `sys.path[0]` 是 `REPO_DIR/tests`（该目录下没有
+    顶层 `vllm_omni` 包），所以服务子进程 **导入镜像里安装的 `vllm_omni`**（如镜像的
+    editable `/vllm-workspace/vllm-omni` 或 site-packages），不导入工作区源码。
+    - 影响说明：pytest/runner 进程命中工作区源码是当前 runner 启动方式的结果；本轮按要求
+    只记录事实、不改 runner 行为。`setup_env.sh` 与 `environment.json` 的运行时指纹
+    探测均已改到 checkout 之外执行，保证 setup 版本判断与回填的 `vllm-omni tag/commit`
+    反映镜像安装的运行时包。
 - **shellcheck**：当前本机环境没有系统 `shellcheck` 二进制，提交时只能跳过
   `Lint shell scripts` 这一个 hook（其余 pre-commit hooks 全部通过）；按约定不安装
   任何依赖、不做其他绕过。`.sh` 已用 `bash -n` 做过语法检查。请在具备 shellcheck
