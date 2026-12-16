@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: Copyright contributors to the vLLM-Omni project
-# Container side: setup -> fetch/download model -> collect env -> smoke ->
-# verify model snapshot -> latency phases (one server per profile) -> isolated
-# memory runs -> fill recipe -> evidence.
+# Container side: setup -> collect env -> smoke -> verify model snapshot ->
+# latency phases (one server per profile) -> isolated memory runs -> fill recipe -> evidence.
 #
 #   bash run_all.sh
 #   bash run_all.sh --skip-smoke
@@ -62,7 +61,6 @@ while [[ $# -gt 0 ]]; do
 done
 
 export REPO_DIR PYTHON_BIN MACHINE
-export HF_ENDPOINT="${HF_ENDPOINT:-https://hf-mirror.com}"
 export VLLM_WORKER_MULTIPROC_METHOD=spawn
 export PYTORCH_NPU_ALLOC_CONF=expandable_segments:True
 
@@ -97,12 +95,6 @@ RC=0
 echo "== setup_env =="
 if ! bash "${SCRIPT_DIR}/setup_env.sh"; then
   echo "setup_env failed; aborting" >&2
-  exit 1
-fi
-
-echo "== fetch_model =="
-if ! bash "${SCRIPT_DIR}/fetch_model.sh"; then
-  echo "fetch_model failed; aborting" >&2
   exit 1
 fi
 
