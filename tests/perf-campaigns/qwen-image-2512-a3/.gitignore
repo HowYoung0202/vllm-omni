@@ -1,0 +1,26 @@
+# Runtime artifacts stay out of git; only the filled recipe, environment.json,
+# per-run summaries and failures.json are meant to be brought back.
+results/*/configs/
+results/*/raw/
+results/*/logs/
+results/*/npu/
+results/*/timings/
+results/*/samples/
+results/*/smoke/
+evidence-*.tar.gz
+evidence-*.tar.gz.sha256
+**/__pycache__/
+
+# The repository root .gitignore ignores these generic names; re-include the
+# inputs, code and returned result summaries that this campaign owns.
+!campaign.json
+!inputs/prompts/
+!inputs/prompts/*.jsonl
+!results/
+!results/README.md
+!results/*/environment.json
+!results/*/failures.json
+!results/*/summaries/
+!results/*/summaries/**/*.json
+!scripts/lib/
+!scripts/lib/*.py
