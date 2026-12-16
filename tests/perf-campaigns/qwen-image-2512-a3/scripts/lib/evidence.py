@@ -138,6 +138,8 @@ def build_evidence(
                 "task": campaign["task"],
                 "endpoint": campaign["endpoint"],
                 "generation": campaign["generation"],
+                "timeouts": campaign["timeouts"],
+                "memory_run": campaign["memory_run"],
                 "profiles": {
                     name: {
                         "device_count": cfg["device_count"],

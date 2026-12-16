@@ -36,6 +36,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--campaign", default=None)
     parser.add_argument("--machine", default=os.environ.get("MACHINE", "a3"))
     parser.add_argument("--profile", default="all", help="tp1, tp2, sp2, sp4, comma list, or all")
+    parser.add_argument("--run-kind", choices=["latency", "memory"], default="latency")
     parser.add_argument("--only", action="append", help="only generate the named workload(s), comma separated")
     parser.add_argument("--smoke", action="store_true", help="generate the TP1 smoke config")
     parser.add_argument("--out", default=None, help="output file (single profile only)")
@@ -68,11 +69,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.out and len(profiles) != 1:
             raise CampaignError("--out requires a single --profile")
         for profile in profiles:
-            config = build_config(campaign, profile, args.machine, only=only)
+            config = build_config(campaign, profile, args.machine, only=only, run_kind=args.run_kind)
+            default_name = f"{profile}.json"
+            if args.run_kind == "memory":
+                if not only:
+                    raise CampaignError("--run-kind memory requires --only")
+                workload_name = only[0]
+                default_name = f"memory__{profile}__{workload_name}.json"
             out_path = (
                 Path(args.out)
                 if args.out
-                else campaign_dir / campaign["results_dir"] / args.machine / "configs" / f"{profile}.json"
+                else campaign_dir / campaign["results_dir"] / args.machine / "configs" / default_name
             )
             write_config(config, out_path)
             print(f"wrote {out_path}: {len(config)} case(s), {len(config[0]['benchmark_params'])} workload(s)")

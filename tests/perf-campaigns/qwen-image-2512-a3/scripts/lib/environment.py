@@ -289,6 +289,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--campaign", required=True)
     parser.add_argument("--repo-dir", required=True)
     parser.add_argument("--machine", default="a3")
+    parser.add_argument(
+        "--require-snapshot",
+        action="store_true",
+        help="fail after writing environment.json when the pinned model revision snapshot is not verified",
+    )
     args = parser.parse_args(argv)
     try:
         environment = collect_environment(
@@ -305,12 +310,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     snapshot = environment["model_snapshot"]
     if snapshot.get("revision_verified"):
         print(f"model snapshot verified: {snapshot.get('snapshot_dir')}")
-    else:
+        return 0
+    print(
+        f"WARNING: model snapshot for revision {snapshot.get('revision')} not found "
+        f"under {snapshot.get('cache_root') or snapshot.get('local_path')}",
+        file=sys.stderr,
+    )
+    if args.require_snapshot:
         print(
-            f"WARNING: model snapshot for revision {snapshot.get('revision')} not found "
-            f"under {snapshot.get('cache_root') or snapshot.get('local_path')}",
+            f"ERROR: model revision {snapshot.get('revision')} is not verified in the HF cache after smoke",
             file=sys.stderr,
         )
+        return 1
     return 0
 
 

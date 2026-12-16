@@ -14,4 +14,4 @@ export PYTHONPATH="${SCRIPT_DIR}${PYTHONPATH:+:${PYTHONPATH}}"
 exec "${PYTHON_BIN}" -m lib.environment \
   --campaign "${CAMPAIGN_DIR}/campaign.json" \
   --repo-dir "${REPO_DIR}" \
-  --machine "${MACHINE}"
+  --machine "${MACHINE}" "$@"

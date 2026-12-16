@@ -24,6 +24,13 @@ if docker ps -a --format '{{.Names}}' | grep -Fxq "${CONTAINER}"; then
   exit 1
 fi
 
+# Optional host bind mount: when REPO_DIR is set, mount the same path
+# read-write inside the container; otherwise keep the exact owner command.
+REPO_MOUNT_ARGS=()
+if [[ -n "${REPO_DIR:-}" ]]; then
+  REPO_MOUNT_ARGS+=(-v "${REPO_DIR}:${REPO_DIR}")
+fi
+
 docker run --init --name "${CONTAINER}" \
     --privileged --shm-size=64g --entrypoint /bin/bash \
     --add-host=host.docker.internal:host-gateway \
@@ -37,6 +44,7 @@ docker run --init --name "${CONTAINER}" \
     -v /usr/local/bin/npu-smi:/usr/local/bin/npu-smi \
     -v /usr/local/Ascend/driver/lib64/:/usr/local/Ascend/driver/lib64/ \
     -v /usr/local/Ascend/driver/version.info:/usr/local/Ascend/driver/version.info \
+    "${REPO_MOUNT_ARGS[@]}" \
     -v /mnt/sfs_turbo/ascend-ci-share-nv-action-vllm-benchmarks/:/root/.cache/  \
     -e HF_ENDPOINT=https://hf-mirror.com \
     -d quay.io/ascend/vllm-omni:v0.34.0-a3 -c 'tail -f /dev/null' || {

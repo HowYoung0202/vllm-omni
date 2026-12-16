@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: Copyright contributors to the vLLM-Omni project
-# Container side: setup -> collect env -> smoke -> full matrix -> fill recipe -> evidence.
+# Container side: setup -> collect env -> smoke -> verify model snapshot ->
+# latency phases (one server per profile) -> isolated memory runs -> fill recipe -> evidence.
 #
 #   bash run_all.sh
 #   bash run_all.sh --skip-smoke
+#   bash run_all.sh --skip-memory
 #   bash run_all.sh --profiles tp1,sp4
 set -uo pipefail
 
@@ -13,12 +15,14 @@ REPO_DIR="${REPO_DIR:-$(cd "${SCRIPT_DIR}/../../.." && pwd)}"
 PYTHON_BIN="${PYTHON_BIN:-python}"
 MACHINE="${MACHINE:-a3}"
 SKIP_SMOKE=0
+SKIP_MEMORY=0
 PROFILES_ARG="tp1,tp2,sp2,sp4"
 
 usage() {
   cat <<'EOF'
 Usage: bash run_all.sh [options]
   --skip-smoke           skip the TP1 smoke run
+  --skip-memory          skip the isolated memory runs (latency tables only)
   --profiles a,b,c       comma list of profiles (default tp1,tp2,sp2,sp4)
   -h, --help             show this help
 EOF
@@ -28,6 +32,10 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --skip-smoke)
       SKIP_SMOKE=1
+      shift
+      ;;
+    --skip-memory)
+      SKIP_MEMORY=1
       shift
       ;;
     --profiles)
@@ -76,8 +84,18 @@ if [[ "${SKIP_SMOKE}" != "1" ]]; then
   fi
 fi
 
-echo "== campaign profiles=${PROFILES_ARG} =="
-bash "${SCRIPT_DIR}/run_campaign.sh" --profile "${PROFILES_ARG}" || RC=$?
+echo "== verify model revision in HF cache =="
+if ! bash "${SCRIPT_DIR}/collect_env.sh" --require-snapshot; then
+  echo "pinned model revision is not verified in the HF cache; aborting before the full matrix" >&2
+  exit 1
+fi
+
+echo "== campaign profiles=${PROFILES_ARG} skip_memory=${SKIP_MEMORY} =="
+CAMPAIGN_ARGS=(--profile "${PROFILES_ARG}")
+if [[ "${SKIP_MEMORY}" == "1" ]]; then
+  CAMPAIGN_ARGS+=(--skip-memory)
+fi
+bash "${SCRIPT_DIR}/run_campaign.sh" "${CAMPAIGN_ARGS[@]}" || RC=$?
 
 echo "== fill_recipe =="
 "${PYTHON_BIN}" "${SCRIPT_DIR}/fill_recipe.py" --machine "${MACHINE}" || RC=1

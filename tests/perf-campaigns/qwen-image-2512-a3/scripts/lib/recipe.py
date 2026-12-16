@@ -28,8 +28,10 @@ def block_ids_for(campaign: Mapping[str, Any]) -> list[str]:
     return ["software-env", "measured-env", f"{campaign['task']}-latency", "peak-hbm"]
 
 
-def load_summaries(results_root: str | Path, machine: str) -> dict[tuple[str, str], dict[str, Any]]:
-    root = Path(results_root) / machine / "summaries"
+def load_summaries(
+    results_root: str | Path, machine: str, run_kind: str = "latency"
+) -> dict[tuple[str, str], dict[str, Any]]:
+    root = Path(results_root) / machine / "summaries" / run_kind
     latest: dict[tuple[str, str], tuple[str, int, dict[str, Any]]] = {}
     if not root.is_dir():
         return {}
@@ -39,6 +41,8 @@ def load_summaries(results_root: str | Path, machine: str) -> dict[tuple[str, st
         except (OSError, json.JSONDecodeError):
             continue
         if not isinstance(data, dict):
+            continue
+        if data.get("run_kind") not in (None, run_kind):
             continue
         profile = data.get("profile")
         workload = data.get("workload")
@@ -250,7 +254,7 @@ def render_measured_env(env: Mapping[str, Any]) -> str:
 
 def _missing_reason(summary: Mapping[str, Any] | None, *, field: str = "latency") -> str:
     if summary is None:
-        return "not measured"
+        return "memory not measured" if field == "memory" else "not measured"
     if not summary_is_success(summary):
         return str(summary.get("error") or "failed")
     if field == "latency":
@@ -366,13 +370,14 @@ def render_peak_hbm_table(
 def build_replacements(
     campaign: Mapping[str, Any],
     env: Mapping[str, Any],
-    summaries: Mapping[tuple[str, str], Mapping[str, Any]],
+    latency_summaries: Mapping[tuple[str, str], Mapping[str, Any]],
+    memory_summaries: Mapping[tuple[str, str], Mapping[str, Any]],
 ) -> dict[str, str]:
     return {
         "software-env": render_software_env(env),
         "measured-env": render_measured_env(env),
-        f"{campaign['task']}-latency": render_latency_table(campaign, summaries),
-        "peak-hbm": render_peak_hbm_table(campaign, summaries),
+        f"{campaign['task']}-latency": render_latency_table(campaign, latency_summaries),
+        "peak-hbm": render_peak_hbm_table(campaign, memory_summaries),
     }
 
 
@@ -386,9 +391,10 @@ def check_recipe(
     required = block_ids_for(campaign)
     extract_blocks(recipe_text, required)
     env = load_environment(results_root, machine)
-    summaries = load_summaries(results_root, machine)
+    latency_summaries = load_summaries(results_root, machine, "latency")
+    memory_summaries = load_summaries(results_root, machine, "memory")
     latency_has_data = any(
-        summary_is_success(summaries.get((profile, str(workload["name"]))))
+        summary_is_success(latency_summaries.get((profile, str(workload["name"]))))
         for profile in PROFILE_ORDER
         for workload in campaign["workloads"]
         if profile in campaign["profiles"]
@@ -396,7 +402,7 @@ def check_recipe(
     peak_has_data = False
     for profile in PROFILE_ORDER:
         for name in campaign["memory_table"]:
-            summary = summaries.get((profile, str(name)))
+            summary = memory_summaries.get((profile, str(name)))
             if not summary_is_success(summary):
                 continue
             memory = summary.get("memory") if isinstance(summary, Mapping) else None
@@ -446,8 +452,9 @@ def fill_recipe_file(
             print(f"{block_id}: {status[block_id]}")
         return 0
     env = load_environment(results_root, machine)
-    summaries = load_summaries(results_root, machine)
-    replacements = build_replacements(campaign, env, summaries)
+    latency_summaries = load_summaries(results_root, machine, "latency")
+    memory_summaries = load_summaries(results_root, machine, "memory")
+    replacements = build_replacements(campaign, env, latency_summaries, memory_summaries)
     new_text = replace_recipe_blocks(text, replacements, required)
     path.write_bytes(new_text.encode("utf-8"))
     missing_cells = new_text.count('<td align="right">—</td>')

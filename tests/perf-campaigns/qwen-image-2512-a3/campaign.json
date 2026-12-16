@@ -140,6 +140,17 @@
     "num_prompts": 1,
     "warmup_requests": 1
   },
+  "memory_run": {
+    "num_prompts": 2,
+    "warmup_requests": 1
+  },
+  "timeouts": {
+    "server_start_s": 1800,
+    "request_s": 900,
+    "request_s_overrides": {
+      "t2i_2048x2048": 1800
+    }
+  },
   "sample_workloads": ["t2i_1328x1328"],
   "memory_table": ["t2i_1328x1328", "t2i_2048x2048"],
   "recipe": "recipes/Qwen/Qwen-Image-2512-NPU-A3.md",
