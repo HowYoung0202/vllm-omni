@@ -168,7 +168,7 @@ stop_npu_sampler() {
 
 run_pytest_config() {
   local config_file="$1"
-  local devices="$2"
+  local resolved_devices="$2"
   local raw_dir="$3"
   local log_file="$4"
   local server_timeout="$5"
@@ -181,7 +181,7 @@ run_pytest_config() {
     DIFFUSION_SERVER_TIMEOUT="${server_timeout}" \
     DIFFUSION_REQUEST_TIMEOUT="${request_timeout}" \
     DIFFUSION_TIMEOUT_HOOK_DIR="${TIMEOUT_HOOK_DIR}" \
-    ASCEND_RT_VISIBLE_DEVICES="${devices}" \
+    ASCEND_RT_VISIBLE_DEVICES="${resolved_devices}" \
     DIFFUSION_BENCHMARK_DIR="${raw_dir}" \
     DIFFUSION_BENCHMARK_CWD="${REPO_DIR}/tests" \
     VLLM_WORKER_MULTIPROC_METHOD=spawn \
@@ -204,7 +204,7 @@ run_and_summarize() {
   local summaries_root="$5"
   local failures_file="$6"
   local base_dir="$7"
-  local devices="$8"
+  local resolved_devices="$8"
   local workloads_csv="$9"
   local run_label="${10}"
 
@@ -237,7 +237,7 @@ run_and_summarize() {
   npu-smi info > "${npu_before}" 2>&1 || true
   start_npu_sampler "${npu_samples}"
   local rc=0
-  run_pytest_config "${config_file}" "${devices}" "${run_raw_dir}" "${run_log}" \
+  run_pytest_config "${config_file}" "${resolved_devices}" "${run_raw_dir}" "${run_log}" \
     "${server_timeout}" "${request_timeout}" "${run_timeout}" || rc=$?
   stop_npu_sampler
   npu-smi info > "${npu_after}" 2>&1 || true
@@ -245,7 +245,7 @@ run_and_summarize() {
   if ! "${PYTHON_BIN}" -m lib.summarize \
     --campaign "${CAMPAIGN_JSON}" --machine "${MACHINE}" --profile "${profile}" \
     --run-kind "${run_kind}" --raw-dir "${run_raw_dir}" --config "${config_file}" \
-    --summaries-dir "${summaries_root}" --devices "${devices}" \
+    --summaries-dir "${summaries_root}" --devices "${resolved_devices}" \
     --npu-samples "${npu_samples}" --npu-before "${npu_before}" --npu-after "${npu_after}" \
     --log-file "${run_log}" --timing-file "${timing_file}" \
     --git-sha "${git_sha}" --run-id "${run_id}" --run-timestamp "${TS}" --exit-code "${rc}" \
@@ -273,8 +273,8 @@ if [[ "${SMOKE}" == "1" ]]; then
   SMOKE_CFG="${CFG_DIR}/smoke${SUFFIX}.json"
   "${PYTHON_BIN}" "${SCRIPT_DIR}/make_config.py" --campaign "${CAMPAIGN_JSON}" \
     --machine "${MACHINE}" --smoke --out "${SMOKE_CFG}" || exit 1
-  DEVICES="$(resolve_devices tp1)" || exit 1
-  if [[ -z "${DEVICES}" ]]; then
+  RESOLVED_DEVICES="$(resolve_devices tp1)" || exit 1
+  if [[ -z "${RESOLVED_DEVICES}" ]]; then
     echo "ERROR: could not resolve TP1 devices" >&2
     exit 1
   fi
@@ -284,10 +284,10 @@ import sys
 data = json.load(open(sys.argv[1], encoding="utf-8"))
 print(",".join(p["name"] for case in data for p in case["benchmark_params"]))
 ' "${SMOKE_CFG}")" || exit 1
-  echo "== SMOKE tp1 devices=${DEVICES} config=${SMOKE_CFG} workloads=${SMOKE_WORKLOADS}"
+  echo "== SMOKE tp1 devices=${RESOLVED_DEVICES} config=${SMOKE_CFG} workloads=${SMOKE_WORKLOADS}"
   if ! run_and_summarize "smoke" "tp1" "${SMOKE_CFG}" "${SMOKE_DIR}/raw" \
     "${SMOKE_DIR}/summaries" "${SMOKE_DIR}/failures.json" "${SMOKE_DIR}" \
-    "${DEVICES}" "${SMOKE_WORKLOADS}" "run"; then
+    "${RESOLVED_DEVICES}" "${SMOKE_WORKLOADS}" "run"; then
     echo "smoke failed; see ${SMOKE_DIR}/logs/" >&2
     exit 1
   fi
@@ -324,8 +324,8 @@ fi
 
 FAILED=0
 for profile in "${profile_list[@]}"; do
-  DEVICES="$(resolve_devices "${profile}")"
-  if [[ $? -ne 0 || -z "${DEVICES}" ]]; then
+  RESOLVED_DEVICES="$(resolve_devices "${profile}")"
+  if [[ $? -ne 0 || -z "${RESOLVED_DEVICES}" ]]; then
     echo "ERROR: cannot resolve devices for profile ${profile}" >&2
     FAILED=$((FAILED + 1))
     continue
@@ -355,9 +355,9 @@ for profile in "${profile_list[@]}"; do
     FAILED=$((FAILED + 1))
     continue
   }
-  echo "== LATENCY ${profile} pending=${PENDING_CSV} devices=${DEVICES} config=${RUN_CFG}"
+  echo "== LATENCY ${profile} pending=${PENDING_CSV} devices=${RESOLVED_DEVICES} config=${RUN_CFG}"
   if ! run_and_summarize "latency" "${profile}" "${RUN_CFG}" "${RAW_DIR}" \
-    "${SUMMARIES_DIR}" "${FAILURES_FILE}" "${ABS_RESULTS}" "${DEVICES}" "${PENDING_CSV}" "${profile}"; then
+    "${SUMMARIES_DIR}" "${FAILURES_FILE}" "${ABS_RESULTS}" "${RESOLVED_DEVICES}" "${PENDING_CSV}" "${profile}"; then
     FAILED=$((FAILED + 1))
     echo "FAIL latency/${profile}; see ${LOG_DIR}/" >&2
   fi
@@ -365,8 +365,8 @@ done
 
 if [[ "${SKIP_MEMORY}" != "1" ]]; then
   for profile in "${profile_list[@]}"; do
-    DEVICES="$(resolve_devices "${profile}")"
-    if [[ $? -ne 0 || -z "${DEVICES}" ]]; then
+    RESOLVED_DEVICES="$(resolve_devices "${profile}")"
+    if [[ $? -ne 0 || -z "${RESOLVED_DEVICES}" ]]; then
       echo "ERROR: cannot resolve devices for profile ${profile}" >&2
       FAILED=$((FAILED + 1))
       continue
@@ -388,9 +388,9 @@ if [[ "${SKIP_MEMORY}" != "1" ]]; then
         FAILED=$((FAILED + 1))
         continue
       }
-      echo "== MEMORY ${profile}/${memory_workload} devices=${DEVICES} config=${MEM_CFG}"
+      echo "== MEMORY ${profile}/${memory_workload} devices=${RESOLVED_DEVICES} config=${MEM_CFG}"
       if ! run_and_summarize "memory" "${profile}" "${MEM_CFG}" "${RAW_DIR}" \
-        "${SUMMARIES_DIR}" "${FAILURES_FILE}" "${ABS_RESULTS}" "${DEVICES}" \
+        "${SUMMARIES_DIR}" "${FAILURES_FILE}" "${ABS_RESULTS}" "${RESOLVED_DEVICES}" \
         "${memory_workload}" "${profile}__${memory_workload}"; then
         FAILED=$((FAILED + 1))
         echo "FAIL memory/${profile}/${memory_workload}; see ${LOG_DIR}/" >&2
