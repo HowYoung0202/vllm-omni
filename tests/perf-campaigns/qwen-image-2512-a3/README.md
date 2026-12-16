@@ -8,7 +8,7 @@
 `memory_table`、`memory_run`、`timeouts` 和 recipe 路径。两个 Qwen-Image 测试包
 （`qwen-image-2512-a3` 与 `qwen-image-edit-2511-a3`）的代码逐字节一致，只有
 `campaign.json`、`inputs/` 和 recipe 不同；裁剪矩阵只需要编辑本包的
-`campaign.json`，不要改脚本。
+`campaign.json`，不要改脚本。`model.local_path` 非空时必须是绝对路径。
 
 ## 前置条件
 
@@ -17,8 +17,8 @@
 - 宿主机可执行 `docker`；`/mnt/sfs_turbo/ascend-ci-share-nv-action-vllm-benchmarks/`
   挂到容器的 `/root/.cache/`（HF 缓存共享盘），模型以 HF ID + `--revision` 引用。
 - 容器镜像可拉取 `quay.io/ascend/vllm-omni:v0.34.0-a3`；没有 `/data` 挂载。
-- 容器内需要 `python`（或 `PYTHON_BIN`）、`npu-smi` 和 4 张空闲 NPU（共享卡可用
-  `DEVICES=4,5,6,7` 或 `DEVICES_TP1=...` 等覆盖设备号）。
+- 容器内需要 `python`（或 `PYTHON_BIN`）、`npu-smi`、GNU `timeout` 和 4 张空闲 NPU
+  （共享卡可用 `DEVICES=4,5,6,7` 或 `DEVICES_TP1=...` 等覆盖设备号）。
 - 容器内能看到本分支检出（推荐做法：宿主机用 `REPO_DIR` 让容器同路径挂载）。
 
 ## 完整操作顺序
@@ -51,6 +51,18 @@
    位置推导仓库根目录，也支持 `REPO_DIR` 覆盖，所以容器内路径可以任意。不设
    `REPO_DIR` 时 `run_container.sh` 与原命令完全一致，不会额外添加挂载。
 
+   自备容器方式不会自动写镜像元数据；请在容器内设置 `IMAGE_REPO_DIGEST`，例如：
+
+   ```bash
+   IMAGE_REPO_DIGEST="$(docker image inspect quay.io/ascend/vllm-omni:v0.34.0-a3 \
+     --format '{{index .RepoDigests 0}}')"
+   export IMAGE_REPO_DIGEST
+   ```
+
+   或在容器内写入 `/var/tmp/vllm-omni-image-metadata.json`（内容至少含
+   `{"repo_digests": ["<repo-digest>"]}`）。否则 `collect_env.sh` 会打印醒目的
+   `WARNING`，recipe 的 digest 列会是 `not collected`。
+
 3. 进入容器，并在与宿主机相同的检出路径下执行一键流程：
 
    ```bash
@@ -67,7 +79,8 @@
      `PYTORCH_NPU_ALLOC_CONF=expandable_segments:True`；
    - `collect_env.sh`：校验输入文件 SHA256、采集环境/镜像 digest/版本/git SHA/
      驱动/环境变量、解析模型 HF 缓存快照 revision，写
-     `results/<machine>/environment.json`（缺快照此时只告警）；
+     `results/<machine>/environment.json`（缺快照此时只告警；缺镜像 digest 打印醒目
+     WARNING）；
    - TP1 冒烟：1 个负载、1 条预热 + 1 条请求，验证模型起服务、端点、分辨率及
      两个 scale 参数；
    - `collect_env.sh --require-snapshot`：冒烟后再核对一次模型 revision 快照，
@@ -78,7 +91,10 @@
    - `fill_recipe.py` 回填 recipe，`make_evidence.sh` 打 evidence 包。
 
    常用参数：`bash run_all.sh --skip-smoke`、`bash run_all.sh --skip-memory`、
-   `bash run_all.sh --profiles tp1,sp4`。
+   `bash run_all.sh --profiles tp1,sp4`。`run_all.sh` 在 `run_campaign.sh` 失败时仍会
+   继续执行 `fill_recipe.py` 和 `make_evidence.sh`（便于保留已测数据和打包部分
+   evidence），并以最先出现的非零退出码结束；最终仍是失败退出。
+   `run_campaign.sh --smoke` 忽略 `--only`、`--force`、`--skip-memory`，只跑 TP1 冒烟。
 
 4. 取回产物（下面 `results/` 均相对本包目录 `tests/perf-campaigns/<slug>/`）：
 
@@ -95,7 +111,7 @@
    原始 JSON、日志、npu-smi 采样、timings、configs、样图、冒烟产物和 evidence 包；
    只有回填后的 recipe、`environment.json`、summary JSON 和 `failures.json` 入库。
 
-## 启动策略、汇总与超时
+## 启动策略、汇总、超时与 runner 补丁
 
 （以下 `results/` 路径均相对本包目录 `tests/perf-campaigns/<slug>/`。）
 
@@ -106,30 +122,52 @@
 - 显存：只对 `campaign.json` 的 `memory_table` 负载单独运行；每个「档位 × 负载」
   新起一次服务，使用 `memory_run` 的请求数（2）与预热（1），配置在
   `configs/runs/memory__<profile>__<workload>.json`；`fill_recipe.py` 的显存表只
-  读取 `summaries/memory/`，绝不使用复用服务的时延阶段显存。
+  读取 `summaries/memory/`，绝不使用复用服务的时延阶段显存。显存峰值必须来自
+  运行期间的 `npu-smi` 采样；缺采样或采样不完整时 summary 记为失败、峰值留空，
+  不会用运行前/后的单次快照补值。
 - 服务启动总数：全量跑完时，每个模型都是 4 次时延服务 + 8 次显存服务（
   `memory_table` 2 个负载 × 4 档）= **12 次**。
-- 超时在 `campaign.json` 的 `timeouts` 里可调：`server_start_s`（服务启动等待，
-  通过 `DIFFUSION_SERVER_TIMEOUT` 传给 runner）、`request_s`（单次请求总超时，
-  通过 `DIFFUSION_REQUEST_TIMEOUT` + `scripts/lib/timeout_hook/sitecustomize.py`
-  给 benchmark 客户端的 aiohttp `ClientSession` 设置总超时）以及
-  `request_s_overrides`（按负载名覆盖；2048x2048 负载默认给 1800 秒，其余 900 秒）。
-  同一档位一次跑多个负载时取该批负载的最大请求超时。
+- 超时在 `campaign.json` 的 `timeouts` 里可调，所有值必须是正整数：
+  `server_start_s`（服务启动等待，通过 `DIFFUSION_SERVER_TIMEOUT` 传给 runner）、
+  `request_s`（单次请求总超时，通过 `DIFFUSION_REQUEST_TIMEOUT` +
+  `scripts/lib/timeout_hook/sitecustomize.py` 给 benchmark 客户端的 aiohttp
+  `ClientSession` 设置总超时）、`request_s_overrides`（按负载名覆盖；2048x2048 负载
+  默认给 1800 秒，其余 900 秒）以及 `run_s`（整次 pytest 运行的外层超时，默认
+  21600 秒）。同一档位一次跑多个负载时取该批负载的最大请求超时。`run_campaign.sh`
+  用 `timeout -k 30 <run_s>` 包裹 pytest（不带 `--foreground`，超时信号发给整个进程
+  组），超时后杀掉 pytest 及其服务子进程并把 summary 记为失败（日志含 timeout）。
+- runner 补丁基于旧 `qwen21-npu-perf-v034` 补丁，**不再与其逐字节一致**；在旧补丁
+  基础上增加了：离线模式下 `_resolve_offline_model` 把 `serve_args` 的 `revision`
+  传给 `snapshot_download(model, revision=..., local_files_only=True)`（解析到
+  `snapshots/<revision>`）；服务启动失败/等待端口超时或 fixture `__enter__` 抛异常
+  时清理服务子进程树，避免遗留 vLLM 进程占用 NPU；启动服务子进程时从子进程环境
+  去掉 timeout hook 目录（`PYTHONPATH` 中对应段）和 `DIFFUSION_REQUEST_TIMEOUT`。
+- 每次运行使用唯一的 `run_id`，runner 原始 JSON 和客户端日志写入
+  `results/<machine>/raw/<run_id>/`；`summarize_run` 只读取这次运行的 raw 子目录，
+  本次没有新记录就写失败 summary，不会复用旧 raw。summary 以 `run_id` 记录来源，
+  并写入 `campaign_digest`（模型 hf_id/revision、task、endpoint、generation 全部字段、
+  profile 名字与 `serve_args`、workload 全部字段、run_kind、`memory_run` 的哈希）；
+  `plan` 判成功与 `fill_recipe` 取值都要求 digest 一致，不一致视为缺失/pending。
+  修改 `campaign.json` 任何影响测量的字段后旧 summary 会自动失效重跑。
+- `run_campaign.sh` 的失败汇总 `refresh_failures` 只统计当前 `campaign.json` 中存在的
+  `(run_kind, profile, workload)`；刷新命令失败或计数无法解析时也会让脚本失败，
+  不会被吞掉。
 
 ## 预计耗时与裁剪矩阵
 
 - 全量（4 档时延 + 显存）预计约 **4–8 小时/模型**（取决于 A3 实测单请求时延、共享盘
   加载和队列等待；2048x2048 时延与 50/40 步长是主要耗时，本地无法预估更精确值，
   以真机计时为准）。仅时延（`--skip-memory`）会省去 8 次冷启动服务和显存采样；
-  仅重跑失败负载会明显更快。
+  仅重跑失败负载会明显更快。`--smoke` 忽略 `--only`/`--force`/`--skip-memory`。
 - 裁剪矩阵只需编辑本包 `campaign.json`（改前备份或提交回分支）：
     - 删减 `workloads` 中的工作负载（例如临时去掉 2048x2048 或某些分辨率）→ 时延
     运行与对应 `memory_table` 行都会减少；`memory_table` 中的名字必须仍在
     `workloads` 里；
     - 删减 `memory_table` → 只减少单独显存运行（以及显存表行）；
     - 删减 `profiles` 中的档位（保留的档位仍需满足固定 `serve_args` 定义）→ 同时
-    减少时延与显存服务启动；也可以在命令行用 `--profiles tp1,sp4` 不落盘地选择；
-    - 修改 `timeouts` / `memory_run` 可调整等待与显存采样请求数；
+    减少时延与显存服务启动；时延表与显存表的列/行按 `campaign["profiles"]` 的成员
+    和顺序渲染；也可以在命令行用 `--profiles tp1,sp4` 不落盘地选择；
+    - 修改 `timeouts` / `memory_run` 可调整等待、外层运行超时与显存采样请求数；
     - 只重跑指定负载：在包目录下执行
     `bash scripts/run_campaign.sh --profile sp2 --only <负载名>`
     （`--only` 可重复/逗号分隔；加 `--force` 强制重跑成功负载）。
@@ -140,39 +178,52 @@
   `run_kind`、`profile`、`workload`、`reason`、`timestamp`、summary 路径），
   `run_campaign.sh` / `run_all.sh` 退出码非零，并继续跑后续可执行的负载/档位。
 - 查看完整日志：`results/<machine>/logs/run_<run_kind>_<profile>_..._<stamp>.log`；
-  客户端日志在 `results/<machine>/raw/logs/`；`OmniTiming` 提取在
+  客户端日志在 `results/<machine>/raw/<run_id>/logs/`；`OmniTiming` 提取在
   `results/<machine>/timings/`；npu-smi 前后快照与采样在 `results/<machine>/npu/`。
 - 常见原因：显存不足（OOM，看 npu 采样和日志）、服务启动或请求超时（timeout，
-  可调大 `timeouts`）、共享卡被占用（换 `DEVICES` 后只重跑失败负载）。
+  可调大 `timeouts`）、外层运行超时（看日志中的 outer timeout 与 `timeouts.run_s`）、
+  共享卡被占用（换 `DEVICES` 后只重跑失败负载）。
 - 续跑：直接重跑同一条 `run_all.sh`（或 `run_campaign.sh --profile ...`）。
-    - 时延按档位内负载粒度续跑：已有成功 summary 的负载跳过；若某档位有缺失/失败，
-    只用剩余负载起一次服务补跑；
-    - 显存按单次运行续跑：已有成功 `summaries/memory/<profile>/<workload>.json`
-    的跳过；失败或缺失的重新单独起服务；
-    - `--force` 强制重跑；`--only` 只选指定负载；修好后重新执行
-    `python scripts/fill_recipe.py` 即可幂等回填（`--check` 可只检查标记和哪些区块
-    还没有数据，不写文件）。
+    - 时延按档位内负载粒度续跑：已有成功且 `campaign_digest` 一致的 summary 的负载
+    跳过；若某档位有缺失/失败或 digest 不一致，只用剩余负载起一次服务补跑；
+    - 显存按单次运行续跑：已有成功且 digest 一致的
+    `summaries/memory/<profile>/<workload>.json` 的跳过；失败、缺失或 digest 不一致
+    的重新单独起服务；
+    - `--force` 强制重跑（若本次失败只写失败 summary，不会保留旧成功）；`--only` 只选
+    指定负载；修好后重新执行 `python scripts/fill_recipe.py` 即可幂等回填（`--check`
+    可只检查标记和哪些区块还没有数据，不写文件）。
 
 ## 产物位置
 
 - `results/<machine>/environment.json`：硬件/镜像 tag 与可拉取 digest
-  （`RepoDigests`）、OS、CANN、torch_npu、PyTorch、vLLM、vLLM-Ascend、
-  vLLM-Omni 版本与 git SHA、驱动版本、所用环境变量、输入文件 SHA256 校验、
-  HF 缓存快照目录及 revision 核对结果。
+  （`RepoDigests`）、OS、CANN、torch_npu、PyTorch、vLLM、vLLM-Ascend、运行时
+  `vllm_omni` 版本/commit/tag、脚本仓库检出 commit
+  （`campaign_checkout_commit`）、驱动版本、公开运行时环境变量、输入文件 SHA256
+  校验、HF 缓存快照目录及 revision 核对结果。环境画像只记录公开白名单变量
+  `VLLM_WORKER_MULTIPROC_METHOD`、`PYTORCH_NPU_ALLOC_CONF` 的值；`HF_ENDPOINT`、
+  `HF_HOME`、`HF_HUB_CACHE`、`HUGGINGFACE_HUB_CACHE`、`REPO_DIR`、`MACHINE`、
+  `ASCEND_RT_VISIBLE_DEVICES` 等内部变量的值不会写入，只在
+  `env_omitted_keys` 记录被省略的键名。运行时 `vllm-omni tag` 只在 git 精确匹配
+  tag 时填写，否则为 `untagged`；commit 依次取安装目录向上 git HEAD、
+  `direct_url.json` 的 `vcs_info.commit_id`、`_version.py`，都没有则 `not determined`。
 - `results/<machine>/configs/`：每个档位完整时延配置、`runs/` 下实际运行配置、
   `smoke.json`。
 - `results/<machine>/summaries/latency/<profile>/<workload>.json` 与
   `results/<machine>/summaries/memory/<profile>/<workload>.json`：每个负载的汇总
   JSON（中位数/P95/P99、成功/失败请求数、每个 die 的显存峰值与均值 GB、时间戳、
-  git SHA、模型 revision、步数、CFG、宽高、条件图数、`run_kind`、artifacts 路径）。
-- `results/<machine>/raw/`、`logs/`、`npu/`、`timings/`、`samples/`、`smoke/`：
-  runner 原始 JSON、日志、采样、样图与冒烟证据。
+  git SHA、模型 revision、`campaign_digest`、`run_id`、步数、CFG、宽高、条件图数、
+  `run_kind`、artifacts 路径）。
+- `results/<machine>/raw/<run_id>/`、`logs/`、`npu/`、`timings/`、`samples/`、
+  `smoke/`：runner 原始 JSON 与客户端日志、日志、采样、样图与冒烟证据。
 - `evidence-<slug>-<日期>.tar.gz(.sha256)`：给审核人的 evidence 包，含
   `manifest.json`（git SHA、镜像 digest、模型 revision、矩阵、timeouts、
   memory_run、全部文件 SHA256 清单）、环境信息、配置、原始结果、日志、npu-smi
   采样/快照、样图、输入文件及 SHA256SUMS、回填后的 `recipe.md` 快照。
+- recipe 的 `Measured environment` 表：`vllm-omni tag`/`commit` 列取运行时安装包
+  指纹；`Measured at` 取本次回填使用的成功 summary 中最晚的测量时间戳（不是
+  `collect_env.sh` 的采集时间）。`Environment` 行只渲染上述两个公开白名单变量。
 
-## 已知限制
+## 已知行为与限制
 
 - **shellcheck**：当前本机环境没有系统 `shellcheck` 二进制，提交时只能跳过
   `Lint shell scripts` 这一个 hook（其余 pre-commit hooks 全部通过）；按约定不安装
@@ -183,8 +234,13 @@
   真实输出格式与解析、`vllm serve --revision ... --enforce-eager --trust-remote-code`
   以及 TP/Ulysses 启动参数、`/v1/images/generations` 与 `/v1/images/edits` 请求字段
   （包括 `true_cfg_scale=4.0` 与 edit 同时传 `guidance_scale=1.0`）、`DIFFUSION_REUSE_SERVER`
-  的真实复用行为、`timeout_hook/sitecustomize.py` 在真实 aiohttp 下的单次请求超时
-  行为、以及全部耗时与显存数据。
+  的真实复用行为、外层 `timeout` 杀进程组、服务启动失败清理、`timeout_hook/sitecustomize.py`
+  在真实 aiohttp 下的单次请求超时行为、以及全部耗时与显存数据。
+- **已知行为（Edit 请求）**：benchmark 客户端对 `/v1/images/edits` 默认使用
+  `--bot-task think`，因此每个 edit 请求会携带 `bot_task=think` 表单字段（该字段不在
+  `campaign.json` 中配置）；本轮不改变这一行为，仅在此说明。
+- `run_all.sh` 失败后仍继续 `fill_recipe.py`/`make_evidence.sh` 并保留最早的非零
+  退出码；这是有意行为，便于保留部分结果与 evidence。
 - 测试输入 prompts / ref1..3 图片复用自旧 Qwen-Image-2.1 资产（ref 图 1024x1024，
   t2i 20 条 seed 42–61，edit1/2/3 分别为 1/2/3 张条件图清单），公开仓库不含内部
   prompt 时以此为准；如需替换素材请同步更新 `inputs/assets/SHA256SUMS.txt`。
