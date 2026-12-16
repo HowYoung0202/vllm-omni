@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: Copyright contributors to the vLLM-Omni project
-# Container side: setup -> collect env -> smoke -> verify model snapshot ->
-# latency phases (one server per profile) -> isolated memory runs -> fill recipe -> evidence.
+# Container side: setup -> fetch/download model -> collect env -> smoke ->
+# verify model snapshot -> latency phases (one server per profile) -> isolated
+# memory runs -> fill recipe -> evidence.
 #
 #   bash run_all.sh
 #   bash run_all.sh --skip-smoke
@@ -11,6 +12,7 @@
 set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CAMPAIGN_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 REPO_DIR="${REPO_DIR:-$(cd "${SCRIPT_DIR}/../../.." && pwd)}"
 PYTHON_BIN="${PYTHON_BIN:-python}"
 MACHINE="${MACHINE:-a3}"
@@ -60,13 +62,47 @@ while [[ $# -gt 0 ]]; do
 done
 
 export REPO_DIR PYTHON_BIN MACHINE
+export HF_ENDPOINT="${HF_ENDPOINT:-https://hf-mirror.com}"
 export VLLM_WORKER_MULTIPROC_METHOD=spawn
 export PYTORCH_NPU_ALLOC_CONF=expandable_segments:True
+
+OVERVIEW="$("${PYTHON_BIN}" - "${CAMPAIGN_DIR}/campaign.json" "${PROFILES_ARG}" "${SKIP_MEMORY}" <<'PY'
+import json
+import sys
+
+campaign = json.load(open(sys.argv[1], encoding="utf-8"))
+profiles_arg = sys.argv[2].strip()
+if not profiles_arg or profiles_arg == "all":
+    profiles = list(campaign["profiles"].keys())
+else:
+    wanted = [item.strip() for item in profiles_arg.split(",") if item.strip()]
+    profiles = [name for name in campaign["profiles"] if name in wanted]
+skip_memory = sys.argv[3] == "1"
+memory_runs = 0 if skip_memory else len(profiles) * len(campaign["memory_table"])
+expected_service_starts = len(profiles) + memory_runs
+print(
+    f"slug={campaign['slug']} model={campaign['model']['hf_id']} "
+    f"revision={campaign['model']['revision']} profiles={','.join(profiles)} "
+    f"workloads={len(campaign['workloads'])} expected_service_starts={expected_service_starts}"
+)
+PY
+)" || OVERVIEW=""
+if [[ -n "${OVERVIEW}" ]]; then
+  echo "== run_all overview: ${OVERVIEW} =="
+else
+  echo "== run_all overview: slug=$(basename "${CAMPAIGN_DIR}") profiles=${PROFILES_ARG} =="
+fi
 
 RC=0
 echo "== setup_env =="
 if ! bash "${SCRIPT_DIR}/setup_env.sh"; then
   echo "setup_env failed; aborting" >&2
+  exit 1
+fi
+
+echo "== fetch_model =="
+if ! bash "${SCRIPT_DIR}/fetch_model.sh"; then
+  echo "fetch_model failed; aborting" >&2
   exit 1
 fi
 

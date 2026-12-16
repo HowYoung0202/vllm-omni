@@ -45,7 +45,7 @@ then
 fi
 if [[ "${DIGEST_OK}" -ne 1 ]]; then
   echo "!!!!!!!!!!!!!!!! WARNING !!!!!!!!!!!!!!!!" >&2
-  echo "Image digest was not collected for this run; recipe digest will be 'not collected'." >&2
+  echo "Image digest was not collected: env IMAGE_REPO_DIGEST/IMAGE_DIGEST, /var/tmp/vllm-omni-image-metadata.json, and registry lookup were all absent or failed; recipe digest will be 'not collected'." >&2
   echo "When using your own container command, set IMAGE_REPO_DIGEST:" >&2
   echo "  export IMAGE_REPO_DIGEST=\"\$(docker image inspect quay.io/ascend/vllm-omni:v0.34.0-a3 --format '{{index .RepoDigests 0}}')\"" >&2
   echo "or write {\"repo_digests\": [\"<repo-digest>\"]} to /var/tmp/vllm-omni-image-metadata.json before collect_env.sh." >&2

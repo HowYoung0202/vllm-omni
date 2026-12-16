@@ -13,7 +13,7 @@ import re
 import subprocess
 import sys
 import tempfile
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -348,7 +348,116 @@ def resolve_model_snapshot(campaign: Mapping[str, Any], environ: Mapping[str, st
     }
 
 
-def _collect_image(campaign: Mapping[str, Any], environ: Mapping[str, str]) -> dict[str, Any]:
+_REGISTRY_ACCEPT_HEADER = (
+    "application/vnd.oci.image.index.v1+json, "
+    "application/vnd.docker.distribution.manifest.list.v2+json, "
+    "application/vnd.docker.distribution.manifest.v2+json, "
+    "application/vnd.oci.image.manifest.v1+json"
+)
+
+
+def parse_image_reference(tag: str | None) -> tuple[str, str, str] | None:
+    """Split registry/repository:tag into (registry, repository, tag)."""
+    if not isinstance(tag, str):
+        return None
+    reference = tag.strip()
+    last_slash = reference.rfind("/")
+    last_colon = reference.rfind(":")
+    if last_colon <= last_slash or last_colon == len(reference) - 1:
+        return None
+    name = reference[:last_colon]
+    tag_part = reference[last_colon + 1 :]
+    if "/" not in name:
+        return None
+    registry, repository = name.split("/", 1)
+    if not registry or not repository or not tag_part:
+        return None
+    return registry, repository, tag_part
+
+
+def image_manifest_url(tag: str | None) -> str | None:
+    """Build the registry manifest URL for an image tag like quay.io/org/repo:tag."""
+    parsed = parse_image_reference(tag)
+    if parsed is None:
+        return None
+    registry, repository, tag_part = parsed
+    return f"https://{registry}/v2/{repository}/manifests/{tag_part}"
+
+
+def parse_docker_content_digest(header_text: str | None) -> str | None:
+    """Extract Docker-Content-Digest (sha256:...) from HTTP response headers."""
+    if not isinstance(header_text, str):
+        return None
+    for line in header_text.replace("\r\n", "\n").replace("\r", "\n").splitlines():
+        if ":" not in line:
+            continue
+        name, _, value = line.partition(":")
+        if name.strip().lower() != "docker-content-digest":
+            continue
+        candidate = value.strip()
+        if len(candidate) >= 2 and candidate[0] == candidate[-1] == '"':
+            candidate = candidate[1:-1].strip()
+        match = re.fullmatch(r"sha256:([0-9a-fA-F]{64})", candidate, flags=re.IGNORECASE)
+        if match:
+            return f"sha256:{match.group(1).lower()}"
+    return None
+
+
+def _curl_manifest_headers(url: str, *, timeout: int = 20) -> str | None:
+    cmd = [
+        "curl",
+        "-fsS",
+        "-m",
+        str(timeout),
+        "-I",
+        "-H",
+        f"Accept: {_REGISTRY_ACCEPT_HEADER}",
+        url,
+    ]
+    try:
+        completed = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            errors="replace",
+            timeout=timeout + 10,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if completed.returncode != 0:
+        return None
+    return completed.stdout
+
+
+def resolve_registry_image_digest(
+    tag: str | None,
+    *,
+    header_fetcher: Callable[[str], str | None] | None = None,
+) -> str | None:
+    """Best-effort registry lookup returning registry/repo@sha256:... or None."""
+    parsed = parse_image_reference(tag)
+    url = image_manifest_url(tag)
+    if parsed is None or url is None:
+        return None
+    fetcher = header_fetcher or _curl_manifest_headers
+    try:
+        header_text = fetcher(url)
+    except Exception:
+        return None
+    digest = parse_docker_content_digest(header_text)
+    if not digest:
+        return None
+    registry, repository, _ = parsed
+    return f"{registry}/{repository}@{digest}"
+
+
+def _collect_image(
+    campaign: Mapping[str, Any],
+    environ: Mapping[str, str],
+    *,
+    header_fetcher: Callable[[str], str | None] | None = None,
+) -> dict[str, Any]:
     meta_path = Path("/var/tmp/vllm-omni-image-metadata.json")
     metadata: dict[str, Any] = {}
     if meta_path.is_file():
@@ -358,26 +467,44 @@ def _collect_image(campaign: Mapping[str, Any], environ: Mapping[str, str]) -> d
                 metadata = loaded
         except (OSError, json.JSONDecodeError):
             metadata = {}
-    repo_digests = metadata.get("repo_digests")
-    if not isinstance(repo_digests, list):
-        repo_digests = []
-    if not repo_digests and environ.get("IMAGE_REPO_DIGEST"):
-        repo_digests = [environ["IMAGE_REPO_DIGEST"]]
+    metadata_repo_digests = metadata.get("repo_digests")
+    if not isinstance(metadata_repo_digests, list):
+        metadata_repo_digests = []
+    env_repo_digest = str(environ.get("IMAGE_REPO_DIGEST") or "").strip()
+    if env_repo_digest:
+        repo_digests = [env_repo_digest]
+    else:
+        repo_digests = [str(item) for item in metadata_repo_digests]
     repo_tags = metadata.get("repo_tags")
     if not isinstance(repo_tags, list):
         repo_tags = []
-    tag = environ.get("IMAGE") or campaign.get("image", {}).get("tag") or (repo_tags[0] if repo_tags else None)
+    image_cfg = campaign.get("image")
+    campaign_tag = str(image_cfg.get("tag")) if isinstance(image_cfg, Mapping) and image_cfg.get("tag") else None
+    tag = environ.get("IMAGE") or campaign_tag or (repo_tags[0] if repo_tags else None)
     digest = environ.get("IMAGE_DIGEST")
     if not digest:
         for repo_digest in repo_digests:
             if isinstance(repo_digest, str) and "@sha256:" in repo_digest:
                 digest = "sha256:" + repo_digest.split("@sha256:", 1)[1]
                 break
+    if not digest:
+        registry_repo_digest = resolve_registry_image_digest(campaign_tag, header_fetcher=header_fetcher)
+        if registry_repo_digest:
+            digest = "sha256:" + registry_repo_digest.split("@sha256:", 1)[1]
+            if not repo_digests:
+                repo_digests = [registry_repo_digest]
+            elif registry_repo_digest not in repo_digests:
+                repo_digests.append(registry_repo_digest)
+            print(
+                f"image digest resolved from registry: {registry_repo_digest}; "
+                f"verify on the host with: docker image inspect {campaign_tag} "
+                "--format '{{index .RepoDigests 0}}'"
+            )
     image_id = environ.get("IMAGE_ID") or metadata.get("id")
     return {
         "tag": tag,
         "digest": digest,
-        "repo_digests": [str(item) for item in repo_digests],
+        "repo_digests": repo_digests,
         "repo_tags": [str(item) for item in repo_tags],
         "id": image_id,
     }
