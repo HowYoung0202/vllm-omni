@@ -120,6 +120,19 @@
     "num_prompts": 1,
     "warmup_requests": 1
   },
+  "memory_run": {
+    "num_prompts": 2,
+    "warmup_requests": 1
+  },
+  "timeouts": {
+    "server_start_s": 1800,
+    "request_s": 900,
+    "request_s_overrides": {
+      "edit_2048x2048_1img": 1800,
+      "edit_2048x2048_2img": 1800,
+      "edit_2048x2048_3img": 1800
+    }
+  },
   "sample_workloads": ["edit_1024x1024_1img", "edit_1024x1024_3img"],
   "memory_table": [
     "edit_1024x1024_1img",

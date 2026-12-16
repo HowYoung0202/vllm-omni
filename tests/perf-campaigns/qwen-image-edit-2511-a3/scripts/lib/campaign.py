@@ -230,6 +230,41 @@ def validate_campaign(data: Any, source: str = "campaign.json") -> dict[str, Any
     _require_int(_require(smoke, "num_prompts", source, "smoke"), source, "smoke.num_prompts")
     _require_int(_require(smoke, "warmup_requests", source, "smoke"), source, "smoke.warmup_requests", minimum=0)
 
+    memory_run = _require(data, "memory_run", source, "")
+    if not isinstance(memory_run, dict):
+        _fail(source, "field 'memory_run' must be an object")
+    _require_int(_require(memory_run, "num_prompts", source, "memory_run"), source, "memory_run.num_prompts")
+    _require_int(
+        _require(memory_run, "warmup_requests", source, "memory_run"),
+        source,
+        "memory_run.warmup_requests",
+        minimum=0,
+    )
+
+    timeouts = _require(data, "timeouts", source, "")
+    if not isinstance(timeouts, dict):
+        _fail(source, "field 'timeouts' must be an object")
+    _require_number(
+        _require(timeouts, "server_start_s", source, "timeouts"),
+        source,
+        "timeouts.server_start_s",
+        positive=True,
+    )
+    _require_number(
+        _require(timeouts, "request_s", source, "timeouts"),
+        source,
+        "timeouts.request_s",
+        positive=True,
+    )
+    overrides = timeouts.get("request_s_overrides", {})
+    if not isinstance(overrides, dict):
+        _fail(source, "timeouts.request_s_overrides must be an object")
+    known_workloads = {str(w.get("name")) for w in data.get("workloads", []) if isinstance(w, dict)}
+    for name, value in overrides.items():
+        if name not in known_workloads:
+            _fail(source, f"timeouts.request_s_overrides references unknown workload {name!r}")
+        _require_number(value, source, f"timeouts.request_s_overrides.{name}", positive=True)
+
     recipe = _require_str(_require(data, "recipe", source, ""), source, "recipe")
     if recipe.startswith("/") or ".." in Path(recipe).parts:
         _fail(source, "recipe must be a relative repo path")
@@ -292,11 +327,28 @@ def resolve_profile_devices(
     return tokens[:device_count]
 
 
+def resolve_server_start_timeout(campaign: Mapping[str, Any]) -> float:
+    return float(campaign["timeouts"]["server_start_s"])
+
+
+def resolve_request_timeout(campaign: Mapping[str, Any], workload_names: list[str] | None = None) -> float:
+    timeouts = campaign["timeouts"]
+    base = float(timeouts["request_s"])
+    overrides = timeouts.get("request_s_overrides") or {}
+    if not workload_names:
+        return base
+    resolved = [float(overrides.get(name, base)) for name in workload_names]
+    return max(resolved) if resolved else base
+
+
 def run_counts(campaign: Mapping[str, Any]) -> dict[str, Any]:
     workloads = campaign["workloads"]
     profiles = list(campaign["profiles"].keys())
     measured_per_profile = sum(int(w["num_prompts"]) for w in workloads)
     warmup_per_profile = sum(int(w["warmup_requests"]) for w in workloads)
+    memory_names = list(campaign["memory_table"])
+    memory_run = campaign["memory_run"]
+    memory_runs = len(profiles) * len(memory_names)
     return {
         "workloads": len(workloads),
         "profiles": len(profiles),
@@ -307,5 +359,13 @@ def run_counts(campaign: Mapping[str, Any]) -> dict[str, Any]:
         "total_requests_including_warmup": (measured_per_profile + warmup_per_profile) * len(profiles),
         "smoke_runs": int(campaign["smoke"]["workloads_per_task"]),
         "sample_workloads": list(campaign["sample_workloads"]),
-        "memory_table": list(campaign["memory_table"]),
+        "memory_table": memory_names,
+        "latency_service_starts": len(profiles),
+        "memory_runs": memory_runs,
+        "memory_service_starts": memory_runs,
+        "total_service_starts": len(profiles) + memory_runs,
+        "total_workload_runs": len(workloads) * len(profiles) + memory_runs,
+        "memory_measured_requests_per_run": int(memory_run["num_prompts"]),
+        "memory_warmup_requests_per_run": int(memory_run["warmup_requests"]),
+        "memory_total_requests": memory_runs * (int(memory_run["num_prompts"]) + int(memory_run["warmup_requests"])),
     }

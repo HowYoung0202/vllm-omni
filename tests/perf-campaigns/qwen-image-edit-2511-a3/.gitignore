@@ -23,4 +23,4 @@ evidence-*.tar.gz.sha256
 !results/*/summaries/
 !results/*/summaries/**/*.json
 !scripts/lib/
-!scripts/lib/*.py
+!scripts/lib/**/*.py

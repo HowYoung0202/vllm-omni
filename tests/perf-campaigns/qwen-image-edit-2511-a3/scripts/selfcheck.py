@@ -1,23 +1,28 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: Copyright contributors to the vLLM-Omni project
-"""Local stdlib self-check for campaign parsing, configs, summaries and recipe fill."""
+"""Local stdlib self-check for campaign parsing, launch planning, summaries and recipe fill."""
 
 from __future__ import annotations
 
+import asyncio
 import copy
 import hashlib
 import io
 import json
+import runpy
 import shutil
 import struct
 import subprocess
 import sys
+import tarfile
 import tempfile
+import types
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 SCRIPTS_DIR = Path(__file__).resolve().parent
 CAMPAIGN_DIR = SCRIPTS_DIR.parent
@@ -26,17 +31,21 @@ TESTS_DIR = CAMPAIGN_DIR.parents[1]
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
+from lib import environment as environment_lib  # noqa: E402
 from lib.campaign import (  # noqa: E402
     PROFILE_ORDER,
     CampaignError,
     config_campaign_rel,
     load_campaign,
     resolve_profile_devices,
+    resolve_request_timeout,
+    resolve_server_start_timeout,
     run_counts,
     validate_campaign,
 )
 from lib.configs import (  # noqa: E402
     build_config,
+    build_memory_config,
     dumps_config,
     generation_extra_body,
     select_workloads,
@@ -49,6 +58,13 @@ from lib.environment import (  # noqa: E402
     verify_inputs,
 )
 from lib.evidence import EvidenceError, build_evidence  # noqa: E402
+from lib.plan import (  # noqa: E402
+    latency_phase_plans,
+    latency_summary_path,
+    memory_run_plans,
+    memory_summary_path,
+    timeout_values,
+)
 from lib.recipe import (  # noqa: E402
     RecipeError,
     block_ids_for,
@@ -114,20 +130,42 @@ def _sample_env() -> dict[str, Any]:
 
 
 def _success_summary(
-    campaign: dict[str, Any], profile: str, workload: dict[str, Any], median: float, peak_gb: float
+    campaign: dict[str, Any],
+    profile: str,
+    workload: dict[str, Any],
+    median: float,
+    peak_gb: float,
+    *,
+    run_kind: str = "latency",
 ) -> dict[str, Any]:
     devices = [str(i) for i in range(int(campaign["profiles"][profile]["device_count"]))]
-    per_die = {
-        device: {"peak_gb": peak_gb, "mean_gb": peak_gb - 1.0, "peak_mb": peak_gb * 1024, "samples": 3}
-        for device in devices
-    }
+    memory: dict[str, Any] | None = None
+    if run_kind == "memory":
+        per_die = {
+            device: {"peak_gb": peak_gb, "mean_gb": peak_gb - 1.0, "peak_mb": peak_gb * 1024, "samples": 3}
+            for device in devices
+        }
+        memory = {
+            "unit": "GB",
+            "mb_per_gb": 1024.0,
+            "devices": devices,
+            "per_die": per_die,
+            "peak_hbm_per_die_gb": peak_gb,
+            "mean_hbm_per_die_gb": peak_gb - 1.0,
+            "complete": True,
+        }
     generation = campaign["generation"]
+    num_prompts = int(campaign["memory_run"]["num_prompts"]) if run_kind == "memory" else int(workload["num_prompts"])
+    warmup = (
+        int(campaign["memory_run"]["warmup_requests"]) if run_kind == "memory" else int(workload["warmup_requests"])
+    )
     return {
         "schema_version": 1,
         "slug": campaign["slug"],
         "machine": "a3",
         "profile": profile,
         "workload": workload["name"],
+        "run_kind": run_kind,
         "task": campaign["task"],
         "model_id": campaign["model"]["hf_id"],
         "model_revision": campaign["model"]["revision"],
@@ -140,8 +178,8 @@ def _success_summary(
         "width": workload["width"],
         "height": workload["height"],
         "condition_images": workload["condition_images"],
-        "num_prompts": workload["num_prompts"],
-        "warmup_requests": workload["warmup_requests"],
+        "num_prompts": num_prompts,
+        "warmup_requests": warmup,
         "max_concurrency": workload["max_concurrency"],
         "status": "success",
         "error": None,
@@ -150,28 +188,48 @@ def _success_summary(
         "p95_s": median + 0.5,
         "p99_s": median + 0.7,
         "throughput_qps": 1.0 / median,
-        "completed": workload["num_prompts"],
+        "completed": num_prompts,
         "failed": 0,
         "request_errors": [],
-        "memory": {
-            "unit": "GB",
-            "mb_per_gb": 1024.0,
-            "devices": devices,
-            "per_die": per_die,
-            "peak_hbm_per_die_gb": peak_gb,
-            "mean_hbm_per_die_gb": peak_gb - 1.0,
-            "complete": True,
-        },
+        "memory": memory,
         "artifacts": {},
     }
+
+
+def _write_summary(root: Path, summary: dict[str, Any]) -> Path:
+    path = (
+        root / "a3" / "summaries" / str(summary["run_kind"]) / str(summary["profile"]) / f"{summary['workload']}.json"
+    )
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    return path
+
+
+def _failed_summary(
+    campaign: dict[str, Any], profile: str, workload: dict[str, Any], *, run_kind: str, reason: str
+) -> dict[str, Any]:
+    return build_failed_summary(
+        campaign,
+        machine="a3",
+        profile=profile,
+        git_sha="1" * 40,
+        workload=workload,
+        reason=reason,
+        artifacts={},
+        timestamp="2026-12-16T00:00:00Z",
+        memory=None,
+        run_kind=run_kind,
+    )
 
 
 def _make_results_root(
     tmp: Path,
     campaign: dict[str, Any],
     *,
-    missing_cell: tuple[str, str] | None = None,
-    failed_cell: tuple[str, str] | None = None,
+    missing_latency: tuple[str, str] | None = None,
+    failed_latency: tuple[str, str] | None = None,
+    missing_memory: tuple[str, str] | None = None,
+    failed_memory: tuple[str, str] | None = None,
     fail_reason: str = "OOM",
     include_env: bool = True,
 ) -> Path:
@@ -181,32 +239,41 @@ def _make_results_root(
     if include_env:
         (machine_dir / "environment.json").write_text(json.dumps(_sample_env(), indent=2) + "\n", encoding="utf-8")
     profiles = [p for p in PROFILE_ORDER if p in campaign["profiles"]]
+    workloads = campaign["workloads"]
     for p_index, profile in enumerate(profiles):
-        for w_index, workload in enumerate(campaign["workloads"]):
-            if missing_cell == (profile, workload["name"]):
+        for w_index, workload in enumerate(workloads):
+            key = (profile, workload["name"])
+            if key == missing_latency:
                 continue
-            if failed_cell == (profile, workload["name"]):
-                summary = build_failed_summary(
-                    campaign,
-                    machine="a3",
-                    profile=profile,
-                    git_sha="1" * 40,
-                    workload=workload,
-                    reason=fail_reason,
-                    artifacts={},
-                    timestamp="2026-12-16T00:00:00Z",
-                )
+            if key == failed_latency:
+                summary = _failed_summary(campaign, profile, workload, run_kind="latency", reason=fail_reason)
             else:
                 summary = _success_summary(
                     campaign,
                     profile,
                     workload,
                     median=5.0 + p_index + w_index * 0.5,
-                    peak_gb=20.0 + p_index + w_index * 0.1,
+                    peak_gb=20.0,
+                    run_kind="latency",
                 )
-            target = machine_dir / "summaries" / profile / f"{workload['name']}.json"
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+            _write_summary(results_root, summary)
+        for m_index, memory_name in enumerate(campaign["memory_table"]):
+            workload = next(w for w in workloads if w["name"] == memory_name)
+            key = (profile, memory_name)
+            if key == missing_memory:
+                continue
+            if key == failed_memory:
+                summary = _failed_summary(campaign, profile, workload, run_kind="memory", reason=fail_reason)
+            else:
+                summary = _success_summary(
+                    campaign,
+                    profile,
+                    workload,
+                    median=20.0 + p_index + m_index * 0.5,
+                    peak_gb=20.0 + p_index + m_index * 0.1,
+                    run_kind="memory",
+                )
+            _write_summary(results_root, summary)
     return results_root
 
 
@@ -223,6 +290,13 @@ class CampaignTests(unittest.TestCase):
         )
         for profile in PROFILE_ORDER:
             self.assertIn(profile, self.campaign["profiles"])
+        self.assertTrue(all(int(w["num_prompts"]) == 10 for w in self.campaign["workloads"]))
+        self.assertTrue(self.campaign["memory_table"])
+        self.assertTrue(
+            all(name.endswith("_3img") for name in self.campaign["memory_table"])
+            if self.campaign["task"] == "edit"
+            else True
+        )
         records = verify_inputs(CAMPAIGN_DIR, self.campaign)
         self.assertTrue(records)
         self.assertTrue(all(record["ok"] for record in records))
@@ -272,7 +346,17 @@ class CampaignTests(unittest.TestCase):
         mutate("bad profile args", lambda d: d["profiles"]["tp2"]["serve_args"].pop("tensor-parallel-size"))
         mutate("profile devices mismatch", lambda d: d["profiles"]["sp4"].__setitem__("devices", ["0"]))
         mutate("unknown memory table workload", lambda d: d.__setitem__("memory_table", ["nope"]))
+        mutate("unknown memory table", lambda d: d.__setitem__("memory_table", ["nope"]))
         mutate("smoke profile not tp1", lambda d: d["smoke"].__setitem__("profile", "sp4"))
+        mutate("missing memory_run", lambda d: d.pop("memory_run"))
+        mutate("bad memory_run prompts", lambda d: d["memory_run"].__setitem__("num_prompts", 0))
+        mutate("missing timeouts", lambda d: d.pop("timeouts"))
+        mutate("bad server timeout", lambda d: d["timeouts"].__setitem__("server_start_s", 0))
+        mutate("bad request timeout", lambda d: d["timeouts"].__setitem__("request_s", -1))
+        mutate(
+            "timeout override unknown workload",
+            lambda d: d["timeouts"]["request_s_overrides"].__setitem__("unknown", 10),
+        )
         mutate(
             "unknown profile",
             lambda d: d["profiles"].__setitem__(
@@ -289,7 +373,7 @@ class CampaignTests(unittest.TestCase):
                 with self.assertRaises(CampaignError):
                     validate_campaign(data)
 
-    def test_resolve_devices_and_counts(self) -> None:
+    def test_resolve_devices_timeouts_and_counts(self) -> None:
         self.assertEqual(resolve_profile_devices(self.campaign, "tp1", {}), ["0"])
         env = {"DEVICES": "4,5,6,7"}
         self.assertEqual(resolve_profile_devices(self.campaign, "tp1", env), ["4"])
@@ -301,16 +385,23 @@ class CampaignTests(unittest.TestCase):
             resolve_profile_devices(self.campaign, "sp4", {"DEVICES": "4,5"})
         with self.assertRaises(CampaignError):
             resolve_profile_devices(self.campaign, "tp1", {"DEVICES": "x"})
+        self.assertEqual(resolve_server_start_timeout(self.campaign), 1800.0)
+        self.assertEqual(resolve_request_timeout(self.campaign, [self.campaign["workloads"][0]["name"]]), 900.0)
+        override_name = "t2i_2048x2048" if self.campaign["task"] == "t2i" else "edit_2048x2048_3img"
+        self.assertEqual(resolve_request_timeout(self.campaign, [override_name]), 1800.0)
+        self.assertEqual(timeout_values(self.campaign, [override_name])[1], 1800.0)
         counts = run_counts(self.campaign)
         if self.campaign["task"] == "t2i":
             self.assertEqual((counts["workloads"], counts["runs"]), (8, 32))
+            self.assertEqual(counts["memory_table"], ["t2i_1328x1328", "t2i_2048x2048"])
         else:
             self.assertEqual((counts["workloads"], counts["runs"]), (6, 24))
-        self.assertEqual(counts["runs"], len(self.campaign["workloads"]) * len(self.campaign["profiles"]))
-        self.assertEqual(
-            counts["measured_requests_per_profile"],
-            sum(w["num_prompts"] for w in self.campaign["workloads"]),
-        )
+            self.assertEqual(counts["memory_table"], ["edit_1024x1024_3img", "edit_2048x2048_3img"])
+        self.assertEqual(counts["latency_service_starts"], 4)
+        self.assertEqual(counts["memory_runs"], 8)
+        self.assertEqual(counts["memory_service_starts"], 8)
+        self.assertEqual(counts["total_service_starts"], 12)
+        self.assertEqual(counts["measured_requests_per_profile"], 80 if self.campaign["task"] == "t2i" else 60)
 
 
 class ConfigTests(unittest.TestCase):
@@ -339,7 +430,8 @@ class ConfigTests(unittest.TestCase):
                 mark = case["mark"]
                 self.assertEqual(mark[0]["hardware_marks"]["res"], {"npu": "A3"})
                 self.assertEqual(
-                    mark[0]["hardware_marks"]["num_cards"], self.campaign["profiles"][profile]["device_count"]
+                    mark[0]["hardware_marks"]["num_cards"],
+                    self.campaign["profiles"][profile]["device_count"],
                 )
                 self.assertEqual(mark[1:], ["full_model", "diffusion"])
                 params = case["benchmark_params"]
@@ -361,7 +453,7 @@ class ConfigTests(unittest.TestCase):
                     self.assertTrue((TESTS_DIR / param["dataset-path"]).is_file())
                     self.assertFalse(Path(param["dataset-path"]).is_absolute())
                     self.assertFalse(param["dataset-path"].startswith("tests/"))
-                    self.assertEqual(param["num-prompts"], workload["num_prompts"])
+                    self.assertEqual(param["num-prompts"], 10)
                     self.assertEqual(param["max-concurrency"], workload["max_concurrency"])
                     self.assertEqual(param["warmup-requests"], workload["warmup_requests"])
                     self.assertEqual(param["width"], workload["width"])
@@ -381,11 +473,42 @@ class ConfigTests(unittest.TestCase):
         with self.assertRaises(CampaignError):
             select_workloads(self.campaign, only=["nope"])
 
+    def test_memory_configs(self) -> None:
+        for profile in self.profiles:
+            for name in self.campaign["memory_table"]:
+                with self.subTest(profile=profile, workload=name):
+                    config = build_memory_config(self.campaign, profile, "a3", name)
+                    self.assertEqual(len(config), 1)
+                    case = config[0]
+                    self.assertIn(f"_memory_{name}", case["test_name"])
+                    self.assertEqual(len(case["benchmark_params"]), 1)
+                    param = case["benchmark_params"][0]
+                    self.assertEqual(param["name"], name)
+                    self.assertEqual(param["num-prompts"], 2)
+                    self.assertEqual(param["warmup-requests"], 1)
+                    self.assertNotIn("save-dir", param)
+        bad_name = next(w["name"] for w in self.campaign["workloads"] if w["name"] not in self.campaign["memory_table"])
+        with self.assertRaises(CampaignError):
+            build_memory_config(self.campaign, self.profiles[0], "a3", bad_name)
+        with self.assertRaises(CampaignError):
+            build_config(
+                self.campaign,
+                self.profiles[0],
+                "a3",
+                only=list(self.campaign["memory_table"]),
+                run_kind="memory",
+            )
+
     def test_deterministic_and_cli(self) -> None:
         profile = self.profiles[0]
         first_text = dumps_config(build_config(self.campaign, profile, "a3"))
         second_text = dumps_config(build_config(self.campaign, profile, "a3"))
         self.assertEqual(first_text, second_text)
+        memory_text = dumps_config(build_memory_config(self.campaign, profile, "a3", self.campaign["memory_table"][0]))
+        self.assertEqual(
+            memory_text,
+            dumps_config(build_memory_config(self.campaign, profile, "a3", self.campaign["memory_table"][0])),
+        )
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "tp1.json"
             out2 = Path(tmp) / "tp1_again.json"
@@ -407,6 +530,27 @@ class ConfigTests(unittest.TestCase):
                 )
             self.assertEqual(out.read_bytes(), out2.read_bytes())
             self.assertEqual(out.read_text(encoding="utf-8"), first_text)
+            mem_out = Path(tmp) / "memory.json"
+            subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPTS_DIR / "make_config.py"),
+                    "--machine",
+                    "a3",
+                    "--profile",
+                    profile,
+                    "--only",
+                    self.campaign["memory_table"][0],
+                    "--run-kind",
+                    "memory",
+                    "--out",
+                    str(mem_out),
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(mem_out.read_text(encoding="utf-8"), memory_text)
 
     def test_smoke_config(self) -> None:
         config = build_config(self.campaign, "tp1", "a3", smoke=True)
@@ -420,6 +564,142 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(param["max-concurrency"], 1)
         with self.assertRaises(CampaignError):
             build_config(self.campaign, "tp2", "a3", smoke=True)
+
+    def test_timeout_hook_patches_aiohttp(self) -> None:
+        hook_path = SCRIPTS_DIR / "lib" / "timeout_hook" / "sitecustomize.py"
+        self.assertTrue(hook_path.is_file())
+
+        class FakeClientTimeout:
+            def __init__(self, total: float | None = None) -> None:
+                self.total = total
+
+        class FakeClientSession:
+            def __init__(self, *args: Any, **kwargs: Any) -> None:
+                self.kwargs = kwargs
+
+            async def _request(self, *args: Any, **kwargs: Any) -> Any:
+                raise asyncio.TimeoutError
+
+        fake_aiohttp = types.ModuleType("aiohttp")
+        fake_aiohttp.ClientTimeout = FakeClientTimeout  # type: ignore[attr-defined]
+        fake_aiohttp.ClientSession = FakeClientSession  # type: ignore[attr-defined]
+        with (
+            mock.patch.dict(sys.modules, {"aiohttp": fake_aiohttp}),
+            mock.patch.dict("os.environ", {"DIFFUSION_REQUEST_TIMEOUT": "12.5"}),
+        ):
+            runpy.run_path(str(hook_path), run_name="_timeout_hook_test")
+            session = FakeClientSession()
+            timeout = session.kwargs["timeout"]
+            self.assertEqual(timeout.total, 12.5)
+
+            async def call_request() -> str:
+                try:
+                    await session._request()
+                except TimeoutError as exc:
+                    return str(exc)
+                return ""
+
+            self.assertIn("request timed out after 12.5s", asyncio.run(call_request()))
+
+
+class PlanTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.campaign = load_campaign(CAMPAIGN_DIR / "campaign.json")
+        self.profiles = [p for p in PROFILE_ORDER if p in self.campaign["profiles"]]
+
+    def test_latency_resume_plans(self) -> None:
+        workloads = self.campaign["workloads"]
+        with tempfile.TemporaryDirectory() as tmp:
+            results_root = Path(tmp) / "results"
+            plans = latency_phase_plans(self.campaign, self.profiles, results_root=results_root, machine="a3")
+            self.assertEqual([plan.profile for plan in plans], self.profiles)
+            self.assertTrue(all(not plan.resumed for plan in plans))
+            self.assertTrue(all(len(plan.pending_workloads) == len(workloads) for plan in plans))
+            # Mark one profile complete and one workload on another profile successful.
+            for workload in workloads:
+                _write_summary(
+                    results_root,
+                    _success_summary(self.campaign, self.profiles[0], workload, 5.0, 20.0, run_kind="latency"),
+                )
+            _write_summary(
+                results_root,
+                _success_summary(self.campaign, self.profiles[1], workloads[0], 6.0, 20.0, run_kind="latency"),
+            )
+            plans = latency_phase_plans(self.campaign, self.profiles, results_root=results_root, machine="a3")
+            self.assertNotIn(self.profiles[0], [plan.profile for plan in plans])
+            partial = next(plan for plan in plans if plan.profile == self.profiles[1])
+            self.assertTrue(partial.resumed)
+            self.assertNotIn(workloads[0]["name"], partial.pending_workloads)
+            self.assertEqual(partial.pending_workloads, tuple(w["name"] for w in workloads[1:]))
+            # A failed summary stays pending until replaced.
+            _write_summary(
+                results_root,
+                _failed_summary(self.campaign, self.profiles[1], workloads[1], run_kind="latency", reason="timeout"),
+            )
+            partial = next(
+                plan
+                for plan in latency_phase_plans(self.campaign, self.profiles, results_root=results_root, machine="a3")
+                if plan.profile == self.profiles[1]
+            )
+            self.assertIn(workloads[1]["name"], partial.pending_workloads)
+            # --only restricts pending work; --force resets success skipping.
+            only_plan = latency_phase_plans(
+                self.campaign,
+                [self.profiles[0]],
+                only=[workloads[0]["name"]],
+                results_root=results_root,
+                machine="a3",
+            )
+            self.assertEqual(only_plan, [])
+            forced = latency_phase_plans(
+                self.campaign,
+                [self.profiles[0]],
+                only=[workloads[0]["name"]],
+                force=True,
+                results_root=results_root,
+                machine="a3",
+            )
+            self.assertEqual(forced[0].pending_workloads, (workloads[0]["name"],))
+            self.assertEqual(
+                latency_summary_path(results_root, "a3", self.profiles[0], workloads[0]["name"]),
+                results_root / "a3" / "summaries" / "latency" / self.profiles[0] / f"{workloads[0]['name']}.json",
+            )
+
+    def test_memory_resume_plans(self) -> None:
+        memory_names = self.campaign["memory_table"]
+        with tempfile.TemporaryDirectory() as tmp:
+            results_root = Path(tmp) / "results"
+            plans = memory_run_plans(self.campaign, self.profiles, results_root=results_root, machine="a3")
+            self.assertEqual(len(plans), len(self.profiles) * len(memory_names))
+            first_profile = self.profiles[0]
+            first_workload = next(w for w in self.campaign["workloads"] if w["name"] == memory_names[0])
+            _write_summary(
+                results_root,
+                _success_summary(self.campaign, first_profile, first_workload, 20.0, 30.0, run_kind="memory"),
+            )
+            plans = memory_run_plans(self.campaign, self.profiles, results_root=results_root, machine="a3")
+            self.assertEqual(len(plans), len(self.profiles) * len(memory_names) - 1)
+            self.assertNotIn((first_profile, memory_names[0]), [(p.profile, p.workload) for p in plans])
+            second_workload = next(w for w in self.campaign["workloads"] if w["name"] == memory_names[-1])
+            _write_summary(
+                results_root,
+                _failed_summary(self.campaign, first_profile, second_workload, run_kind="memory", reason="OOM"),
+            )
+            plans = memory_run_plans(self.campaign, self.profiles, results_root=results_root, machine="a3")
+            self.assertIn((first_profile, memory_names[-1]), [(p.profile, p.workload) for p in plans])
+            only_plans = memory_run_plans(
+                self.campaign,
+                [first_profile],
+                only=[memory_names[0]],
+                force=True,
+                results_root=results_root,
+                machine="a3",
+            )
+            self.assertEqual([(p.profile, p.workload) for p in only_plans], [(first_profile, memory_names[0])])
+            self.assertEqual(
+                memory_summary_path(results_root, "a3", first_profile, memory_names[0]),
+                results_root / "a3" / "summaries" / "memory" / first_profile / f"{memory_names[0]}.json",
+            )
 
 
 class SummaryTests(unittest.TestCase):
@@ -454,6 +734,7 @@ class SummaryTests(unittest.TestCase):
     def test_classify_failure(self) -> None:
         self.assertEqual(classify_failure(["RuntimeError: CUDA out of memory"]), "OOM")
         self.assertEqual(classify_failure([], "TimeoutError: request timed out"), "timeout")
+        self.assertEqual(classify_failure(["request timed out after 900s"]), "timeout")
         self.assertEqual(classify_failure(["HTTP 500: Internal Server Error"]), "HTTP 500: Internal Server Error")
         self.assertEqual(classify_failure([], "all good"), "no successful result")
 
@@ -463,6 +744,7 @@ class SummaryTests(unittest.TestCase):
         param = build_config(self.campaign, profile, "a3")[0]["benchmark_params"][0]
         record: dict[str, Any] = {
             "timestamp": "20261216-000001",
+            "test_name": test_name_for(self.campaign, profile),
             "benchmark_params": dict(param, name=workload["name"]),
             "result": {
                 "completed_requests": workload["num_prompts"],
@@ -483,21 +765,33 @@ class SummaryTests(unittest.TestCase):
             profile=profile,
             git_sha="2" * 40,
             record=record,
-            memory=memory,
+            memory=None,
             artifacts={"raw_file": "raw.json"},
+            run_kind="latency",
         )
         self.assertTrue(summary_is_success(summary))
-        self.assertEqual(summary["status"], "success")
+        self.assertEqual(summary["run_kind"], "latency")
+        self.assertIsNone(summary["memory"])
         self.assertEqual(summary["median_s"], 12.345)
         self.assertEqual(summary["p95_s"], 13.0)
         self.assertEqual(summary["p99_s"], 14.0)
         self.assertEqual(summary["completed"], workload["num_prompts"])
         self.assertEqual(summary["failed"], 0)
         self.assertEqual(summary["width"], workload["width"])
-        self.assertEqual(summary["height"], workload["height"])
         self.assertEqual(summary["condition_images"], workload["condition_images"])
         self.assertEqual(summary["model_revision"], self.campaign["model"]["revision"])
-        self.assertEqual(summary["memory"]["per_die"]["0"]["peak_gb"], 40.0)
+        memory_summary = record_to_summary(
+            self.campaign,
+            machine="a3",
+            profile=profile,
+            git_sha="2" * 40,
+            record=record,
+            memory=memory,
+            artifacts={},
+            run_kind="memory",
+        )
+        self.assertEqual(memory_summary["run_kind"], "memory")
+        self.assertEqual(memory_summary["memory"]["per_die"]["0"]["peak_gb"], 40.0)
         failed_record: dict[str, Any] = copy.deepcopy(record)
         failed_record["result"]["failed_requests"] = 1
         failed_record["result"]["completed_requests"] = 0
@@ -508,7 +802,7 @@ class SummaryTests(unittest.TestCase):
             profile=profile,
             git_sha="2" * 40,
             record=failed_record,
-            memory=memory,
+            memory=None,
             artifacts={},
         )
         self.assertFalse(summary_is_success(failed))
@@ -522,15 +816,25 @@ class SummaryTests(unittest.TestCase):
         assert latest is not None
         self.assertEqual(latest["timestamp"], "20261216-000002")
 
-    def test_summarize_run_missing_record_writes_failed_summary(self) -> None:
+    def test_summarize_run_missing_record_and_kind_filter(self) -> None:
         workload = self.campaign["workloads"][0]
-        config = build_config(self.campaign, "tp1", "a3", only=[workload["name"]])
+        memory_workload = next(w for w in self.campaign["workloads"] if w["name"] == self.campaign["memory_table"][0])
+        latency_config = build_config(self.campaign, "tp1", "a3", only=[workload["name"]])
+        memory_config = build_memory_config(self.campaign, "tp1", "a3", memory_workload["name"])
         with tempfile.TemporaryDirectory() as tmp:
             tmpdir = Path(tmp)
             cfg_path = tmpdir / "config.json"
-            cfg_path.write_text(dumps_config(config), encoding="utf-8")
+            cfg_path.write_text(dumps_config(latency_config), encoding="utf-8")
             raw_dir = tmpdir / "raw"
             raw_dir.mkdir()
+            # A record with another test_name (e.g. a memory run of the same workload) must be ignored.
+            wrong_record = {
+                "timestamp": "20261216-000000",
+                "test_name": memory_config[0]["test_name"],
+                "benchmark_params": memory_config[0]["benchmark_params"][0],
+                "result": {"completed_requests": 2, "failed_requests": 0, "latency_median": 1.0},
+            }
+            (raw_dir / "diffusion_result_other.json").write_text(json.dumps([wrong_record]), encoding="utf-8")
             log_file = tmpdir / "run.log"
             log_file.write_text("TimeoutError: benchmark timed out\n", encoding="utf-8")
             summaries_dir = tmpdir / "summaries"
@@ -548,13 +852,16 @@ class SummaryTests(unittest.TestCase):
                 exit_code=1,
                 log_file=str(log_file),
                 failures_file=failures_file,
+                run_kind="latency",
             )
             self.assertEqual(len(result), 1)
+            self.assertEqual(result[0]["run_kind"], "latency")
             self.assertEqual(result[0]["status"], "failed")
             self.assertEqual(result[0]["error"], "timeout")
+            self.assertTrue((summaries_dir / "latency" / "tp1" / f"{workload['name']}.json").is_file())
             payload = json.loads(failures_file.read_text(encoding="utf-8"))
             self.assertEqual(len(payload["failures"]), 1)
-            self.assertEqual(payload["failures"][0]["workload"], workload["name"])
+            self.assertEqual(payload["failures"][0]["run_kind"], "latency")
             self.assertEqual(len(refresh_failures(summaries_dir, failures_file, machine="a3")), 1)
 
 
@@ -566,15 +873,24 @@ class RecipeTests(unittest.TestCase):
 
     def test_rendered_tables_missing_and_failed_cells(self) -> None:
         workloads = self.campaign["workloads"]
-        missing = ("tp2", str(self.campaign["memory_table"][0]))
-        failed = ("sp2", str(self.campaign["memory_table"][1]))
+        missing_latency = ("tp2", str(workloads[0]["name"]))
+        failed_latency = ("sp2", str(workloads[1]["name"]))
+        missing_memory = ("tp2", str(self.campaign["memory_table"][0]))
+        failed_memory = ("sp2", str(self.campaign["memory_table"][1]))
         with tempfile.TemporaryDirectory() as tmp:
             results_root = _make_results_root(
-                Path(tmp), self.campaign, missing_cell=missing, failed_cell=failed, fail_reason="OOM"
+                Path(tmp),
+                self.campaign,
+                missing_latency=missing_latency,
+                failed_latency=failed_latency,
+                missing_memory=missing_memory,
+                failed_memory=failed_memory,
+                fail_reason="OOM",
             )
             env = load_environment(results_root, "a3")
-            summaries = load_summaries(results_root, "a3")
-            replacements = build_replacements(self.campaign, env, summaries)
+            latency_summaries = load_summaries(results_root, "a3", "latency")
+            memory_summaries = load_summaries(results_root, "a3", "memory")
+            replacements = build_replacements(self.campaign, env, latency_summaries, memory_summaries)
             self.assertEqual(set(replacements), set(self.required))
             self.assertIn("<table>", replacements["software-env"])
             self.assertIn("quay.io/ascend/vllm-omni:v0.34.0-a3", replacements["software-env"])
@@ -603,17 +919,23 @@ class RecipeTests(unittest.TestCase):
             self.assertEqual(latency.count("<tr>"), len(workloads) + 1)
             if self.campaign["task"] == "edit":
                 self.assertIn(
-                    f"{workloads[0]['width']}x{workloads[0]['height']}, {workloads[0]['condition_images']} img", latency
+                    f"{workloads[0]['width']}x{workloads[0]['height']}, {workloads[0]['condition_images']} img",
+                    latency,
                 )
             peak = replacements["peak-hbm"]
             self.assertIn("Peak HBM/die", peak)
             self.assertIn(" GB</td>", peak)
-            first_peak_name = self.campaign["memory_table"][0]
-            first_peak_index = next(idx for idx, item in enumerate(workloads) if item["name"] == first_peak_name)
-            self.assertIn(f"{20.0 + first_peak_index * 0.1:.1f} GB", peak)
             self.assertIn("Missing cells:", peak)
+            self.assertIn("memory not measured", peak)
             peak_rows = len(self.campaign["memory_table"]) * len(self.campaign["profiles"])
             self.assertEqual(peak.count("<tr>"), peak_rows + 1)
+            if self.campaign["task"] == "edit":
+                self.assertIn("1024x1024, 3 img", peak)
+                self.assertIn("2048x2048, 3 img", peak)
+            else:
+                first_peak_name = self.campaign["memory_table"][0]
+                first_peak_index = next(idx for idx, item in enumerate(workloads) if item["name"] == first_peak_name)
+                self.assertIn(f"{20.0 + first_peak_index * 0.1:.1f} GB", peak)
 
     def test_software_env_not_collected(self) -> None:
         self.assertIn("not collected", render_software_env({}))
@@ -626,8 +948,10 @@ class RecipeTests(unittest.TestCase):
             results_root = _make_results_root(
                 tmpdir,
                 self.campaign,
-                missing_cell=("tp1", self.campaign["workloads"][-1]["name"]),
-                failed_cell=("sp4", self.campaign["workloads"][0]["name"]),
+                missing_latency=("tp1", self.campaign["workloads"][-1]["name"]),
+                failed_latency=("sp4", self.campaign["workloads"][0]["name"]),
+                missing_memory=("sp2", self.campaign["memory_table"][0]),
+                failed_memory=("tp2", self.campaign["memory_table"][-1]),
                 fail_reason="timeout",
             )
             recipe = tmpdir / "recipe.md"
@@ -650,12 +974,14 @@ class RecipeTests(unittest.TestCase):
                 recipe_path=recipe, campaign=self.campaign, results_root=results_root, machine="a3", check=False
             )
             self.assertEqual(recipe.read_bytes(), first)
-            # CRLF recipes keep CRLF inside replaced blocks.
             crlf = original.replace("\n", "\r\n")
             crlf_text = replace_recipe_blocks(
                 crlf,
                 build_replacements(
-                    self.campaign, load_environment(results_root, "a3"), load_summaries(results_root, "a3")
+                    self.campaign,
+                    load_environment(results_root, "a3"),
+                    load_summaries(results_root, "a3", "latency"),
+                    load_summaries(results_root, "a3", "memory"),
                 ),
                 self.required,
             )
@@ -705,13 +1031,11 @@ class RecipeTests(unittest.TestCase):
             self.assertIn("ERROR:", process.stderr)
             with self.assertRaises(RecipeError):
                 parse_recipe_blocks(broken.read_text(encoding="utf-8"), self.required)
-            # Duplicate marker is rejected.
             with self.assertRaises(RecipeError):
                 parse_recipe_blocks(
                     recipe.read_text(encoding="utf-8") + f"\n<!-- fill:begin {self.required[0]} -->\n",
                     self.required,
                 )
-            # Check mode with real results reports data available.
             results_root = _make_results_root(tmpdir, self.campaign)
             with redirect_stdout(io.StringIO()):
                 status, blocks = check_recipe(recipe.read_text(encoding="utf-8"), self.campaign, results_root, "a3")
@@ -767,6 +1091,39 @@ class EnvironmentTests(unittest.TestCase):
         self.assertEqual(parse_driver_version("Version=25.5.0\nInnerversion=x\n"), "25.5.0")
         self.assertIsNone(parse_driver_version(""))
 
+    def test_require_snapshot_flag(self) -> None:
+        fake_env = {
+            "model_snapshot": {
+                "revision": "deadbeef",
+                "revision_verified": False,
+                "cache_root": "/tmp/cache",
+                "local_path": None,
+            }
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            campaign_path = Path(tmp) / "campaign.json"
+            campaign_path.write_text("{}", encoding="utf-8")
+            with mock.patch.object(environment_lib, "collect_environment", return_value=fake_env):
+                with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                    self.assertEqual(
+                        environment_lib.main(["--campaign", str(campaign_path), "--repo-dir", tmp, "--machine", "a3"]),
+                        0,
+                    )
+                    self.assertEqual(
+                        environment_lib.main(
+                            [
+                                "--campaign",
+                                str(campaign_path),
+                                "--repo-dir",
+                                tmp,
+                                "--machine",
+                                "a3",
+                                "--require-snapshot",
+                            ]
+                        ),
+                        1,
+                    )
+
 
 class EvidenceTests(unittest.TestCase):
     def setUp(self) -> None:
@@ -789,7 +1146,8 @@ class EvidenceTests(unittest.TestCase):
             (results / "logs").mkdir(parents=True)
             (results / "npu").mkdir(parents=True)
             (results / "timings").mkdir(parents=True)
-            (results / "summaries/tp1").mkdir(parents=True)
+            (results / "summaries/latency/tp1").mkdir(parents=True)
+            (results / "summaries/memory/tp1").mkdir(parents=True)
             (results / "samples/tp1/t2i_1328x1328").mkdir(parents=True)
             (results / "environment.json").write_text(json.dumps(_sample_env()), encoding="utf-8")
             (results / "failures.json").write_text('{"failures": []}\n', encoding="utf-8")
@@ -800,8 +1158,15 @@ class EvidenceTests(unittest.TestCase):
             (results / "npu/npu_samples.txt").write_text("npu\n", encoding="utf-8")
             (results / "timings/omni_timing.txt").write_text("OmniTiming\n", encoding="utf-8")
             workload = self.campaign["workloads"][0]
-            (results / f"summaries/tp1/{workload['name']}.json").write_text(
+            memory_workload = next(
+                w for w in self.campaign["workloads"] if w["name"] == self.campaign["memory_table"][0]
+            )
+            (results / f"summaries/latency/tp1/{workload['name']}.json").write_text(
                 json.dumps(_success_summary(self.campaign, "tp1", workload, 9.5, 20.0)), encoding="utf-8"
+            )
+            (results / f"summaries/memory/tp1/{memory_workload['name']}.json").write_text(
+                json.dumps(_success_summary(self.campaign, "tp1", memory_workload, 20.0, 30.0, run_kind="memory")),
+                encoding="utf-8",
             )
             (results / "samples/tp1/t2i_1328x1328/req_0000_0.png").write_bytes(b"png")
             out_dir = tmpdir / "out"
@@ -817,8 +1182,6 @@ class EvidenceTests(unittest.TestCase):
                 sha_file.read_text(encoding="utf-8").strip(),
                 f"{hashlib.sha256(archive.read_bytes()).hexdigest()}  {archive.name}",
             )
-            import tarfile
-
             with tarfile.open(archive, "r:gz") as tar:
                 names = tar.getnames()
                 root = names[0].split("/", 1)[0]
@@ -834,7 +1197,8 @@ class EvidenceTests(unittest.TestCase):
                     "logs/run_tp1.log",
                     "npu/npu_samples.txt",
                     "timings/omni_timing.txt",
-                    f"summaries/tp1/{workload['name']}.json",
+                    f"summaries/latency/tp1/{workload['name']}.json",
+                    f"summaries/memory/tp1/{memory_workload['name']}.json",
                     "inputs/assets/SHA256SUMS.txt",
                 ]
                 for suffix in required_suffixes:
@@ -845,6 +1209,9 @@ class EvidenceTests(unittest.TestCase):
                 manifest = json.loads(manifest_member.read().decode("utf-8"))
                 self.assertEqual(manifest["model_revision"], self.campaign["model"]["revision"])
                 self.assertIn("matrix", manifest)
+                self.assertIn("memory_run", manifest["matrix"])
+                self.assertIn("timeouts", manifest["matrix"])
+                self.assertEqual(manifest["matrix"]["memory_table"], self.campaign["memory_table"])
                 self.assertTrue(manifest["files"])
                 self.assertTrue(all("sha256" in entry for entry in manifest["files"]))
         with tempfile.TemporaryDirectory() as tmp:

@@ -198,6 +198,7 @@ def record_to_summary(
     memory: Mapping[str, Any] | None,
     artifacts: Mapping[str, Any],
     fallback_log: str = "",
+    run_kind: str = "latency",
 ) -> dict[str, Any]:
     params = record.get("benchmark_params")
     params = params if isinstance(params, Mapping) else {}
@@ -235,6 +236,7 @@ def record_to_summary(
         "machine": machine,
         "profile": profile,
         "workload": name,
+        "run_kind": run_kind,
         "task": campaign["task"],
         "model_id": campaign["model"]["hf_id"],
         "model_revision": campaign["model"]["revision"],
@@ -276,6 +278,7 @@ def build_failed_summary(
     artifacts: Mapping[str, Any],
     timestamp: str,
     memory: Mapping[str, Any] | None = None,
+    run_kind: str = "latency",
 ) -> dict[str, Any]:
     generation = campaign["generation"]
     return {
@@ -284,6 +287,7 @@ def build_failed_summary(
         "machine": machine,
         "profile": profile,
         "workload": workload["name"],
+        "run_kind": run_kind,
         "task": campaign["task"],
         "model_id": campaign["model"]["hf_id"],
         "model_revision": campaign["model"]["revision"],
@@ -333,6 +337,7 @@ def refresh_failures(
                 continue
             failures.append(
                 {
+                    "run_kind": summary.get("run_kind") or "latency",
                     "profile": summary.get("profile"),
                     "workload": summary.get("workload"),
                     "reason": summary.get("error") or "failed",
@@ -340,7 +345,13 @@ def refresh_failures(
                     "summary_file": str(path),
                 }
             )
-    failures.sort(key=lambda item: (str(item.get("profile") or ""), str(item.get("workload") or "")))
+    failures.sort(
+        key=lambda item: (
+            str(item.get("run_kind") or ""),
+            str(item.get("profile") or ""),
+            str(item.get("workload") or ""),
+        )
+    )
     payload = {
         "schema_version": 1,
         "machine": machine,
@@ -380,15 +391,21 @@ def summarize_run(
     log_file: str | None = None,
     timing_file: str | None = None,
     failures_file: str | Path | None = None,
+    run_kind: str = "latency",
 ) -> list[dict[str, Any]]:
     config_data = json.loads(Path(config_path).read_text(encoding="utf-8"))
     selected_params: list[dict[str, Any]] = []
+    case_names: set[str] = set()
     for case in config_data:
+        if isinstance(case, dict) and case.get("test_name"):
+            case_names.add(str(case["test_name"]))
         for param in case.get("benchmark_params", []):
             if isinstance(param, dict):
                 selected_params.append(param)
     wmap = workload_map(campaign)
     raw_records = load_raw_records(raw_dir)
+    if case_names:
+        raw_records = [record for record in raw_records if str(record.get("test_name", "")) in case_names]
     log_text = _read_text_or_empty(log_file)
     sample_text = _read_text_or_empty(npu_samples)
     if parse_npu_hbm_used_mb(sample_text):
@@ -399,7 +416,7 @@ def summarize_run(
             sample_text,
             _read_text_or_empty(npu_after),
         ]
-    memory = summarize_memory(sample_texts, devices)
+    memory = summarize_memory(sample_texts, devices) if run_kind == "memory" else None
     summaries: list[dict[str, Any]] = []
     for param in selected_params:
         name = str(param["name"])
@@ -423,6 +440,7 @@ def summarize_run(
                 memory=memory,
                 artifacts=artifacts,
                 fallback_log=log_text,
+                run_kind=run_kind,
             )
             if summary["status"] != "success" and not summary.get("error"):
                 summary["error"] = classify_failure([], log_text)
@@ -452,8 +470,9 @@ def summarize_run(
                 artifacts=artifacts,
                 timestamp=run_timestamp,
                 memory=memory,
+                run_kind=run_kind,
             )
-        target = Path(summaries_dir) / profile / f"{name}.json"
+        target = Path(summaries_dir) / run_kind / profile / f"{name}.json"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         summaries.append(summary)
@@ -482,6 +501,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--run-timestamp", default="")
     parser.add_argument("--exit-code", type=int, default=0)
     parser.add_argument("--failures-file")
+    parser.add_argument("--run-kind", choices=["latency", "memory", "smoke"], default="latency")
     args = parser.parse_args(argv)
 
     if args.is_success:
@@ -520,6 +540,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             log_file=args.log_file,
             timing_file=args.timing_file,
             failures_file=args.failures_file,
+            run_kind=args.run_kind,
         )
     except (CampaignError, OSError, json.JSONDecodeError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)

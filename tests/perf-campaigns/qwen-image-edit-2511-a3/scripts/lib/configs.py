@@ -16,15 +16,30 @@ from .campaign import (
     workload_map,
 )
 
+RUN_KINDS = ("latency", "memory")
+
 
 def runner_task(campaign: Mapping[str, Any]) -> str:
     return "t2i" if campaign["task"] == "t2i" else "i2i"
 
 
-def test_name_for(campaign: Mapping[str, Any], profile: str, *, smoke: bool = False) -> str:
+def test_name_for(
+    campaign: Mapping[str, Any],
+    profile: str,
+    *,
+    smoke: bool = False,
+    run_kind: str = "latency",
+    workload_name: str | None = None,
+) -> str:
     slug = campaign["slug"].replace("-", "_")
-    suffix = "_smoke" if smoke else ""
-    return f"test_{slug}_{profile}_{campaign['task']}{suffix}"
+    base = f"test_{slug}_{profile}_{campaign['task']}"
+    if smoke:
+        return f"{base}_smoke"
+    if run_kind == "memory":
+        if not workload_name:
+            raise CampaignError("memory config test_name requires a workload name")
+        return f"{base}_memory_{workload_name}"
+    return base
 
 
 def generation_extra_body(campaign: Mapping[str, Any]) -> dict[str, Any]:
@@ -68,6 +83,7 @@ def build_workload_param(
     machine: str,
     *,
     smoke: bool = False,
+    run_kind: str = "latency",
 ) -> dict[str, Any]:
     generation = campaign["generation"]
     prompt_rel = f"{config_campaign_rel(campaign)}/{campaign['prompts_dir']}/{workload['dataset']}"
@@ -76,6 +92,9 @@ def build_workload_param(
     if smoke:
         num_prompts = int(campaign["smoke"]["num_prompts"])
         warmup_requests = int(campaign["smoke"]["warmup_requests"])
+    elif run_kind == "memory":
+        num_prompts = int(campaign["memory_run"]["num_prompts"])
+        warmup_requests = int(campaign["memory_run"]["warmup_requests"])
     param: dict[str, Any] = {
         "name": workload["name"],
         "dataset": "custom",
@@ -90,7 +109,7 @@ def build_workload_param(
         "seed": int(generation["seed"]),
         "extra-body": generation_extra_body(campaign),
     }
-    if workload["name"] in campaign["sample_workloads"]:
+    if run_kind == "latency" and workload["name"] in campaign["sample_workloads"]:
         sample_root = "smoke/samples" if smoke else "samples"
         param["save-dir"] = (
             f"{config_campaign_rel(campaign)}/{campaign['results_dir']}/{machine}/{sample_root}/"
@@ -106,9 +125,14 @@ def build_case(
     workloads: list[dict[str, Any]],
     *,
     smoke: bool = False,
+    run_kind: str = "latency",
 ) -> dict[str, Any]:
     if profile not in campaign["profiles"]:
         raise CampaignError(f"unknown profile {profile!r}; available: {list(campaign['profiles'])}")
+    if run_kind not in RUN_KINDS:
+        raise CampaignError(f"unknown run kind {run_kind!r}; expected one of {RUN_KINDS}")
+    if run_kind == "memory" and (smoke or len(workloads) != 1):
+        raise CampaignError("memory configs contain exactly one workload and cannot be smoke configs")
     profile_cfg = campaign["profiles"][profile]
     device_count = int(profile_cfg["device_count"])
     serve_args: dict[str, Any] = dict(profile_cfg["serve_args"])
@@ -123,8 +147,22 @@ def build_case(
     description = f"{model_name} {profile.upper()} ({task_label}, {steps} steps): {len(workloads)} workload(s)"
     if smoke:
         description = f"{model_name} TP1 smoke run: {len(workloads)} workload(s), 1 warmup + 1 request"
+    elif run_kind == "memory":
+        workload = workloads[0]
+        description = (
+            f"{model_name} {profile.upper()} ({task_label}, {steps} steps): memory run for "
+            f"{workload['name']} ({campaign['memory_run']['num_prompts']} requests + "
+            f"{campaign['memory_run']['warmup_requests']} warmup)"
+        )
+    workload_name = workloads[0]["name"] if run_kind == "memory" and workloads else None
     case: dict[str, Any] = {
-        "test_name": test_name_for(campaign, profile, smoke=smoke),
+        "test_name": test_name_for(
+            campaign,
+            profile,
+            smoke=smoke,
+            run_kind=run_kind,
+            workload_name=workload_name,
+        ),
         "description": description,
         "server_type": "vllm-omni",
         "server_params": {
@@ -133,7 +171,15 @@ def build_case(
         },
         "benchmark_endpoint": campaign["endpoint"],
         "benchmark_params": [
-            build_workload_param(campaign, workload, profile, machine, smoke=smoke) for workload in workloads
+            build_workload_param(
+                campaign,
+                workload,
+                profile,
+                machine,
+                smoke=smoke,
+                run_kind=run_kind,
+            )
+            for workload in workloads
         ],
         "mark": [
             {"hardware_marks": {"res": {"npu": "A3"}, "num_cards": device_count}},
@@ -151,13 +197,32 @@ def build_config(
     *,
     only: list[str] | None = None,
     smoke: bool = False,
+    run_kind: str = "latency",
 ) -> list[dict[str, Any]]:
     if smoke:
         smoke_profile = str(campaign["smoke"]["profile"])
         if profile != smoke_profile:
             raise CampaignError(f"--smoke only supports profile {smoke_profile!r}, got {profile!r}")
+        if run_kind != "latency":
+            raise CampaignError("--smoke always uses the latency run kind")
+    if run_kind not in RUN_KINDS:
+        raise CampaignError(f"unknown run kind {run_kind!r}; expected one of {RUN_KINDS}")
     workloads = select_workloads(campaign, only=only, smoke=smoke)
-    return [build_case(campaign, profile, machine, workloads, smoke=smoke)]
+    if run_kind == "memory":
+        if not only or len(only) != 1 or len(workloads) != 1:
+            raise CampaignError("--run-kind memory requires exactly one --only workload")
+        if workloads[0]["name"] not in campaign["memory_table"]:
+            raise CampaignError(f"workload {workloads[0]['name']!r} is not listed in campaign memory_table")
+    return [build_case(campaign, profile, machine, workloads, smoke=smoke, run_kind=run_kind)]
+
+
+def build_memory_config(
+    campaign: Mapping[str, Any],
+    profile: str,
+    machine: str,
+    workload_name: str,
+) -> list[dict[str, Any]]:
+    return build_config(campaign, profile, machine, only=[workload_name], run_kind="memory")
 
 
 def dumps_config(config: list[dict[str, Any]]) -> str:

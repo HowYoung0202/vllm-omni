@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: Copyright contributors to the vLLM-Omni project
-# Container side: run the armed campaign workloads one workload run at a time.
+# Container side: run latency phases (one server per profile, all workloads in
+# one pytest invocation) and isolated memory runs (one fresh server per
+# memory_table workload x profile).
 #
-#   bash run_campaign.sh                         # all profiles, all workloads
+#   bash run_campaign.sh                         # latency + memory, all profiles
 #   bash run_campaign.sh --profile tp1           # one profile
 #   bash run_campaign.sh --profile sp2 --only t2i_2048x2048
 #   bash run_campaign.sh --smoke                 # TP1, 1 workload, 1 warmup + 1 request
-#   bash run_campaign.sh --profile tp1 --force   # rerun already successful workloads
+#   bash run_campaign.sh --skip-memory           # latency only
+#   bash run_campaign.sh --profile tp1 --force   # rerun already successful work
 #
 # Env knobs: MACHINE (default a3), DEVICES (e.g. 4,5,6,7), DEVICES_<PROFILE>,
 # PYTHON_BIN (default python), RUN_TAG (artifact filename suffix).
@@ -21,7 +24,8 @@ PYTHON_BIN="${PYTHON_BIN:-python}"
 MACHINE="${MACHINE:-a3}"
 CAMPAIGN_REL="tests/perf-campaigns/$(basename "${CAMPAIGN_DIR}")"
 ABS_CAMPAIGN="${REPO_DIR}/${CAMPAIGN_REL}"
-ABS_RESULTS="${ABS_CAMPAIGN}/results/${MACHINE}"
+CAMPAIGN_RESULTS_ROOT="${ABS_CAMPAIGN}/results"
+ABS_RESULTS="${CAMPAIGN_RESULTS_ROOT}/${MACHINE}"
 CFG_DIR="${ABS_RESULTS}/configs"
 RUN_CFG_DIR="${CFG_DIR}/runs"
 RAW_DIR="${ABS_RESULTS}/raw"
@@ -31,6 +35,7 @@ TIMING_DIR="${ABS_RESULTS}/timings"
 SUMMARIES_DIR="${ABS_RESULTS}/summaries"
 SMOKE_DIR="${ABS_RESULTS}/smoke"
 FAILURES_FILE="${ABS_RESULTS}/failures.json"
+TIMEOUT_HOOK_DIR="${SCRIPT_DIR}/lib/timeout_hook"
 
 usage() {
   cat <<'EOF'
@@ -38,7 +43,8 @@ Usage: bash run_campaign.sh [options]
   --profile tp1|tp2|sp2|sp4[,..]   select profile(s); default all configured profiles
   --only <workload>[,<workload>]   select workload(s) by campaign.json name; repeatable
   --smoke                          run only TP1, 1 workload, 1 warmup + 1 request
-  --force                          rerun workloads that already have a successful summary
+  --skip-memory                    skip the isolated memory runs
+  --force                          rerun workloads that already have successful summaries
   -h, --help                       show this help
 EOF
 }
@@ -46,6 +52,7 @@ EOF
 PROFILE_ARG=""
 ONLY_ARG=""
 FORCE=0
+SKIP_MEMORY=0
 SMOKE=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -68,12 +75,16 @@ while [[ $# -gt 0 ]]; do
       if [[ -n "${ONLY_ARG}" ]]; then ONLY_ARG="${ONLY_ARG},${value}"; else ONLY_ARG="${value}"; fi
       shift
       ;;
-    --force)
-      FORCE=1
-      shift
-      ;;
     --smoke)
       SMOKE=1
+      shift
+      ;;
+    --skip-memory)
+      SKIP_MEMORY=1
+      shift
+      ;;
+    --force)
+      FORCE=1
       shift
       ;;
     -h|--help)
@@ -123,20 +134,6 @@ print(",".join(resolve_profile_devices(campaign, sys.argv[2], os.environ)))
 ' "${CAMPAIGN_JSON}" "${profile}"
 }
 
-resolve_workloads() {
-  local only_csv="$1"
-  "${PYTHON_BIN}" -c '
-import sys
-from lib.campaign import load_campaign
-from lib.configs import select_workloads
-campaign = load_campaign(sys.argv[1])
-raw = sys.argv[2].strip() if len(sys.argv) > 2 else ""
-only = [item.strip() for item in raw.split(",") if item.strip()] if raw else None
-for workload in select_workloads(campaign, only=only):
-    print(workload["name"])
-' "${CAMPAIGN_JSON}" "${only_csv}"
-}
-
 is_success_summary() {
   local summary_file="$1"
   [[ -f "${summary_file}" ]] || return 1
@@ -169,9 +166,14 @@ run_pytest_config() {
   local devices="$2"
   local raw_dir="$3"
   local log_file="$4"
+  local server_timeout="$5"
+  local request_timeout="$6"
   local rc=0
   (
     cd "${REPO_DIR}" || exit 1
+    PYTHONPATH="${TIMEOUT_HOOK_DIR}${PYTHONPATH:+:${PYTHONPATH}}" \
+    DIFFUSION_SERVER_TIMEOUT="${server_timeout}" \
+    DIFFUSION_REQUEST_TIMEOUT="${request_timeout}" \
     ASCEND_RT_VISIBLE_DEVICES="${devices}" \
     DIFFUSION_BENCHMARK_DIR="${raw_dir}" \
     DIFFUSION_BENCHMARK_CWD="${REPO_DIR}/tests" \
@@ -183,13 +185,73 @@ run_pytest_config() {
   return "${rc}"
 }
 
+run_and_summarize() {
+  local run_kind="$1"
+  local profile="$2"
+  local config_file="$3"
+  local raw_dir="$4"
+  local summaries_root="$5"
+  local failures_file="$6"
+  local base_dir="$7"
+  local devices="$8"
+  local workloads_csv="$9"
+  local run_label="${10}"
+
+  mkdir -p "${base_dir}/logs" "${base_dir}/npu" "${base_dir}/timings"
+  local TS
+  TS="$(date +%Y%m%d-%H%M%S)"
+  local run_id="${run_kind}_${profile}${SUFFIX}_${run_label}_${TS}"
+  local run_log="${base_dir}/logs/run_${run_id}.log"
+  local npu_before="${base_dir}/npu/npu_before_${run_id}.txt"
+  local npu_samples="${base_dir}/npu/npu_samples_${run_id}.txt"
+  local npu_after="${base_dir}/npu/npu_after_${run_id}.txt"
+  local timing_file="${base_dir}/timings/omni_timing_${run_id}.txt"
+  local timeout_values server_timeout request_timeout
+  timeout_values="$("${PYTHON_BIN}" -m lib.plan --mode timeouts --campaign "${CAMPAIGN_JSON}" \
+    --profile "${profile}" --workloads "${workloads_csv}")" || {
+    echo "ERROR: could not resolve timeout settings for ${run_kind}/${profile}" >&2
+    return 1
+  }
+  read -r server_timeout request_timeout <<< "${timeout_values}"
+  if [[ -z "${server_timeout:-}" || -z "${request_timeout:-}" ]]; then
+    echo "ERROR: invalid timeout settings for ${run_kind}/${profile}: ${timeout_values}" >&2
+    return 1
+  fi
+  local git_sha
+  git_sha="$(git -C "${REPO_DIR}" rev-parse HEAD 2>/dev/null || true)"
+  echo "   log=${run_log} server_timeout=${server_timeout}s request_timeout=${request_timeout}s"
+  npu-smi info > "${npu_before}" 2>&1 || true
+  start_npu_sampler "${npu_samples}"
+  local rc=0
+  run_pytest_config "${config_file}" "${devices}" "${raw_dir}" "${run_log}" \
+    "${server_timeout}" "${request_timeout}" || rc=$?
+  stop_npu_sampler
+  npu-smi info > "${npu_after}" 2>&1 || true
+  grep -h "OmniTiming" "${run_log}" > "${timing_file}" 2>/dev/null || true
+  "${PYTHON_BIN}" -m lib.summarize \
+    --campaign "${CAMPAIGN_JSON}" --machine "${MACHINE}" --profile "${profile}" \
+    --run-kind "${run_kind}" --raw-dir "${raw_dir}" --config "${config_file}" \
+    --summaries-dir "${summaries_root}" --devices "${devices}" \
+    --npu-samples "${npu_samples}" --npu-before "${npu_before}" --npu-after "${npu_after}" \
+    --log-file "${run_log}" --timing-file "${timing_file}" \
+    --git-sha "${git_sha}" --run-timestamp "${TS}" --exit-code "${rc}" \
+    --failures-file "${failures_file}" || true
+  local workload
+  local IFS=','
+  for workload in ${workloads_csv}; do
+    if ! is_success_summary "${summaries_root}/${run_kind}/${profile}/${workload}.json"; then
+      rc=1
+    fi
+  done
+  return "${rc}"
+}
+
 if [[ "${SMOKE}" == "1" ]]; then
   if [[ -n "${PROFILE_ARG}" && "${PROFILE_ARG}" != "tp1" ]]; then
     echo "--smoke only runs TP1 (got --profile ${PROFILE_ARG})" >&2
     exit 2
   fi
-  mkdir -p "${CFG_DIR}" "${SMOKE_DIR}/raw" "${SMOKE_DIR}/logs" "${SMOKE_DIR}/npu" \
-    "${SMOKE_DIR}/timings" "${SMOKE_DIR}/summaries"
+  mkdir -p "${CFG_DIR}" "${SMOKE_DIR}/raw"
   SMOKE_CFG="${CFG_DIR}/smoke${SUFFIX}.json"
   "${PYTHON_BIN}" "${SCRIPT_DIR}/make_config.py" --campaign "${CAMPAIGN_JSON}" \
     --machine "${MACHINE}" --smoke --out "${SMOKE_CFG}" || exit 1
@@ -198,51 +260,20 @@ if [[ "${SMOKE}" == "1" ]]; then
     echo "ERROR: could not resolve TP1 devices" >&2
     exit 1
   fi
-  TS="$(date +%Y%m%d-%H%M%S)"
-  RUN_ID="smoke${SUFFIX}_${TS}"
-  RUN_LOG="${SMOKE_DIR}/logs/run_${RUN_ID}.log"
-  NPU_BEFORE="${SMOKE_DIR}/npu/npu_before_${RUN_ID}.txt"
-  NPU_SAMPLES="${SMOKE_DIR}/npu/npu_samples_${RUN_ID}.txt"
-  NPU_AFTER="${SMOKE_DIR}/npu/npu_after_${RUN_ID}.txt"
-  TIMING_FILE="${SMOKE_DIR}/timings/omni_timing_${RUN_ID}.txt"
-  GIT_SHA="$(git -C "${REPO_DIR}" rev-parse HEAD 2>/dev/null || true)"
-  echo "== SMOKE tp1 devices=${DEVICES} config=${SMOKE_CFG}"
-  npu-smi info > "${NPU_BEFORE}" 2>&1 || true
-  start_npu_sampler "${NPU_SAMPLES}"
-  RC=0
-  run_pytest_config "${SMOKE_CFG}" "${DEVICES}" "${SMOKE_DIR}/raw" "${RUN_LOG}" || RC=$?
-  stop_npu_sampler
-  npu-smi info > "${NPU_AFTER}" 2>&1 || true
-  grep -h "OmniTiming" "${RUN_LOG}" > "${TIMING_FILE}" 2>/dev/null || true
-  "${PYTHON_BIN}" -m lib.summarize \
-    --campaign "${CAMPAIGN_JSON}" --machine "${MACHINE}" --profile tp1 \
-    --raw-dir "${SMOKE_DIR}/raw" --config "${SMOKE_CFG}" \
-    --summaries-dir "${SMOKE_DIR}/summaries" --devices "${DEVICES}" \
-    --npu-samples "${NPU_SAMPLES}" --npu-before "${NPU_BEFORE}" --npu-after "${NPU_AFTER}" \
-    --log-file "${RUN_LOG}" --timing-file "${TIMING_FILE}" \
-    --git-sha "${GIT_SHA}" --run-timestamp "${TS}" --exit-code "${RC}" \
-    --failures-file "${SMOKE_DIR}/failures.json" || true
-  SMOKE_OK=1
-  if [[ "${RC}" -ne 0 ]]; then
-    SMOKE_OK=0
-  fi
-  SMOKE_COUNT=0
-  for summary_file in "${SMOKE_DIR}/summaries/tp1/"*.json; do
-    [[ -e "${summary_file}" ]] || continue
-    SMOKE_COUNT=$((SMOKE_COUNT + 1))
-    if ! is_success_summary "${summary_file}"; then
-      SMOKE_OK=0
-    fi
-  done
-  if [[ "${SMOKE_COUNT}" -eq 0 ]]; then
-    SMOKE_OK=0
-  fi
-  if [[ "${SMOKE_OK}" != "1" ]]; then
-    echo "smoke failed (rc=${RC}); log tail: ${RUN_LOG}" >&2
-    tail -n 80 "${RUN_LOG}" || true
+  SMOKE_WORKLOADS="$("${PYTHON_BIN}" -c '
+import json
+import sys
+data = json.load(open(sys.argv[1], encoding="utf-8"))
+print(",".join(p["name"] for case in data for p in case["benchmark_params"]))
+' "${SMOKE_CFG}")" || exit 1
+  echo "== SMOKE tp1 devices=${DEVICES} config=${SMOKE_CFG} workloads=${SMOKE_WORKLOADS}"
+  if ! run_and_summarize "smoke" "tp1" "${SMOKE_CFG}" "${SMOKE_DIR}/raw" \
+    "${SMOKE_DIR}/summaries" "${SMOKE_DIR}/failures.json" "${SMOKE_DIR}" \
+    "${DEVICES}" "${SMOKE_WORKLOADS}" "run"; then
+    echo "smoke failed; see ${SMOKE_DIR}/logs/" >&2
     exit 1
   fi
-  echo "smoke passed (${SMOKE_COUNT} workload(s)); log=${RUN_LOG}"
+  echo "smoke passed (${SMOKE_WORKLOADS})"
   exit 0
 fi
 
@@ -264,9 +295,16 @@ done
 mkdir -p "${CFG_DIR}" "${RUN_CFG_DIR}" "${RAW_DIR}" "${LOG_DIR}" "${NPU_DIR}" \
   "${TIMING_DIR}" "${SUMMARIES_DIR}"
 
-GIT_SHA="$(git -C "${REPO_DIR}" rev-parse HEAD 2>/dev/null || true)"
-FAILED=0
+ONLY_PLAN_ARGS=()
+if [[ -n "${ONLY_ARG}" ]]; then
+  ONLY_PLAN_ARGS=(--only "${ONLY_ARG}")
+fi
+FORCE_PLAN_ARGS=()
+if [[ "${FORCE}" == "1" ]]; then
+  FORCE_PLAN_ARGS=(--force)
+fi
 
+FAILED=0
 for profile in "${profile_list[@]}"; do
   DEVICES="$(resolve_devices "${profile}")"
   if [[ $? -ne 0 || -z "${DEVICES}" ]]; then
@@ -281,61 +319,75 @@ for profile in "${profile_list[@]}"; do
     FAILED=$((FAILED + 1))
     continue
   }
-  WORKLOADS_LIST="$(resolve_workloads "${ONLY_ARG}")"
-  if [[ $? -ne 0 ]]; then
-    echo "ERROR: could not resolve workload selection for profile ${profile}" >&2
+  PENDING_CSV="$("${PYTHON_BIN}" -m lib.plan --mode latency --campaign "${CAMPAIGN_JSON}" \
+    --results-root "${CAMPAIGN_RESULTS_ROOT}" --machine "${MACHINE}" \
+    --profile "${profile}" "${ONLY_PLAN_ARGS[@]}" "${FORCE_PLAN_ARGS[@]}" --format comma)" || {
+    echo "ERROR: could not plan latency phase for profile ${profile}" >&2
     FAILED=$((FAILED + 1))
     continue
+  }
+  if [[ -z "${PENDING_CSV}" ]]; then
+    echo "SKIP latency ${profile} (all selected workloads have successful summaries)"
+    continue
   fi
-  while IFS= read -r workload; do
-    [[ -n "${workload}" ]] || continue
-    SUMMARY_FILE="${SUMMARIES_DIR}/${profile}/${workload}.json"
-    if [[ "${FORCE}" != "1" ]] && is_success_summary "${SUMMARY_FILE}"; then
-      echo "SKIP ${profile}/${workload} (successful summary already exists)"
+  RUN_CFG="${RUN_CFG_DIR}/latency__${profile}${SUFFIX}.json"
+  "${PYTHON_BIN}" "${SCRIPT_DIR}/make_config.py" --campaign "${CAMPAIGN_JSON}" \
+    --machine "${MACHINE}" --profile "${profile}" --only "${PENDING_CSV}" --out "${RUN_CFG}" || {
+    echo "ERROR: make_config failed for latency/${profile}" >&2
+    FAILED=$((FAILED + 1))
+    continue
+  }
+  echo "== LATENCY ${profile} pending=${PENDING_CSV} devices=${DEVICES} config=${RUN_CFG}"
+  if ! run_and_summarize "latency" "${profile}" "${RUN_CFG}" "${RAW_DIR}" \
+    "${SUMMARIES_DIR}" "${FAILURES_FILE}" "${ABS_RESULTS}" "${DEVICES}" "${PENDING_CSV}" "${profile}"; then
+    FAILED=$((FAILED + 1))
+    echo "FAIL latency/${profile}; see ${LOG_DIR}/" >&2
+  fi
+done
+
+if [[ "${SKIP_MEMORY}" != "1" ]]; then
+  for profile in "${profile_list[@]}"; do
+    DEVICES="$(resolve_devices "${profile}")"
+    if [[ $? -ne 0 || -z "${DEVICES}" ]]; then
+      echo "ERROR: cannot resolve devices for profile ${profile}" >&2
+      FAILED=$((FAILED + 1))
       continue
     fi
-    RUN_CFG="${RUN_CFG_DIR}/${profile}__${workload}${SUFFIX}.json"
-    "${PYTHON_BIN}" "${SCRIPT_DIR}/make_config.py" --campaign "${CAMPAIGN_JSON}" \
-      --machine "${MACHINE}" --profile "${profile}" --only "${workload}" --out "${RUN_CFG}" || {
-      echo "ERROR: make_config failed for ${profile}/${workload}" >&2
+    MEMORY_LIST="$("${PYTHON_BIN}" -m lib.plan --mode memory --campaign "${CAMPAIGN_JSON}" \
+      --results-root "${CAMPAIGN_RESULTS_ROOT}" --machine "${MACHINE}" \
+      --profile "${profile}" "${ONLY_PLAN_ARGS[@]}" "${FORCE_PLAN_ARGS[@]}")" || {
+      echo "ERROR: could not plan memory runs for profile ${profile}" >&2
       FAILED=$((FAILED + 1))
       continue
     }
-    TS="$(date +%Y%m%d-%H%M%S)"
-    RUN_ID="${profile}${SUFFIX}_${workload}_${TS}"
-    RUN_LOG="${LOG_DIR}/run_${RUN_ID}.log"
-    NPU_BEFORE="${NPU_DIR}/npu_before_${RUN_ID}.txt"
-    NPU_SAMPLES="${NPU_DIR}/npu_samples_${RUN_ID}.txt"
-    NPU_AFTER="${NPU_DIR}/npu_after_${RUN_ID}.txt"
-    TIMING_FILE="${TIMING_DIR}/omni_timing_${RUN_ID}.txt"
-    echo "== RUN ${profile}/${workload} devices=${DEVICES} config=${RUN_CFG}"
-    npu-smi info > "${NPU_BEFORE}" 2>&1 || true
-    start_npu_sampler "${NPU_SAMPLES}"
-    RC=0
-    run_pytest_config "${RUN_CFG}" "${DEVICES}" "${RAW_DIR}" "${RUN_LOG}" || RC=$?
-    stop_npu_sampler
-    npu-smi info > "${NPU_AFTER}" 2>&1 || true
-    grep -h "OmniTiming" "${RUN_LOG}" > "${TIMING_FILE}" 2>/dev/null || true
-    "${PYTHON_BIN}" -m lib.summarize \
-      --campaign "${CAMPAIGN_JSON}" --machine "${MACHINE}" --profile "${profile}" \
-      --raw-dir "${RAW_DIR}" --config "${RUN_CFG}" \
-      --summaries-dir "${SUMMARIES_DIR}" --devices "${DEVICES}" \
-      --npu-samples "${NPU_SAMPLES}" --npu-before "${NPU_BEFORE}" --npu-after "${NPU_AFTER}" \
-      --log-file "${RUN_LOG}" --timing-file "${TIMING_FILE}" \
-      --git-sha "${GIT_SHA}" --run-timestamp "${TS}" --exit-code "${RC}" \
-      --failures-file "${FAILURES_FILE}" || true
-    if [[ "${RC}" -ne 0 ]]; then
-      FAILED=$((FAILED + 1))
-      echo "FAIL ${profile}/${workload} rc=${RC}; see ${RUN_LOG}" >&2
-    fi
-  done <<< "${WORKLOADS_LIST}"
-done
+    while IFS= read -r memory_workload; do
+      [[ -n "${memory_workload}" ]] || continue
+      MEM_CFG="${RUN_CFG_DIR}/memory__${profile}__${memory_workload}${SUFFIX}.json"
+      "${PYTHON_BIN}" "${SCRIPT_DIR}/make_config.py" --campaign "${CAMPAIGN_JSON}" \
+        --machine "${MACHINE}" --profile "${profile}" --only "${memory_workload}" \
+        --run-kind memory --out "${MEM_CFG}" || {
+        echo "ERROR: make_config failed for memory/${profile}/${memory_workload}" >&2
+        FAILED=$((FAILED + 1))
+        continue
+      }
+      echo "== MEMORY ${profile}/${memory_workload} devices=${DEVICES} config=${MEM_CFG}"
+      if ! run_and_summarize "memory" "${profile}" "${MEM_CFG}" "${RAW_DIR}" \
+        "${SUMMARIES_DIR}" "${FAILURES_FILE}" "${ABS_RESULTS}" "${DEVICES}" \
+        "${memory_workload}" "${profile}__${memory_workload}"; then
+        FAILED=$((FAILED + 1))
+        echo "FAIL memory/${profile}/${memory_workload}; see ${LOG_DIR}/" >&2
+      fi
+    done <<< "${MEMORY_LIST}"
+  done
+fi
 
-"${PYTHON_BIN}" -m lib.summarize --refresh-failures-only \
-  --summaries-dir "${SUMMARIES_DIR}" --failures-file "${FAILURES_FILE}" --machine "${MACHINE}" || true
+FAIL_OUTPUT="$("${PYTHON_BIN}" -m lib.summarize --refresh-failures-only \
+  --summaries-dir "${SUMMARIES_DIR}" --failures-file "${FAILURES_FILE}" --machine "${MACHINE}" 2>&1)" || true
+echo "${FAIL_OUTPUT}"
 echo "failures file: ${FAILURES_FILE}"
-if [[ "${FAILED}" -gt 0 ]]; then
-  echo "campaign finished with ${FAILED} failed run(s)" >&2
+FAIL_COUNT="${FAIL_OUTPUT##*: }"
+if [[ "${FAILED}" -gt 0 || "${FAIL_COUNT:-0}" -gt 0 ]]; then
+  echo "campaign finished with failures (new=${FAILED}, recorded=${FAIL_COUNT:-0})" >&2
   exit 1
 fi
 echo "campaign finished: all selected workloads succeeded"
