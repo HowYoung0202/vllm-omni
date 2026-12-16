@@ -40,10 +40,10 @@ case "${CHECK_RC}" in
       VLLM_OMNI_TARGET_DEVICE=npu "${PYTHON_BIN}" -m pip install -v -e . --no-build-isolation \
         --extra-index-url https://ascend.devcloud.huaweicloud.com/cann/pypi/simple
     )
-    "${PYTHON_BIN}" -m lib.setup_env state --state-file "${SETUP_STATE_FILE}" --installed true
     echo "Post-install runtime probe:"
-    "${PYTHON_BIN}" -m lib.setup_env probe \
-      --python-bin "${PYTHON_BIN}" --probe-cwd "${SETUP_PROBE_CWD:-/tmp}"
+    "${PYTHON_BIN}" -m lib.setup_env post-install \
+      --python-bin "${PYTHON_BIN}" --probe-cwd "${SETUP_PROBE_CWD:-/tmp}" \
+      --state-file "${SETUP_STATE_FILE}"
     ;;
   *)
     echo "ERROR: runtime vLLM-Omni check failed; refusing to install" >&2

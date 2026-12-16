@@ -350,27 +350,60 @@ def campaign_digest(
     workload: str | Mapping[str, Any],
     run_kind: str,
 ) -> str:
-    """Hash the campaign fields that affect one summary's measurement result."""
+    """Hash the campaign fields that affect one summary's measurement result.
+
+    Latency and memory digests are scoped independently: changing memory_run
+    does not invalidate latency summaries, and changing latency sample counts
+    does not invalidate memory summaries.
+    """
     if isinstance(workload, Mapping):
         workload_data = dict(workload)
     else:
         workload_data = dict(workload_map(campaign).get(str(workload), {"name": str(workload)}))
+    model = campaign["model"]
+    model_payload: dict[str, Any] = {
+        "hf_id": model["hf_id"],
+        "revision": model["revision"],
+    }
+    local_path = str(model.get("local_path") or "").strip()
+    if local_path:
+        model_payload["local_path"] = local_path
     profiles = campaign.get("profiles", {})
     profile_cfg = profiles.get(profile, {}) if isinstance(profiles, Mapping) else {}
     serve_args = profile_cfg.get("serve_args", {}) if isinstance(profile_cfg, Mapping) else {}
-    payload = {
-        "model": {
-            "hf_id": campaign["model"]["hf_id"],
-            "revision": campaign["model"]["revision"],
-        },
+    device_count = profile_cfg.get("device_count") if isinstance(profile_cfg, Mapping) else None
+    payload: dict[str, Any] = {
+        "run_kind": run_kind,
+        "model": model_payload,
         "task": campaign["task"],
         "endpoint": campaign["endpoint"],
+        "image": {"tag": campaign["image"]["tag"]},
         "generation": dict(campaign["generation"]),
-        "profile": {"name": profile, "serve_args": dict(serve_args)},
-        "workload": workload_data,
-        "run_kind": run_kind,
-        "memory_run": dict(campaign["memory_run"]),
+        "profile": {
+            "name": profile,
+            "serve_args": dict(serve_args),
+            "device_count": int(device_count) if isinstance(device_count, int) else device_count,
+        },
     }
+    if run_kind == "memory":
+        memory_workload_fields = ("name", "dataset", "width", "height", "condition_images", "max_concurrency")
+        memory_run = campaign["memory_run"]
+        payload["workload"] = {field: workload_data.get(field) for field in memory_workload_fields}
+        payload["memory_run"] = {
+            "num_prompts": int(memory_run["num_prompts"]),
+            "warmup_requests": int(memory_run["warmup_requests"]),
+        }
+    else:
+        latency_workload_fields = (
+            "dataset",
+            "width",
+            "height",
+            "condition_images",
+            "num_prompts",
+            "warmup_requests",
+            "max_concurrency",
+        )
+        payload["workload"] = {field: workload_data.get(field) for field in latency_workload_fields}
     canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 

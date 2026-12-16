@@ -10,6 +10,7 @@ import copy
 import hashlib
 import io
 import json
+import re
 import runpy
 import shutil
 import struct
@@ -93,6 +94,9 @@ from lib.setup_env import (  # noqa: E402
     EXIT_SKIP,
     decide_setup_action,
     read_setup_state,
+    runtime_version_status,
+    runtime_version_warning,
+    select_runtime_version,
     write_setup_state,
 )
 from lib.summarize import (  # noqa: E402
@@ -137,6 +141,10 @@ def _sample_env() -> dict[str, Any]:
         "vllm_omni_commit": "0" * 40,
         "vllm_omni_tag": "v0.34.0",
         "campaign_checkout_commit": "f" * 40,
+        "runner_vllm_omni": {
+            "file": "/workspace/vllm_omni/__init__.py",
+            "checkout_commit": "f" * 40,
+        },
         "driver_version": "25.5.0",
         "env": {
             "VLLM_WORKER_MULTIPROC_METHOD": "spawn",
@@ -437,6 +445,73 @@ class CampaignTests(unittest.TestCase):
         self.assertEqual(counts["memory_service_starts"], 8)
         self.assertEqual(counts["total_service_starts"], 12)
         self.assertEqual(counts["measured_requests_per_profile"], 80 if self.campaign["task"] == "t2i" else 60)
+
+    def test_campaign_digest_scope_per_run_kind(self) -> None:
+        workload = self.campaign["workloads"][0]
+        base_latency = campaign_digest(self.campaign, profile="tp1", workload=workload["name"], run_kind="latency")
+        base_memory = campaign_digest(self.campaign, profile="tp1", workload=workload["name"], run_kind="memory")
+        self.assertNotEqual(base_latency, base_memory)
+
+        changed = copy.deepcopy(self.campaign)
+        changed["memory_run"]["num_prompts"] += 1
+        self.assertEqual(
+            campaign_digest(changed, profile="tp1", workload=workload["name"], run_kind="latency"),
+            base_latency,
+        )
+        self.assertNotEqual(
+            campaign_digest(changed, profile="tp1", workload=workload["name"], run_kind="memory"),
+            base_memory,
+        )
+
+        changed = copy.deepcopy(self.campaign)
+        changed["memory_run"]["warmup_requests"] += 1
+        self.assertEqual(
+            campaign_digest(changed, profile="tp1", workload=workload["name"], run_kind="latency"),
+            base_latency,
+        )
+        self.assertNotEqual(
+            campaign_digest(changed, profile="tp1", workload=workload["name"], run_kind="memory"),
+            base_memory,
+        )
+
+        changed = copy.deepcopy(self.campaign)
+        changed["workloads"][0]["num_prompts"] += 1
+        self.assertNotEqual(
+            campaign_digest(changed, profile="tp1", workload=workload["name"], run_kind="latency"),
+            base_latency,
+        )
+        self.assertEqual(
+            campaign_digest(changed, profile="tp1", workload=workload["name"], run_kind="memory"),
+            base_memory,
+        )
+
+        for mutator in (
+            lambda d: d["generation"].__setitem__("steps", int(d["generation"]["steps"]) + 1),
+            lambda d: d["model"].__setitem__("local_path", str(Path(tempfile.gettempdir()) / "local-ckpt")),
+            lambda d: d["image"].__setitem__("tag", "quay.io/ascend/vllm-omni:other-tag"),
+            lambda d: d["profiles"]["tp1"].__setitem__("device_count", 2),
+        ):
+            changed = copy.deepcopy(self.campaign)
+            mutator(changed)
+            self.assertNotEqual(
+                campaign_digest(changed, profile="tp1", workload=workload["name"], run_kind="latency"),
+                base_latency,
+            )
+            self.assertNotEqual(
+                campaign_digest(changed, profile="tp1", workload=workload["name"], run_kind="memory"),
+                base_memory,
+            )
+        # profile serve_args changes via an unvalidated copy must also invalidate both digests.
+        changed = copy.deepcopy(self.campaign)
+        changed["profiles"]["tp1"]["serve_args"]["num-gpus"] = 2
+        self.assertNotEqual(
+            campaign_digest(changed, profile="tp1", workload=workload["name"], run_kind="latency"),
+            base_latency,
+        )
+        self.assertNotEqual(
+            campaign_digest(changed, profile="tp1", workload=workload["name"], run_kind="memory"),
+            base_memory,
+        )
 
 
 class ConfigTests(unittest.TestCase):
@@ -1051,11 +1126,26 @@ class SummaryTests(unittest.TestCase):
             stale_path.write_text(json.dumps(stale), encoding="utf-8")
             current_path = summaries_dir / "latency" / "tp1" / f"{workload['name']}.json"
             current_path.write_text(json.dumps(current), encoding="utf-8")
+            changed = copy.deepcopy(self.campaign)
+            changed["generation"]["steps"] += 1
+            stale_digest = _failed_summary(changed, "tp2", workload, run_kind="latency", reason="old digest")
+            stale_digest_path = summaries_dir / "latency" / "tp2" / f"{workload['name']}.json"
+            stale_digest_path.parent.mkdir(parents=True)
+            stale_digest_path.write_text(json.dumps(stale_digest), encoding="utf-8")
+            missing_digest = json.loads(json.dumps(current))
+            missing_digest["profile"] = "sp2"
+            missing_digest.pop("campaign_digest", None)
+            missing_digest_path = summaries_dir / "latency" / "sp2" / f"{workload['name']}.json"
+            missing_digest_path.parent.mkdir(parents=True)
+            missing_digest_path.write_text(json.dumps(missing_digest), encoding="utf-8")
             failures_file = Path(tmp) / "failures.json"
             filtered = refresh_failures(summaries_dir, failures_file, campaign=self.campaign, machine="a3")
-            self.assertEqual([item["workload"] for item in filtered], [workload["name"]])
+            self.assertEqual(
+                [(item["profile"], item["workload"]) for item in filtered],
+                [("tp1", workload["name"])],
+            )
             unfiltered = refresh_failures(summaries_dir, failures_file, machine="a3")
-            self.assertEqual(len(unfiltered), 2)
+            self.assertEqual(len(unfiltered), 4)
 
 
 class RecipeTests(unittest.TestCase):
@@ -1517,11 +1607,16 @@ class EnvironmentTests(unittest.TestCase):
                 "PYTORCH_NPU_ALLOC_CONF": "expandable_segments:True",
             }
 
+            probe_cwds: list[Any] = []
+
             def fake_git(cmd: list[str], **kwargs: Any) -> str | None:
                 if cmd[:2] == ["git", "-C"] and cmd[-2:] == ["rev-parse", "HEAD"]:
                     return "e" * 40
                 if cmd[:2] == ["git", "-C"] and cmd[-2:] == ["--abbrev-ref", "HEAD"]:
                     return "feature-branch"
+                if len(cmd) >= 2 and cmd[1] == "-c":
+                    probe_cwds.append(kwargs.get("cwd"))
+                    return str(repo_dir / "vllm_omni" / "__init__.py")
                 return None
 
             with (
@@ -1577,6 +1672,15 @@ class EnvironmentTests(unittest.TestCase):
             self.assertEqual(environment["vllm_omni_tag"], "v0.34.0")
             self.assertEqual(environment["campaign_checkout_commit"], "e" * 40)
             self.assertIs(environment["installed_by_setup"], True)
+            self.assertEqual(
+                environment["runner_vllm_omni"],
+                {
+                    "file": str(repo_dir / "vllm_omni" / "__init__.py"),
+                    "checkout_commit": "e" * 40,
+                },
+            )
+            self.assertTrue(probe_cwds)
+            self.assertEqual(Path(str(probe_cwds[-1])), repo_dir.resolve())
             raw = (campaign_dir / "results" / "a3" / "environment.json").read_text(encoding="utf-8")
             for forbidden in ("hf-mirror", "/secret/repo", "secret-machine"):
                 self.assertNotIn(forbidden, raw)
@@ -1594,7 +1698,36 @@ class EnvironmentTests(unittest.TestCase):
         self.assertEqual(skip_decision["exit_code"], EXIT_SKIP)
         self.assertEqual(skip_decision["version"], "0.34.0")
         self.assertEqual(skip_decision["file"], "/opt/vllm-omni/vllm_omni/__init__.py")
+        self.assertEqual(skip_decision["version_status"], "exact")
+        self.assertIsNone(skip_decision["warning"])
         self.assertEqual(decide_setup_action(dict(skip_probe, version="v0.34.0"))["action"], "skip")
+
+        # Shared version selection: metadata wins over module __version__.
+        self.assertEqual(select_runtime_version({"metadata_version": "0.34.0", "module_version": "dev"}), "0.34.0")
+        self.assertEqual(
+            select_runtime_version({"metadata_version": None, "module_version": "0.34.0+npu"}), "0.34.0+npu"
+        )
+        self.assertIsNone(select_runtime_version({}))
+        self.assertEqual(runtime_version_status("0.34.0"), "exact")
+        self.assertEqual(runtime_version_status("v0.34.0"), "exact")
+        self.assertEqual(runtime_version_status("0.34.0+npu"), "variant")
+        self.assertEqual(runtime_version_status("v0.34.0.post2"), "variant")
+        self.assertEqual(runtime_version_status("0.34.0.post2+npu"), "variant")
+        self.assertEqual(runtime_version_status("0.34.1.dev3"), "rejected")
+        self.assertEqual(runtime_version_status("dev"), "rejected")
+        self.assertEqual(runtime_version_status(None), "rejected")
+        self.assertIsNone(runtime_version_warning("0.34.0"))
+        variant_warning = runtime_version_warning("0.34.0+npu")
+        self.assertIsNotNone(variant_warning)
+        assert variant_warning is not None
+        self.assertIn("WARNING", variant_warning)
+        self.assertIn("0.34.0+npu", variant_warning)
+
+        variant_probe = dict(skip_probe, version="0.34.0+npu")
+        variant_decision = decide_setup_action(variant_probe)
+        self.assertEqual(variant_decision["action"], "skip")
+        self.assertEqual(variant_decision["version_status"], "variant")
+        self.assertIn("WARNING", str(variant_decision["warning"]))
 
         install_probe = {
             "importable": False,
@@ -1628,14 +1761,30 @@ class EnvironmentTests(unittest.TestCase):
             write_setup_state(state_file, False)
             self.assertFalse(read_setup_state(state_file))
 
-            # Skip path: no install triggered, state reset to false.
+            # Skip path: no install triggered, state reset to false, raw version recorded.
             with mock.patch.object(setup_env_lib, "probe_runtime_vllm_omni", return_value=skip_probe):
                 with redirect_stdout(io.StringIO()) as out:
                     rc = setup_env_lib.main(["check", "--probe-cwd", str(tmpdir), "--state-file", str(state_file)])
             self.assertEqual(rc, EXIT_SKIP)
             self.assertFalse(read_setup_state(state_file))
+            self.assertNotIn("WARNING", out.getvalue())
             self.assertIn("vllm_omni.__version__: 0.34.0", out.getvalue())
             self.assertIn("vllm_omni.__file__: /opt/vllm-omni/vllm_omni/__init__.py", out.getvalue())
+            state = json.loads(state_file.read_text(encoding="utf-8"))
+            self.assertEqual(state["runtime_version"], "0.34.0")
+            self.assertEqual(state["version_status"], "exact")
+
+            # Accepted variant skips install, records the raw version and warns.
+            with mock.patch.object(setup_env_lib, "probe_runtime_vllm_omni", return_value=variant_probe):
+                with redirect_stdout(io.StringIO()) as out:
+                    rc = setup_env_lib.main(["check", "--probe-cwd", str(tmpdir), "--state-file", str(state_file)])
+            self.assertEqual(rc, EXIT_SKIP)
+            self.assertFalse(read_setup_state(state_file))
+            self.assertIn("WARNING", out.getvalue())
+            self.assertIn("vllm_omni.__version__: 0.34.0+npu", out.getvalue())
+            state = json.loads(state_file.read_text(encoding="utf-8"))
+            self.assertEqual(state["runtime_version"], "0.34.0+npu")
+            self.assertEqual(state["version_status"], "variant")
 
             # Only a non-importable runtime package requests the editable install.
             with mock.patch.object(setup_env_lib, "probe_runtime_vllm_omni", return_value=install_probe):
@@ -1651,6 +1800,114 @@ class EnvironmentTests(unittest.TestCase):
                 with redirect_stdout(io.StringIO()):
                     rc = setup_env_lib.main(["check", "--probe-cwd", str(tmpdir)])
             self.assertEqual(rc, EXIT_ERROR)
+
+            # `probe` exits nonzero for unimportable or rejected versions, zero for accepted variants.
+            with mock.patch.object(setup_env_lib, "probe_runtime_vllm_omni", return_value=install_probe):
+                with redirect_stdout(io.StringIO()):
+                    self.assertNotEqual(setup_env_lib.main(["probe", "--probe-cwd", str(tmpdir)]), 0)
+            with mock.patch.object(
+                setup_env_lib, "probe_runtime_vllm_omni", return_value=dict(skip_probe, version="dev")
+            ):
+                with redirect_stdout(io.StringIO()):
+                    self.assertNotEqual(setup_env_lib.main(["probe", "--probe-cwd", str(tmpdir)]), 0)
+            with mock.patch.object(setup_env_lib, "probe_runtime_vllm_omni", return_value=variant_probe):
+                with redirect_stdout(io.StringIO()) as out:
+                    self.assertEqual(setup_env_lib.main(["probe", "--probe-cwd", str(tmpdir)]), 0)
+            self.assertIn("WARNING", out.getvalue())
+
+            # Post-install probe failure exits nonzero and never leaves installed_by_setup=true.
+            write_setup_state(state_file, True, runtime_version="0.34.0", version_status="exact")
+            with (
+                mock.patch.object(setup_env_lib, "probe_runtime_vllm_omni", return_value=install_probe),
+                redirect_stdout(io.StringIO()),
+                redirect_stderr(io.StringIO()),
+            ):
+                rc = setup_env_lib.main(["post-install", "--probe-cwd", str(tmpdir), "--state-file", str(state_file)])
+            self.assertNotEqual(rc, 0)
+            self.assertFalse(read_setup_state(state_file))
+            state = json.loads(state_file.read_text(encoding="utf-8"))
+            self.assertEqual(state["version_status"], "unimportable")
+
+            write_setup_state(state_file, True, runtime_version="0.34.0", version_status="exact")
+            with (
+                mock.patch.object(
+                    setup_env_lib, "probe_runtime_vllm_omni", return_value=dict(skip_probe, version="dev")
+                ),
+                redirect_stdout(io.StringIO()),
+                redirect_stderr(io.StringIO()),
+            ):
+                rc = setup_env_lib.main(["post-install", "--probe-cwd", str(tmpdir), "--state-file", str(state_file)])
+            self.assertNotEqual(rc, 0)
+            self.assertFalse(read_setup_state(state_file))
+
+            with (
+                mock.patch.object(setup_env_lib, "probe_runtime_vllm_omni", return_value=variant_probe),
+                redirect_stdout(io.StringIO()) as out,
+            ):
+                rc = setup_env_lib.main(["post-install", "--probe-cwd", str(tmpdir), "--state-file", str(state_file)])
+            self.assertEqual(rc, 0)
+            self.assertIn("WARNING", out.getvalue())
+            self.assertTrue(read_setup_state(state_file))
+            state = json.loads(state_file.read_text(encoding="utf-8"))
+            self.assertEqual(state["runtime_version"], "0.34.0+npu")
+            self.assertEqual(state["version_status"], "variant")
+
+    def test_environment_warns_on_runtime_version_variant(self) -> None:
+        fake_env = {
+            "vllm_omni_version": "0.34.0+npu",
+            "model_snapshot": {
+                "revision": "deadbeef",
+                "revision_verified": True,
+                "cache_root": "/tmp/cache",
+                "local_path": None,
+            },
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            campaign_path = Path(tmp) / "campaign.json"
+            shutil.copyfile(CAMPAIGN_DIR / "campaign.json", campaign_path)
+            with mock.patch.object(environment_lib, "collect_environment", return_value=fake_env):
+                err = io.StringIO()
+                with redirect_stdout(io.StringIO()), redirect_stderr(err):
+                    self.assertEqual(
+                        environment_lib.main(["--campaign", str(campaign_path), "--repo-dir", tmp, "--machine", "a3"]),
+                        0,
+                    )
+        self.assertIn("WARNING", err.getvalue())
+        self.assertIn("0.34.0+npu", err.getvalue())
+
+    def test_main_output_path_uses_campaign_results_dir(self) -> None:
+        fake_env = {
+            "vllm_omni_version": "0.34.0",
+            "model_snapshot": {
+                "revision": "deadbeef",
+                "revision_verified": True,
+                "cache_root": "/tmp/cache",
+                "local_path": None,
+            },
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            tmpdir = Path(tmp)
+            campaign_path = tmpdir / "campaign.json"
+            campaign = copy.deepcopy(self.campaign)
+            campaign["results_dir"] = "custom-results"
+            campaign_path.write_text(json.dumps(campaign), encoding="utf-8")
+            out = io.StringIO()
+            with mock.patch.object(environment_lib, "collect_environment", return_value=fake_env):
+                with redirect_stdout(out), redirect_stderr(io.StringIO()):
+                    rc = environment_lib.main(
+                        ["--campaign", str(campaign_path), "--repo-dir", str(tmpdir), "--machine", "a3"]
+                    )
+        self.assertEqual(rc, 0)
+        self.assertIn("custom-results", out.getvalue())
+        self.assertIn("environment.json", out.getvalue())
+
+    def test_runner_patch_offline_revision_both_branches(self) -> None:
+        runner = REPO_ROOT / "tests/dfx/perf/scripts/run_diffusion_benchmark.py"
+        source = runner.read_text(encoding="utf-8")
+        calls = re.findall(r"snapshot_download\((.*?)\)", source, flags=re.DOTALL)
+        self.assertGreaterEqual(len(calls), 2)
+        for call in calls:
+            self.assertIn("revision=revision", call)
 
     def test_runtime_probe_runs_outside_checkout(self) -> None:
         captured: dict[str, Any] = {}
@@ -1684,7 +1941,7 @@ class EnvironmentTests(unittest.TestCase):
         }
         with tempfile.TemporaryDirectory() as tmp:
             campaign_path = Path(tmp) / "campaign.json"
-            campaign_path.write_text("{}", encoding="utf-8")
+            shutil.copyfile(CAMPAIGN_DIR / "campaign.json", campaign_path)
             with mock.patch.object(environment_lib, "collect_environment", return_value=fake_env):
                 with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
                     self.assertEqual(
