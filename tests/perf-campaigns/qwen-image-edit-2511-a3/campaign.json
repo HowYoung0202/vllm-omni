@@ -84,96 +84,6 @@
       "max_concurrency": 1
     },
     {
-      "name": "edit_1328x1328_1img",
-      "dataset": "edit1.jsonl",
-      "width": 1328,
-      "height": 1328,
-      "condition_images": 1,
-      "num_prompts": 10,
-      "warmup_requests": 1,
-      "max_concurrency": 1
-    },
-    {
-      "name": "edit_1328x1328_2img",
-      "dataset": "edit2.jsonl",
-      "width": 1328,
-      "height": 1328,
-      "condition_images": 2,
-      "num_prompts": 10,
-      "warmup_requests": 1,
-      "max_concurrency": 1
-    },
-    {
-      "name": "edit_1328x1328_3img",
-      "dataset": "edit3.jsonl",
-      "width": 1328,
-      "height": 1328,
-      "condition_images": 3,
-      "num_prompts": 10,
-      "warmup_requests": 1,
-      "max_concurrency": 1
-    },
-    {
-      "name": "edit_1664x928_1img",
-      "dataset": "edit1.jsonl",
-      "width": 1664,
-      "height": 928,
-      "condition_images": 1,
-      "num_prompts": 10,
-      "warmup_requests": 1,
-      "max_concurrency": 1
-    },
-    {
-      "name": "edit_1664x928_2img",
-      "dataset": "edit2.jsonl",
-      "width": 1664,
-      "height": 928,
-      "condition_images": 2,
-      "num_prompts": 10,
-      "warmup_requests": 1,
-      "max_concurrency": 1
-    },
-    {
-      "name": "edit_1664x928_3img",
-      "dataset": "edit3.jsonl",
-      "width": 1664,
-      "height": 928,
-      "condition_images": 3,
-      "num_prompts": 10,
-      "warmup_requests": 1,
-      "max_concurrency": 1
-    },
-    {
-      "name": "edit_928x1664_1img",
-      "dataset": "edit1.jsonl",
-      "width": 928,
-      "height": 1664,
-      "condition_images": 1,
-      "num_prompts": 10,
-      "warmup_requests": 1,
-      "max_concurrency": 1
-    },
-    {
-      "name": "edit_928x1664_2img",
-      "dataset": "edit2.jsonl",
-      "width": 928,
-      "height": 1664,
-      "condition_images": 2,
-      "num_prompts": 10,
-      "warmup_requests": 1,
-      "max_concurrency": 1
-    },
-    {
-      "name": "edit_928x1664_3img",
-      "dataset": "edit3.jsonl",
-      "width": 928,
-      "height": 1664,
-      "condition_images": 3,
-      "num_prompts": 10,
-      "warmup_requests": 1,
-      "max_concurrency": 1
-    },
-    {
       "name": "edit_2048x2048_1img",
       "dataset": "edit1.jsonl",
       "width": 2048,
@@ -211,7 +121,12 @@
     "warmup_requests": 1
   },
   "sample_workloads": ["edit_1024x1024_1img", "edit_1024x1024_3img"],
-  "peak_hbm_workloads": ["edit_1024x1024_3img", "edit_2048x2048_3img"],
+  "memory_table": [
+    "edit_1024x1024_1img",
+    "edit_1024x1024_3img",
+    "edit_2048x2048_1img",
+    "edit_2048x2048_3img"
+  ],
   "recipe": "recipes/Qwen/Qwen-Image-Edit-2511-NPU-A3.md",
   "image": {
     "tag": "quay.io/ascend/vllm-omni:v0.34.0-a3",

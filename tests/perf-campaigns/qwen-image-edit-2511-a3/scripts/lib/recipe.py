@@ -329,11 +329,14 @@ def render_peak_hbm_table(
     wmap = {str(w["name"]): w for w in campaign["workloads"]}
     rows: list[list[tuple[str, bool]]] = []
     missing: list[str] = []
-    for name in campaign["peak_hbm_workloads"]:
+    for name in campaign["memory_table"]:
         workload = wmap.get(str(name))
         if workload is None:
             continue
-        resolution = f"{workload['width']}x{workload['height']}"
+        if campaign["task"] == "edit":
+            resolution = f"{workload['width']}x{workload['height']}, {workload['condition_images']} img"
+        else:
+            resolution = f"{workload['width']}x{workload['height']}"
         for profile in PROFILE_ORDER:
             profile_cfg = campaign["profiles"].get(profile)
             if profile_cfg is None:
@@ -392,7 +395,7 @@ def check_recipe(
     )
     peak_has_data = False
     for profile in PROFILE_ORDER:
-        for name in campaign["peak_hbm_workloads"]:
+        for name in campaign["memory_table"]:
             summary = summaries.get((profile, str(name)))
             if not summary_is_success(summary):
                 continue
