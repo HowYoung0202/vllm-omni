@@ -134,12 +134,7 @@
     }
   },
   "sample_workloads": ["edit_1024x1024_1img", "edit_1024x1024_3img"],
-  "memory_table": [
-    "edit_1024x1024_1img",
-    "edit_1024x1024_3img",
-    "edit_2048x2048_1img",
-    "edit_2048x2048_3img"
-  ],
+  "memory_table": ["edit_1024x1024_3img", "edit_2048x2048_3img"],
   "recipe": "recipes/Qwen/Qwen-Image-Edit-2511-NPU-A3.md",
   "image": {
     "tag": "quay.io/ascend/vllm-omni:v0.34.0-a3",
