@@ -374,11 +374,38 @@ def _kill_process_tree(pid: int) -> None:
 # ---------------------------------------------------------------------------
 
 
-def _resolve_offline_model(model: str) -> str:
+def _service_subprocess_env(base_env: dict[str, str]) -> dict[str, str]:
+    """Remove benchmark-client-only timeout hook settings from the server env."""
+    env = dict(base_env)
+    env.pop("DIFFUSION_REQUEST_TIMEOUT", None)
+    hook_dir = env.pop("DIFFUSION_TIMEOUT_HOOK_DIR", None)
+    pythonpath = env.get("PYTHONPATH")
+    if pythonpath:
+        hook_norm = os.path.normcase(os.path.abspath(hook_dir)) if hook_dir else None
+        kept: list[str] = []
+        for entry in pythonpath.split(os.pathsep):
+            if not entry:
+                continue
+            entry_norm = os.path.normcase(os.path.abspath(entry))
+            if hook_norm is not None and entry_norm == hook_norm:
+                continue
+            parts = Path(entry_norm).parts
+            if len(parts) >= 3 and parts[-1] == "timeout_hook" and parts[-2] == "lib" and parts[-3] == "scripts":
+                continue
+            kept.append(entry)
+        if kept:
+            env["PYTHONPATH"] = os.pathsep.join(kept)
+        else:
+            env.pop("PYTHONPATH", None)
+    return env
+
+
+def _resolve_offline_model(model: str, revision: str | None = None) -> str:
     """Resolve a model string to a local directory.
 
     Local paths pass through unchanged. HF repo ids are resolved to their local
-    snapshot dir when ``HF_HUB_OFFLINE`` is set. ``repo_id/subfolder`` (e.g.
+    snapshot dir when ``HF_HUB_OFFLINE`` is set; ``revision`` (from serve_args)
+    pins the snapshot directory. ``repo_id/subfolder`` (e.g.
     ``MiniMaxAI/MiniMax-H3/FL2VA``) is resolved to the matching partition
     subfolder of the snapshot, downloading only that subfolder when online.
     """
@@ -419,7 +446,8 @@ def _resolve_offline_model(model: str) -> str:
 
     if not huggingface_hub.constants.HF_HUB_OFFLINE:
         return model
-    return hf_api().snapshot_download(model, local_files_only=True)
+    # A pinned download (``hf download --revision <sha>``) caches no refs/main.
+    return hf_api().snapshot_download(model, revision=revision, local_files_only=True)
 
 
 class DiffusionServer:
@@ -439,7 +467,14 @@ class DiffusionServer:
         port: int | None = None,
     ) -> None:
         self.server_cfg: dict[str, Any] = server_cfg
-        self.model = _resolve_offline_model(server_cfg["model"])
+        serve_args_dict = server_cfg.get("serve_args_dict")
+        if not isinstance(serve_args_dict, dict):
+            raw_serve_args = server_cfg.get("serve_args")
+            serve_args_dict = raw_serve_args if isinstance(raw_serve_args, dict) else {}
+        revision = serve_args_dict.get("revision")
+        self.model = _resolve_offline_model(
+            server_cfg["model"], revision=str(revision) if revision is not None else None
+        )
         self.serve_args = server_cfg["serve_args"]
         self.host = "127.0.0.1"
         self.port = port if port is not None else get_open_port(self.host)
@@ -447,7 +482,7 @@ class DiffusionServer:
         self.test_name: str = ""
 
     def _start_server(self) -> None:
-        env = os.environ.copy()
+        env = _service_subprocess_env(os.environ.copy())
         env["VLLM_WORKER_MULTIPROC_METHOD"] = "spawn"
         # Give each run its own writable video-storage dir. The server default
         # (/tmp/storage) may be missing or not writable on shared hosts / CI.
@@ -474,8 +509,14 @@ class DiffusionServer:
             env=env,
             cwd=str(Path(__file__).parent.parent.parent.parent),
         )
-        timeout = int(os.environ.get("DIFFUSION_SERVER_TIMEOUT", "1200"))
-        _wait_for_port(self.host, self.port, timeout=timeout, proc=self.proc)
+        try:
+            timeout = int(os.environ.get("DIFFUSION_SERVER_TIMEOUT", "1200"))
+            _wait_for_port(self.host, self.port, timeout=timeout, proc=self.proc)
+        except BaseException:
+            if self.proc is not None:
+                _kill_process_tree(self.proc.pid)
+                self.proc = None
+            raise
         print(f"DiffusionServer ready on {self.host}:{self.port}")
 
     def __enter__(self):
@@ -485,6 +526,7 @@ class DiffusionServer:
     def __exit__(self, *_):
         if self.proc:
             _kill_process_tree(self.proc.pid)
+            self.proc = None
 
 
 # ---------------------------------------------------------------------------
@@ -677,7 +719,14 @@ def diffusion_server(request):
             print()
             print(f"Starting {server_type} server for test: {test_name}")
             server = _make_server(server_cfg)
-            server.__enter__()
+            try:
+                server.__enter__()
+            except BaseException:
+                try:
+                    server.__exit__(None, None, None)
+                except Exception:
+                    pass
+                raise
             server.test_name = test_name
             entry = {"server": server, "remaining": total if reuse else 1}
             if reuse:
