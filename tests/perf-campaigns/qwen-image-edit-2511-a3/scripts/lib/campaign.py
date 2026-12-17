@@ -10,7 +10,7 @@ import math
 import os
 import re
 from collections.abc import Mapping
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 PROFILE_ORDER = ("tp1", "tp2", "sp2", "sp4")
@@ -181,7 +181,7 @@ def validate_campaign(data: Any, source: str = "campaign.json") -> dict[str, Any
     local_path = model.get("local_path", "")
     if not isinstance(local_path, str):
         _fail(source, "model.local_path must be a string")
-    if local_path.strip() and not Path(local_path).is_absolute():
+    if local_path.strip() and not (Path(local_path).is_absolute() or PurePosixPath(local_path).is_absolute()):
         _fail(source, "model.local_path must be an absolute path when set")
 
     task = _require(data, "task", source, "")
