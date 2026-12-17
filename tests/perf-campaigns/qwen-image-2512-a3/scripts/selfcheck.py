@@ -52,6 +52,7 @@ from lib.configs import (  # noqa: E402
     build_memory_config,
     dumps_config,
     generation_extra_body,
+    resolve_model_ref,
     select_workloads,
     test_name_for,
 )
@@ -420,6 +421,18 @@ class CampaignTests(unittest.TestCase):
                 with self.assertRaises(CampaignError):
                     validate_campaign(data)
 
+    def test_model_local_path_accepts_posix_absolute(self) -> None:
+        for local_path in ("/root/.cache/models/Qwen-Image-Edit-2511", str(Path.cwd() / "models")):
+            with self.subTest(local_path=local_path):
+                data = copy.deepcopy(self.campaign)
+                data["model"]["local_path"] = local_path
+                validated = validate_campaign(data)
+                self.assertEqual(validated["model"]["local_path"], local_path)
+        relative = copy.deepcopy(self.campaign)
+        relative["model"]["local_path"] = "relative/models/path"
+        with self.assertRaises(CampaignError):
+            validate_campaign(relative)
+
     def test_resolve_devices_timeouts_and_counts(self) -> None:
         self.assertEqual(resolve_profile_devices(self.campaign, "tp1", {}), ["0"])
         env = {"DEVICES": "4,5,6,7"}
@@ -525,61 +538,77 @@ class ConfigTests(unittest.TestCase):
         self.profiles = [p for p in PROFILE_ORDER if p in self.campaign["profiles"]]
 
     def test_profile_configs(self) -> None:
-        project_rel = config_campaign_rel(self.campaign)
-        runner_task = "t2i" if self.campaign["task"] == "t2i" else "i2i"
-        for profile in self.profiles:
-            with self.subTest(profile=profile):
-                config = build_config(self.campaign, profile, "a3")
-                self.assertEqual(len(config), 1)
-                case = config[0]
-                self.assertEqual(case["test_name"], test_name_for(self.campaign, profile))
-                self.assertEqual(case["server_type"], "vllm-omni")
-                self.assertEqual(case["benchmark_endpoint"], self.campaign["endpoint"])
-                self.assertEqual(case["server_params"]["model"], self.campaign["model"]["hf_id"])
-                serve_args = case["server_params"]["serve_args"]
-                for key, value in self.campaign["profiles"][profile]["serve_args"].items():
-                    self.assertEqual(serve_args[key], value)
-                self.assertIs(serve_args["enforce-eager"], True)
-                self.assertIs(serve_args["trust-remote-code"], True)
-                self.assertEqual(serve_args["revision"], self.campaign["model"]["revision"])
-                mark = case["mark"]
-                self.assertEqual(mark[0]["hardware_marks"]["res"], {"npu": "A3"})
-                self.assertEqual(
-                    mark[0]["hardware_marks"]["num_cards"],
-                    self.campaign["profiles"][profile]["device_count"],
-                )
-                self.assertEqual(mark[1:], ["full_model", "diffusion"])
-                params = case["benchmark_params"]
-                self.assertEqual([p["name"] for p in params], [w["name"] for w in self.campaign["workloads"]])
-                extra = generation_extra_body(self.campaign)
-                self.assertEqual(extra["true_cfg_scale"], 4.0)
-                self.assertNotIn("negative_prompt", extra)
-                if self.campaign["task"] == "edit":
-                    self.assertEqual(extra["guidance_scale"], 1.0)
-                else:
-                    self.assertNotIn("guidance_scale", extra)
-                for param, workload in zip(params, self.campaign["workloads"]):
-                    self.assertEqual(param["dataset"], "custom")
-                    self.assertEqual(param["task"], runner_task)
+        variants: list[tuple[str, dict[str, Any]]] = [("committed", self.campaign)]
+        if str(self.campaign["model"].get("local_path") or "").strip():
+            cleared = copy.deepcopy(self.campaign)
+            cleared["model"]["local_path"] = ""
+            variants.append(("local_path_cleared", cleared))
+        else:
+            local = copy.deepcopy(self.campaign)
+            local["model"]["local_path"] = f"/root/.cache/models/{self.campaign['model']['hf_id']}"
+            variants.append(("local_path_set", local))
+        for variant_name, campaign in variants:
+            project_rel = config_campaign_rel(campaign)
+            runner_task = "t2i" if campaign["task"] == "t2i" else "i2i"
+            local_path = str(campaign["model"].get("local_path") or "").strip()
+            for profile in self.profiles:
+                with self.subTest(variant=variant_name, profile=profile):
+                    config = build_config(campaign, profile, "a3")
+                    self.assertEqual(len(config), 1)
+                    case = config[0]
+                    self.assertEqual(case["test_name"], test_name_for(campaign, profile))
+                    self.assertEqual(case["server_type"], "vllm-omni")
+                    self.assertEqual(case["benchmark_endpoint"], campaign["endpoint"])
+                    expected_model = local_path or campaign["model"]["hf_id"]
+                    self.assertEqual(case["server_params"]["model"], resolve_model_ref(campaign))
+                    self.assertEqual(case["server_params"]["model"], expected_model)
+                    serve_args = case["server_params"]["serve_args"]
+                    for key, value in campaign["profiles"][profile]["serve_args"].items():
+                        self.assertEqual(serve_args[key], value)
+                    self.assertIs(serve_args["enforce-eager"], True)
+                    self.assertIs(serve_args["trust-remote-code"], True)
+                    if local_path:
+                        self.assertNotIn("revision", serve_args)
+                    else:
+                        self.assertEqual(serve_args["revision"], campaign["model"]["revision"])
+                    mark = case["mark"]
+                    self.assertEqual(mark[0]["hardware_marks"]["res"], {"npu": "A3"})
                     self.assertEqual(
-                        param["dataset-path"],
-                        f"{project_rel}/inputs/prompts/{workload['dataset']}",
+                        mark[0]["hardware_marks"]["num_cards"],
+                        campaign["profiles"][profile]["device_count"],
                     )
-                    self.assertTrue((TESTS_DIR / param["dataset-path"]).is_file())
-                    self.assertFalse(Path(param["dataset-path"]).is_absolute())
-                    self.assertFalse(param["dataset-path"].startswith("tests/"))
-                    self.assertEqual(param["num-prompts"], 10)
-                    self.assertEqual(param["max-concurrency"], workload["max_concurrency"])
-                    self.assertEqual(param["warmup-requests"], workload["warmup_requests"])
-                    self.assertEqual(param["width"], workload["width"])
-                    self.assertEqual(param["height"], workload["height"])
-                    self.assertEqual(param["num-inference-steps"], self.campaign["generation"]["steps"])
-                    self.assertEqual(param["seed"], self.campaign["generation"]["seed"])
-                    self.assertEqual(param["extra-body"], extra)
-                    self.assertEqual("save-dir" in param, workload["name"] in self.campaign["sample_workloads"])
-                    if "save-dir" in param:
-                        self.assertTrue(param["save-dir"].startswith(f"{project_rel}/results/a3/samples/"))
-                        self.assertFalse(param["save-dir"].startswith("tests/"))
+                    self.assertEqual(mark[1:], ["full_model", "diffusion"])
+                    params = case["benchmark_params"]
+                    self.assertEqual([p["name"] for p in params], [w["name"] for w in campaign["workloads"]])
+                    extra = generation_extra_body(campaign)
+                    self.assertEqual(extra["true_cfg_scale"], 4.0)
+                    self.assertNotIn("negative_prompt", extra)
+                    if campaign["task"] == "edit":
+                        self.assertEqual(extra["guidance_scale"], 1.0)
+                    else:
+                        self.assertNotIn("guidance_scale", extra)
+                    for param, workload in zip(params, campaign["workloads"]):
+                        self.assertEqual(param["dataset"], "custom")
+                        self.assertEqual(param["task"], runner_task)
+                        self.assertEqual(
+                            param["dataset-path"],
+                            f"{project_rel}/inputs/prompts/{workload['dataset']}",
+                        )
+                        self.assertTrue((TESTS_DIR / param["dataset-path"]).is_file())
+                        self.assertFalse(Path(param["dataset-path"]).is_absolute())
+                        self.assertFalse(param["dataset-path"].startswith("tests/"))
+                        self.assertEqual(param["num-prompts"], 10)
+                        self.assertEqual(param["max-concurrency"], workload["max_concurrency"])
+                        self.assertEqual(param["warmup-requests"], workload["warmup_requests"])
+                        self.assertEqual(param["width"], workload["width"])
+                        self.assertEqual(param["height"], workload["height"])
+                        self.assertEqual(param["num-inference-steps"], campaign["generation"]["steps"])
+                        self.assertEqual(param["seed"], campaign["generation"]["seed"])
+                        self.assertEqual(param["extra-body"], extra)
+                        self.assertEqual("save-dir" in param, workload["name"] in campaign["sample_workloads"])
+                        if "save-dir" in param:
+                            self.assertTrue(param["save-dir"].startswith(f"{project_rel}/results/a3/samples/"))
+                            self.assertFalse(param["save-dir"].startswith("tests/"))
         first = self.campaign["workloads"][0]["name"]
         config = build_config(self.campaign, self.profiles[0], "a3", only=[first])
         self.assertEqual([p["name"] for p in config[0]["benchmark_params"]], [first])
@@ -1484,18 +1513,29 @@ class EnvironmentTests(unittest.TestCase):
             cache = Path(tmp)
             snapshot = cache / repo_dir / "snapshots" / revision
             snapshot.mkdir(parents=True)
-            found = resolve_model_snapshot(self.campaign, {"HF_HUB_CACHE": str(cache)})
+            hf_campaign = copy.deepcopy(self.campaign)
+            hf_campaign["model"]["local_path"] = ""
+            found = resolve_model_snapshot(hf_campaign, {"HF_HUB_CACHE": str(cache)})
+            self.assertEqual(found["source"], "hf_cache")
             self.assertTrue(found["found"])
             self.assertTrue(found["revision_verified"])
             self.assertEqual(Path(found["snapshot_dir"]), snapshot.resolve())
-            missing = resolve_model_snapshot(self.campaign, {"HF_HUB_CACHE": str(cache / "none")})
+            missing = resolve_model_snapshot(hf_campaign, {"HF_HUB_CACHE": str(cache / "none")})
+            self.assertEqual(missing["source"], "hf_cache")
             self.assertFalse(missing["found"])
             self.assertFalse(missing["revision_verified"])
             local_campaign = copy.deepcopy(self.campaign)
             local_campaign["model"]["local_path"] = str(snapshot)
             local_result = resolve_model_snapshot(local_campaign, {})
             self.assertEqual(local_result["source"], "local_path")
+            self.assertTrue(local_result["found"])
             self.assertTrue(local_result["revision_verified"])
+            missing_local_campaign = copy.deepcopy(local_campaign)
+            missing_local_campaign["model"]["local_path"] = str(cache / "missing-local")
+            missing_local = resolve_model_snapshot(missing_local_campaign, {})
+            self.assertEqual(missing_local["source"], "local_path")
+            self.assertFalse(missing_local["found"])
+            self.assertFalse(missing_local["revision_verified"])
         self.assertEqual(parse_driver_version("Version=25.5.0\nInnerversion=x\n"), "25.5.0")
         self.assertIsNone(parse_driver_version(""))
 
