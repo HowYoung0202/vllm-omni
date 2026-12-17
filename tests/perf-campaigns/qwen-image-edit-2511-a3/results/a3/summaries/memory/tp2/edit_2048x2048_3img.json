@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "slug": "qwen-image-edit-2511-a3",
+  "machine": "a3",
+  "profile": "tp2",
+  "workload": "edit_2048x2048_3img",
+  "run_kind": "memory",
+  "run_id": "memory_tp2_tp2__edit_2048x2048_3img_20261216-150825_161769_28052",
+  "task": "edit",
+  "model_id": "Qwen/Qwen-Image-Edit-2511",
+  "model_revision": "6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9",
+  "campaign_digest": "c0178ff1b399c8754074a55cf07ec57402d05a8b4c2291cab650121ea07cc9ed",
+  "git_sha": "279508f72d7e42a3e273be999cca9efe931144ca",
+  "timestamp": "20261216-150957",
+  "steps": 40,
+  "true_cfg_scale": 4.0,
+  "guidance_scale": 1.0,
+  "negative_prompt": null,
+  "width": 2048,
+  "height": 2048,
+  "condition_images": 3,
+  "num_prompts": 2,
+  "warmup_requests": 1,
+  "max_concurrency": 1,
+  "status": "success",
+  "error": null,
+  "median_s": 141.9853646365009,
+  "mean_s": 141.9853646365009,
+  "p95_s": 142.85667046794987,
+  "p99_s": 142.9341198751898,
+  "throughput_qps": 0.0070429576262088355,
+  "completed": 2,
+  "failed": 0,
+  "request_errors": [],
+  "memory": {
+    "unit": "GB",
+    "mb_per_gb": 1024.0,
+    "devices": [
+      "4",
+      "5"
+    ],
+    "per_die": {
+      "4": {
+        "peak_gb": 59.558,
+        "mean_gb": 48.025,
+        "peak_mb": 60987,
+        "mean_mb": 49177.87,
+        "samples": 108
+      },
+      "5": {
+        "peak_gb": 59.305,
+        "mean_gb": 47.605,
+        "peak_mb": 60728,
+        "mean_mb": 48747.972,
+        "samples": 108
+      }
+    },
+    "peak_hbm_per_die_gb": 59.431,
+    "mean_hbm_per_die_gb": 47.815,
+    "complete": true
+  },
+  "artifacts": {
+    "raw_file": "/root/vllm-omni-edit2511/tests/perf-campaigns/qwen-image-edit-2511-a3/results/a3/raw/memory_tp2_tp2__edit_2048x2048_3img_20261216-150825_161769_28052/diffusion_result_memory__tp2__edit_2048x2048_3img_910_20261216-150843.json",
+    "log_file": "/root/vllm-omni-edit2511/tests/perf-campaigns/qwen-image-edit-2511-a3/results/a3/logs/run_memory_tp2_tp2__edit_2048x2048_3img_20261216-150825_161769_28052.log",
+    "omni_timing_file": "/root/vllm-omni-edit2511/tests/perf-campaigns/qwen-image-edit-2511-a3/results/a3/timings/omni_timing_memory_tp2_tp2__edit_2048x2048_3img_20261216-150825_161769_28052.txt",
+    "npu_before": "/root/vllm-omni-edit2511/tests/perf-campaigns/qwen-image-edit-2511-a3/results/a3/npu/npu_before_memory_tp2_tp2__edit_2048x2048_3img_20261216-150825_161769_28052.txt",
+    "npu_samples": "/root/vllm-omni-edit2511/tests/perf-campaigns/qwen-image-edit-2511-a3/results/a3/npu/npu_samples_memory_tp2_tp2__edit_2048x2048_3img_20261216-150825_161769_28052.txt",
+    "npu_after": "/root/vllm-omni-edit2511/tests/perf-campaigns/qwen-image-edit-2511-a3/results/a3/npu/npu_after_memory_tp2_tp2__edit_2048x2048_3img_20261216-150825_161769_28052.txt",
+    "config_file": "/root/vllm-omni-edit2511/tests/perf-campaigns/qwen-image-edit-2511-a3/results/a3/configs/runs/memory__tp2__edit_2048x2048_3img.json"
+  }
+}

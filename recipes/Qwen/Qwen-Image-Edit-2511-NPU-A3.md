@@ -71,7 +71,23 @@ internal test assets; the automation harness is not synced to the repository.
 ## Software environment
 
 <!-- fill:begin software-env -->
-_Not measured yet: this table is filled by the measurement run._
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>Image</td><td>quay.io/ascend/vllm-omni:v0.34.0-a3 (sha256:584e105786b352505427ef81b9080b90267e12114462221f3db41b7988eb044b)</td></tr>
+<tr><td>OS</td><td>Ubuntu 22.04.5 LTS</td></tr>
+<tr><td>vLLM / vLLM-Ascend</td><td>vLLM 0.34.0; vLLM-Ascend 0.19.1rc2.dev3635+g19c063b54</td></tr>
+<tr><td>vLLM-Omni</td><td>0.34.0+npu (06a28821a7f72bdb436c3df656b10f67fded0846)</td></tr>
+<tr><td>Runtime</td><td>CANN 9.3.0; torch_npu 2.10.0.post7; PyTorch 2.10.0+cpu</td></tr>
+<tr><td>Driver</td><td>25.5.0</td></tr>
+<tr><td>Environment</td><td>PYTORCH_NPU_ALLOC_CONF=expandable_segments:True; VLLM_WORKER_MULTIPROC_METHOD=spawn</td></tr>
+</tbody>
+</table>
 <!-- fill:end software-env -->
 
 ## Command
@@ -250,19 +266,78 @@ manifest in this format.
 ### Measured environment
 
 <!-- fill:begin measured-env -->
-_Not measured yet: this table is filled by the measurement run._
+<table>
+<thead>
+<tr>
+<th>Hardware</th>
+<th>Image</th>
+<th>digest</th>
+<th>vllm-omni tag</th>
+<th>commit</th>
+<th>CANN</th>
+<th>torch_npu</th>
+<th>Measured at</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>Atlas 800I A3</td><td>quay.io/ascend/vllm-omni:v0.34.0-a3</td><td>sha256:584e105786b352505427ef81b9080b90267e12114462221f3db41b7988eb044b</td><td>v0.34.0</td><td>06a28821a7f72bdb436c3df656b10f67fded0846</td><td>CANN 9.3.0</td><td>2.10.0.post7</td><td>20261216-152251</td></tr>
+</tbody>
+</table>
 <!-- fill:end measured-env -->
 
 ### Multi-image edit latency (s, median)
 
 <!-- fill:begin edit-latency -->
-_Not measured yet: this table is filled by the measurement run._
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Workload</th>
+<th>Steps</th>
+<th>TP1</th>
+<th>TP2</th>
+<th>SP2</th>
+<th>SP4</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>Qwen-Image-Edit-2511</td><td>1024x1024, 1 img</td><td align="right">40</td><td align="right">40.82 s</td><td align="right">26.44 s</td><td align="right">24.54 s</td><td align="right">15.30 s</td></tr>
+<tr><td>Qwen-Image-Edit-2511</td><td>1024x1024, 2 img</td><td align="right">40</td><td align="right">71.45 s</td><td align="right">43.08 s</td><td align="right">39.81 s</td><td align="right">23.08 s</td></tr>
+<tr><td>Qwen-Image-Edit-2511</td><td>1024x1024, 3 img</td><td align="right">40</td><td align="right">111.65 s</td><td align="right">63.47 s</td><td align="right">59.15 s</td><td align="right">32.69 s</td></tr>
+<tr><td>Qwen-Image-Edit-2511</td><td>2048x2048, 1 img</td><td align="right">40</td><td align="right">—</td><td align="right">84.54 s</td><td align="right">—</td><td align="right">—</td></tr>
+<tr><td>Qwen-Image-Edit-2511</td><td>2048x2048, 2 img</td><td align="right">40</td><td align="right">—</td><td align="right">110.77 s</td><td align="right">—</td><td align="right">—</td></tr>
+<tr><td>Qwen-Image-Edit-2511</td><td>2048x2048, 3 img</td><td align="right">40</td><td align="right">—</td><td align="right">142.98 s</td><td align="right">—</td><td align="right">—</td></tr>
+</tbody>
+</table>
+<p>Missing cells: TP1 × 2048x2048, 1 img (incomplete: 0/10 requests completed (OOM)); SP2 × 2048x2048, 1 img (incomplete: 0/10 requests completed (OOM)); SP4 × 2048x2048, 1 img (incomplete: 0/10 requests completed (OOM)); TP1 × 2048x2048, 2 img (incomplete: 0/10 requests completed (OOM)); SP2 × 2048x2048, 2 img (incomplete: 0/10 requests completed (OOM)); SP4 × 2048x2048, 2 img (incomplete: 0/10 requests completed (OOM)); TP1 × 2048x2048, 3 img (incomplete: 0/10 requests completed (OOM)); SP2 × 2048x2048, 3 img (incomplete: 0/10 requests completed (OOM)); SP4 × 2048x2048, 3 img (incomplete: 0/10 requests completed (OOM))</p>
 <!-- fill:end edit-latency -->
 
 ### Peak HBM per die (npu-smi)
 
 <!-- fill:begin peak-hbm -->
-_Not measured yet: this table is filled by the measurement run._
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Task</th>
+<th>Parallelism</th>
+<th>Resolution</th>
+<th>NPU dies</th>
+<th>Peak HBM/die</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>Qwen-Image-Edit-2511</td><td>Multi-image edit</td><td>TP1</td><td>1024x1024, 3 img</td><td align="right">1</td><td align="right">62.3 GB</td></tr>
+<tr><td>Qwen-Image-Edit-2511</td><td>Multi-image edit</td><td>TP2</td><td>1024x1024, 3 img</td><td align="right">2</td><td align="right">43.7 GB</td></tr>
+<tr><td>Qwen-Image-Edit-2511</td><td>Multi-image edit</td><td>SP2</td><td>1024x1024, 3 img</td><td align="right">2</td><td align="right">63.1 GB</td></tr>
+<tr><td>Qwen-Image-Edit-2511</td><td>Multi-image edit</td><td>SP4</td><td>1024x1024, 3 img</td><td align="right">4</td><td align="right">63.1 GB</td></tr>
+<tr><td>Qwen-Image-Edit-2511</td><td>Multi-image edit</td><td>TP1</td><td>2048x2048, 3 img</td><td align="right">1</td><td align="right">—</td></tr>
+<tr><td>Qwen-Image-Edit-2511</td><td>Multi-image edit</td><td>TP2</td><td>2048x2048, 3 img</td><td align="right">2</td><td align="right">59.4 GB</td></tr>
+<tr><td>Qwen-Image-Edit-2511</td><td>Multi-image edit</td><td>SP2</td><td>2048x2048, 3 img</td><td align="right">2</td><td align="right">—</td></tr>
+<tr><td>Qwen-Image-Edit-2511</td><td>Multi-image edit</td><td>SP4</td><td>2048x2048, 3 img</td><td align="right">4</td><td align="right">—</td></tr>
+</tbody>
+</table>
+<p>Missing cells: TP1 × 2048x2048, 3 img (incomplete: 0/2 requests completed (OOM)); SP2 × 2048x2048, 3 img (incomplete: 0/2 requests completed (OOM)); SP4 × 2048x2048, 3 img (incomplete: 0/2 requests completed (OOM))</p>
 <!-- fill:end peak-hbm -->
 
 ## Notes

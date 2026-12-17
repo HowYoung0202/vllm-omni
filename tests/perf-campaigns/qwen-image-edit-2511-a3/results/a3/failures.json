@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "machine": "a3",
+  "updated_at": "2026-12-16T15:26:28Z",
+  "failures": [
+    {
+      "run_kind": "latency",
+      "profile": "sp2",
+      "workload": "edit_2048x2048_1img",
+      "reason": "incomplete: 0/10 requests completed (OOM)",
+      "timestamp": "20261216-144140",
+      "summary_file": "/root/vllm-omni-edit2511/tests/perf-campaigns/qwen-image-edit-2511-a3/results/a3/summaries/latency/sp2/edit_2048x2048_1img.json"
+    },
+    {
+      "run_kind": "latency",
+      "profile": "sp2",
+      "workload": "edit_2048x2048_2img",
+      "reason": "incomplete: 0/10 requests completed (OOM)",
+      "timestamp": "20261216-144150",
+      "summary_file": "/root/vllm-omni-edit2511/tests/perf-campaigns/qwen-image-edit-2511-a3/results/a3/summaries/latency/sp2/edit_2048x2048_2img.json"
+    },
+    {
+      "run_kind": "latency",
+      "profile": "sp2",
+      "workload": "edit_2048x2048_3img",
+      "reason": "incomplete: 0/10 requests completed (OOM)",
+      "timestamp": "20261216-144200",
+      "summary_file": "/root/vllm-omni-edit2511/tests/perf-campaigns/qwen-image-edit-2511-a3/results/a3/summaries/latency/sp2/edit_2048x2048_3img.json"
+    },
+    {
+      "run_kind": "latency",
+      "profile": "sp4",
+      "workload": "edit_2048x2048_1img",
+      "reason": "incomplete: 0/10 requests completed (OOM)",
+      "timestamp": "20261216-145617",
+      "summary_file": "/root/vllm-omni-edit2511/tests/perf-campaigns/qwen-image-edit-2511-a3/results/a3/summaries/latency/sp4/edit_2048x2048_1img.json"
+    },
+    {
+      "run_kind": "latency",
+      "profile": "sp4",
+      "workload": "edit_2048x2048_2img",
+      "reason": "incomplete: 0/10 requests completed (OOM)",
+      "timestamp": "20261216-145624",
+      "summary_file": "/root/vllm-omni-edit2511/tests/perf-campaigns/qwen-image-edit-2511-a3/results/a3/summaries/latency/sp4/edit_2048x2048_2img.json"
+    },
+    {
+      "run_kind": "latency",
+      "profile": "sp4",
+      "workload": "edit_2048x2048_3img",
+      "reason": "incomplete: 0/10 requests completed (OOM)",
+      "timestamp": "20261216-145632",
+      "summary_file": "/root/vllm-omni-edit2511/tests/perf-campaigns/qwen-image-edit-2511-a3/results/a3/summaries/latency/sp4/edit_2048x2048_3img.json"
+    },
+    {
+      "run_kind": "latency",
+      "profile": "tp1",
+      "workload": "edit_2048x2048_1img",
+      "reason": "incomplete: 0/10 requests completed (OOM)",
+      "timestamp": "20261216-125747",
+      "summary_file": "/root/vllm-omni-edit2511/tests/perf-campaigns/qwen-image-edit-2511-a3/results/a3/summaries/latency/tp1/edit_2048x2048_1img.json"
+    },
+    {
+      "run_kind": "latency",
+      "profile": "tp1",
+      "workload": "edit_2048x2048_2img",
+      "reason": "incomplete: 0/10 requests completed (OOM)",
+      "timestamp": "20261216-125800",
+      "summary_file": "/root/vllm-omni-edit2511/tests/perf-campaigns/qwen-image-edit-2511-a3/results/a3/summaries/latency/tp1/edit_2048x2048_2img.json"
+    },
+    {
+      "run_kind": "latency",
+      "profile": "tp1",
+      "workload": "edit_2048x2048_3img",
+      "reason": "incomplete: 0/10 requests completed (OOM)",
+      "timestamp": "20261216-125801",
+      "summary_file": "/root/vllm-omni-edit2511/tests/perf-campaigns/qwen-image-edit-2511-a3/results/a3/summaries/latency/tp1/edit_2048x2048_3img.json"
+    },
+    {
+      "run_kind": "memory",
+      "profile": "sp2",
+      "workload": "edit_2048x2048_3img",
+      "reason": "incomplete: 0/2 requests completed (OOM)",
+      "timestamp": "20261216-152039",
+      "summary_file": "/root/vllm-omni-edit2511/tests/perf-campaigns/qwen-image-edit-2511-a3/results/a3/summaries/memory/sp2/edit_2048x2048_3img.json"
+    },
+    {
+      "run_kind": "memory",
+      "profile": "sp4",
+      "workload": "edit_2048x2048_3img",
+      "reason": "incomplete: 0/2 requests completed (OOM)",
+      "timestamp": "20261216-152556",
+      "summary_file": "/root/vllm-omni-edit2511/tests/perf-campaigns/qwen-image-edit-2511-a3/results/a3/summaries/memory/sp4/edit_2048x2048_3img.json"
+    },
+    {
+      "run_kind": "memory",
+      "profile": "tp1",
+      "workload": "edit_2048x2048_3img",
+      "reason": "incomplete: 0/2 requests completed (OOM)",
+      "timestamp": "20261216-150335",
+      "summary_file": "/root/vllm-omni-edit2511/tests/perf-campaigns/qwen-image-edit-2511-a3/results/a3/summaries/memory/tp1/edit_2048x2048_3img.json"
+    }
+  ]
+}
