@@ -271,7 +271,8 @@ def _missing_reason(summary: Mapping[str, Any] | None, *, field: str = "latency"
     if summary is None:
         return "memory not measured" if field == "memory" else "not measured"
     if not summary_is_success(summary):
-        return str(summary.get("error") or "failed")
+        error = str(summary.get("error") or "failed")
+        return "OOM" if "oom" in error.lower() else error
     if field == "latency":
         return "missing latency" if not isinstance(summary.get("median_s"), (int, float)) else "not measured"
     memory = summary.get("memory")
@@ -292,10 +293,56 @@ def _fmt_hbm(value: Any) -> str:
     return f"{float(value):.1f} GB"
 
 
-def _missing_note(missing: Sequence[str]) -> list[str]:
+def _format_image_counts(counts: Sequence[int]) -> str:
+    values = sorted({int(count) for count in counts})
+    if not values:
+        return ""
+    parts: list[str] = []
+    start = previous = values[0]
+    for value in values[1:]:
+        if value == previous + 1:
+            previous = value
+            continue
+        parts.append(str(start) if start == previous else f"{start}-{previous}")
+        start = previous = value
+    parts.append(str(start) if start == previous else f"{start}-{previous}")
+    return f"{', '.join(parts)} img"
+
+
+def _missing_note(
+    missing: Sequence[tuple[str, Mapping[str, Any], str]],
+    *,
+    task: str,
+    profile_order: Sequence[str],
+) -> list[str]:
     if not missing:
         return []
-    return [f"<p>Missing cells: {'; '.join(html.escape(item, quote=False) for item in missing)}</p>"]
+    groups: dict[tuple[int, int, str], list[tuple[str, int | None]]] = {}
+    for profile, workload, reason in missing:
+        key = (int(workload["width"]), int(workload["height"]), reason)
+        count = int(workload["condition_images"]) if task == "edit" else None
+        groups.setdefault(key, []).append((str(profile).upper(), count))
+    profile_rank = {str(profile).upper(): index for index, profile in enumerate(profile_order)}
+    parts: list[str] = []
+    needs_single_card_note = False
+    for (width, height, reason), cells in groups.items():
+        profiles: list[str] = []
+        counts: list[int] = []
+        for profile, count in cells:
+            if profile not in profiles:
+                profiles.append(profile)
+            if count is not None:
+                counts.append(count)
+        profiles.sort(key=lambda profile: profile_rank.get(profile, len(profile_rank)))
+        resolution = f"{width}x{height}"
+        counts_suffix = f" ({_format_image_counts(counts)})" if counts else ""
+        parts.append(f"{'/'.join(profiles)} × {resolution}{counts_suffix} — {reason}")
+        if task == "edit" and resolution == "2048x2048" and reason == "OOM":
+            needs_single_card_note = True
+    note = "; ".join(parts)
+    if needs_single_card_note:
+        note += " (2048x2048 cannot run on a single card; SP does not shard weights)"
+    return [f"<p>Missing cells: {html.escape(note + '.', quote=False)}</p>"]
 
 
 def render_latency_table(
@@ -308,7 +355,7 @@ def render_latency_table(
     profiles = list(campaign["profiles"].keys())
     headers = ["Model", "Workload", "Steps", *[p.upper() for p in profiles]]
     rows: list[list[tuple[str, bool]]] = []
-    missing: list[str] = []
+    missing: list[tuple[str, Mapping[str, Any], str]] = []
     for workload in campaign["workloads"]:
         name = str(workload["name"])
         if task == "t2i":
@@ -336,10 +383,11 @@ def render_latency_table(
                 row.append((_fmt_latency(median), True))
             else:
                 row.append(("—", True))
-                missing.append(f"{profile.upper()} × {label} ({_missing_reason(summary, field='latency')})")
+                reason = _missing_reason(summary, field="latency")
+                missing.append((str(profile), workload, reason))
         rows.append(row)
     lines = _html_table(headers, rows).splitlines()
-    lines.extend(_missing_note(missing))
+    lines.extend(_missing_note(missing, task=str(task), profile_order=[str(p) for p in profiles]))
     return "\n".join(lines)
 
 
@@ -352,7 +400,7 @@ def render_peak_hbm_table(
     headers = ["Model", "Task", "Parallelism", "Resolution", "NPU dies", "Peak HBM/die"]
     wmap = {str(w["name"]): w for w in campaign["workloads"]}
     rows: list[list[tuple[str, bool]]] = []
-    missing: list[str] = []
+    missing: list[tuple[str, Mapping[str, Any], str]] = []
     for name in campaign["memory_table"]:
         workload = wmap.get(str(name))
         if workload is None:
@@ -374,7 +422,8 @@ def render_peak_hbm_table(
                 peak_text = _fmt_hbm(peak)
             else:
                 peak_text = "—"
-                missing.append(f"{profile.upper()} × {resolution} ({_missing_reason(summary, field='memory')})")
+                reason = _missing_reason(summary, field="memory")
+                missing.append((str(profile), workload, reason))
             row: list[tuple[str, bool]] = [
                 (model_name, False),
                 (task_label, False),
@@ -385,7 +434,13 @@ def render_peak_hbm_table(
             ]
             rows.append(row)
     lines = _html_table(headers, rows).splitlines()
-    lines.extend(_missing_note(missing))
+    lines.extend(
+        _missing_note(
+            missing,
+            task=str(campaign["task"]),
+            profile_order=[str(profile) for profile in campaign["profiles"]],
+        )
+    )
     return "\n".join(lines)
 
 

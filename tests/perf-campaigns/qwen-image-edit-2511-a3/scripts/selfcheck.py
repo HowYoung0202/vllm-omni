@@ -90,7 +90,9 @@ from lib.recipe import (  # noqa: E402
     load_environment,
     load_summaries,
     parse_recipe_blocks,
+    render_latency_table,
     render_measured_env,
+    render_peak_hbm_table,
     render_software_env,
     replace_recipe_blocks,
 )
@@ -1202,7 +1204,7 @@ class RecipeTests(unittest.TestCase):
                 failed_latency=failed_latency,
                 missing_memory=missing_memory,
                 failed_memory=failed_memory,
-                fail_reason="OOM",
+                fail_reason="incomplete: 0/10 requests completed (OOM)",
             )
             env = load_environment(results_root, "a3")
             latency_summaries = load_summaries(results_root, "a3", "latency", campaign=self.campaign)
@@ -1253,6 +1255,175 @@ class RecipeTests(unittest.TestCase):
                 first_peak_name = self.campaign["memory_table"][0]
                 first_peak_index = next(idx for idx, item in enumerate(workloads) if item["name"] == first_peak_name)
                 self.assertIn(f"{20.0 + first_peak_index * 0.1:.1f} GB", peak)
+
+            latency_note = next(line for line in latency.splitlines() if line.startswith("<p>Missing cells:"))
+            peak_note = next(line for line in peak.splitlines() if line.startswith("<p>Missing cells:"))
+            workload_map = {str(w["name"]): w for w in workloads}
+            memory0 = workload_map[str(self.campaign["memory_table"][0])]
+            memory1 = workload_map[str(self.campaign["memory_table"][1])]
+            first_latency = workloads[0]
+            second_latency = workloads[1]
+            if self.campaign["task"] == "edit":
+                self.assertEqual(
+                    latency_note,
+                    "<p>Missing cells: "
+                    f"TP2 × {first_latency['width']}x{first_latency['height']} "
+                    f"({first_latency['condition_images']} img) — not measured; "
+                    f"SP2 × {second_latency['width']}x{second_latency['height']} "
+                    f"({second_latency['condition_images']} img) — OOM.</p>",
+                )
+                self.assertEqual(
+                    peak_note,
+                    "<p>Missing cells: "
+                    f"TP2 × {memory0['width']}x{memory0['height']} "
+                    f"({memory0['condition_images']} img) — memory not measured; "
+                    f"SP2 × {memory1['width']}x{memory1['height']} "
+                    f"({memory1['condition_images']} img) — OOM "
+                    "(2048x2048 cannot run on a single card; SP does not shard weights).</p>",
+                )
+            else:
+                self.assertEqual(
+                    latency_note,
+                    "<p>Missing cells: "
+                    f"TP2 × {first_latency['width']}x{first_latency['height']} — not measured; "
+                    f"SP2 × {second_latency['width']}x{second_latency['height']} — OOM.</p>",
+                )
+                self.assertEqual(
+                    peak_note,
+                    "<p>Missing cells: "
+                    f"TP2 × {memory0['width']}x{memory0['height']} — memory not measured; "
+                    f"SP2 × {memory1['width']}x{memory1['height']} — OOM.</p>",
+                )
+            self.assertNotIn("incomplete:", latency)
+            self.assertNotIn("incomplete:", peak)
+
+    def test_missing_cell_notes_grouping_and_task_specifics(self) -> None:
+        def make_campaign(task: str, counts: tuple[int, ...]) -> dict[str, Any]:
+            campaign = copy.deepcopy(self.campaign)
+            campaign["task"] = task
+            base = copy.deepcopy(campaign["workloads"][0])
+            workloads: list[dict[str, Any]] = []
+            for count in counts:
+                workload = copy.deepcopy(base)
+                name = f"{task}_2048x2048_{count}img" if task == "edit" else f"{task}_2048x2048"
+                workload.update(
+                    {
+                        "name": name,
+                        "width": 2048,
+                        "height": 2048,
+                        "condition_images": count if task == "edit" else 0,
+                    }
+                )
+                workloads.append(workload)
+            campaign["workloads"] = workloads
+            campaign["memory_table"] = [workloads[-1]["name"]] if task == "edit" else [workloads[0]["name"]]
+            return campaign
+
+        edit_campaign = make_campaign("edit", (1, 2, 3))
+        edit_latency_summaries: dict[tuple[str, str], dict[str, Any]] = {}
+        for profile in edit_campaign["profiles"]:
+            for workload in edit_campaign["workloads"]:
+                if profile == "tp2":
+                    summary = _success_summary(edit_campaign, profile, workload, median=1.0, peak_gb=1.0)
+                else:
+                    summary = _failed_summary(
+                        edit_campaign,
+                        profile,
+                        workload,
+                        run_kind="latency",
+                        reason="incomplete: 0/10 requests completed (oom)",
+                    )
+                edit_latency_summaries[(profile, workload["name"])] = summary
+        latency_notes = [
+            line
+            for line in render_latency_table(edit_campaign, edit_latency_summaries).splitlines()
+            if line.startswith("<p>Missing cells:")
+        ]
+        self.assertEqual(
+            latency_notes,
+            [
+                "<p>Missing cells: TP1/SP2/SP4 × 2048x2048 (1-3 img) — OOM "
+                "(2048x2048 cannot run on a single card; SP does not shard weights).</p>"
+            ],
+        )
+
+        edit_memory_summaries: dict[tuple[str, str], dict[str, Any]] = {}
+        memory_workload = edit_campaign["workloads"][-1]
+        for profile in edit_campaign["profiles"]:
+            if profile == "tp2":
+                summary = _success_summary(
+                    edit_campaign, profile, memory_workload, median=1.0, peak_gb=1.0, run_kind="memory"
+                )
+            else:
+                summary = _failed_summary(
+                    edit_campaign,
+                    profile,
+                    memory_workload,
+                    run_kind="memory",
+                    reason="incomplete: 0/2 requests completed (OOM)",
+                )
+            edit_memory_summaries[(profile, memory_workload["name"])] = summary
+        peak_notes = [
+            line
+            for line in render_peak_hbm_table(edit_campaign, edit_memory_summaries).splitlines()
+            if line.startswith("<p>Missing cells:")
+        ]
+        self.assertEqual(
+            peak_notes,
+            [
+                "<p>Missing cells: TP1/SP2/SP4 × 2048x2048 (3 img) — OOM "
+                "(2048x2048 cannot run on a single card; SP does not shard weights).</p>"
+            ],
+        )
+
+        non_oom_campaign = make_campaign("edit", (1,))
+        non_oom_summaries: dict[tuple[str, str], dict[str, Any]] = {}
+        non_oom_workload = non_oom_campaign["workloads"][0]
+        for profile in non_oom_campaign["profiles"]:
+            if profile == "tp1":
+                summary = _failed_summary(
+                    non_oom_campaign,
+                    profile,
+                    non_oom_workload,
+                    run_kind="latency",
+                    reason="RuntimeError: shape mismatch",
+                )
+            else:
+                summary = _success_summary(non_oom_campaign, profile, non_oom_workload, median=1.0, peak_gb=1.0)
+            non_oom_summaries[(profile, non_oom_workload["name"])] = summary
+        non_oom_notes = [
+            line
+            for line in render_latency_table(non_oom_campaign, non_oom_summaries).splitlines()
+            if line.startswith("<p>Missing cells:")
+        ]
+        self.assertEqual(
+            non_oom_notes,
+            ["<p>Missing cells: TP1 × 2048x2048 (1 img) — RuntimeError: shape mismatch.</p>"],
+        )
+
+        t2i_campaign = make_campaign("t2i", (0,))
+        t2i_summaries: dict[tuple[str, str], dict[str, Any]] = {}
+        t2i_workload = t2i_campaign["workloads"][0]
+        for profile in t2i_campaign["profiles"]:
+            if profile == "tp2":
+                summary = _success_summary(t2i_campaign, profile, t2i_workload, median=1.0, peak_gb=1.0)
+            else:
+                summary = _failed_summary(
+                    t2i_campaign,
+                    profile,
+                    t2i_workload,
+                    run_kind="latency",
+                    reason="incomplete: 0/10 requests completed (OOM)",
+                )
+            t2i_summaries[(profile, t2i_workload["name"])] = summary
+        t2i_notes = [
+            line
+            for line in render_latency_table(t2i_campaign, t2i_summaries).splitlines()
+            if line.startswith("<p>Missing cells:")
+        ]
+        self.assertEqual(t2i_notes, ["<p>Missing cells: TP1/SP2/SP4 × 2048x2048 — OOM.</p>"])
+        self.assertNotIn("single card", t2i_notes[0])
+        self.assertNotIn("img", t2i_notes[0])
 
     def test_software_env_not_collected(self) -> None:
         self.assertIn("not collected", render_software_env({}))
