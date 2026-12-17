@@ -423,6 +423,26 @@ class CampaignTests(unittest.TestCase):
                 with self.assertRaises(CampaignError):
                     validate_campaign(data)
 
+    def test_profiles_accept_optional_vae_use_tiling_bool(self) -> None:
+        for bool_value in (True, False):
+            data = copy.deepcopy(self.campaign)
+            for profile in data["profiles"].values():
+                profile["serve_args"]["vae-use-tiling"] = bool_value
+            validated = validate_campaign(data)
+            for profile in validated["profiles"].values():
+                self.assertIs(profile["serve_args"]["vae-use-tiling"], bool_value)
+        invalid_values: list[Any] = ["true", 1, None, []]
+        for invalid_value in invalid_values:
+            with self.subTest(invalid_value=invalid_value):
+                data = copy.deepcopy(self.campaign)
+                data["profiles"]["tp1"]["serve_args"]["vae-use-tiling"] = invalid_value
+                with self.assertRaises(CampaignError):
+                    validate_campaign(data)
+        unknown = copy.deepcopy(self.campaign)
+        unknown["profiles"]["tp1"]["serve_args"]["unknown-flag"] = True
+        with self.assertRaises(CampaignError):
+            validate_campaign(unknown)
+
     def test_model_local_path_accepts_posix_absolute(self) -> None:
         for local_path in ("/root/.cache/models/Qwen-Image-Edit-2511", str(Path.cwd() / "models")):
             with self.subTest(local_path=local_path):

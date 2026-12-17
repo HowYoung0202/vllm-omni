@@ -110,9 +110,11 @@ def _validate_profiles(data: Mapping[str, Any], source: str) -> None:
         for key, expected_value in expected.items():
             if serve_args.get(key) != expected_value:
                 _fail(source, f"profiles.{name}.serve_args['{key}'] must be {expected_value!r}")
-        extra = sorted(set(serve_args) - set(expected))
+        extra = sorted(set(serve_args) - set(expected) - {"vae-use-tiling"})
         if extra:
             _fail(source, f"profiles.{name}.serve_args has unexpected key(s): {extra}")
+        if "vae-use-tiling" in serve_args and not isinstance(serve_args["vae-use-tiling"], bool):
+            _fail(source, f"profiles.{name}.serve_args['vae-use-tiling'] must be a bool")
 
 
 def _validate_workloads(data: Mapping[str, Any], source: str) -> None:
