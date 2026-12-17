@@ -5,7 +5,7 @@
     "display_name": "Qwen-Image-Edit-2511",
     "hf_id": "Qwen/Qwen-Image-Edit-2511",
     "revision": "6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9",
-    "local_path": ""
+    "local_path": "/root/.cache/models/Qwen-Image-Edit-2511"
   },
   "task": "edit",
   "task_label": "Multi-image edit",
