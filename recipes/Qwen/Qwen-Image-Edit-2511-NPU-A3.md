@@ -309,7 +309,7 @@ manifest in this format.
 <tr><td>Qwen-Image-Edit-2511</td><td>2048x2048, 3 img</td><td align="right">40</td><td align="right">—</td><td align="right">142.98 s</td><td align="right">—</td><td align="right">—</td></tr>
 </tbody>
 </table>
-<p>Missing cells: TP1 × 2048x2048, 1 img (incomplete: 0/10 requests completed (OOM)); SP2 × 2048x2048, 1 img (incomplete: 0/10 requests completed (OOM)); SP4 × 2048x2048, 1 img (incomplete: 0/10 requests completed (OOM)); TP1 × 2048x2048, 2 img (incomplete: 0/10 requests completed (OOM)); SP2 × 2048x2048, 2 img (incomplete: 0/10 requests completed (OOM)); SP4 × 2048x2048, 2 img (incomplete: 0/10 requests completed (OOM)); TP1 × 2048x2048, 3 img (incomplete: 0/10 requests completed (OOM)); SP2 × 2048x2048, 3 img (incomplete: 0/10 requests completed (OOM)); SP4 × 2048x2048, 3 img (incomplete: 0/10 requests completed (OOM))</p>
+<p>Missing cells: TP1/SP2/SP4 × 2048x2048 (1-3 img) — OOM (2048x2048 cannot run on a single card; SP does not shard weights).</p>
 <!-- fill:end edit-latency -->
 
 ### Peak HBM per die (npu-smi)
@@ -337,7 +337,7 @@ manifest in this format.
 <tr><td>Qwen-Image-Edit-2511</td><td>Multi-image edit</td><td>SP4</td><td>2048x2048, 3 img</td><td align="right">4</td><td align="right">—</td></tr>
 </tbody>
 </table>
-<p>Missing cells: TP1 × 2048x2048, 3 img (incomplete: 0/2 requests completed (OOM)); SP2 × 2048x2048, 3 img (incomplete: 0/2 requests completed (OOM)); SP4 × 2048x2048, 3 img (incomplete: 0/2 requests completed (OOM))</p>
+<p>Missing cells: TP1/SP2/SP4 × 2048x2048 (3 img) — OOM (2048x2048 cannot run on a single card; SP does not shard weights).</p>
 <!-- fill:end peak-hbm -->
 
 ## Notes
