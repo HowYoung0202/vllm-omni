@@ -510,6 +510,95 @@ def _collect_image(
     }
 
 
+DEFAULT_CANN_ROOTS = ("/usr/local/Ascend", "/usr/local/ascend")
+DEFAULT_CANN_VERSION_CFG = "/usr/local/Ascend/ascend-toolkit/latest/version.cfg"
+
+
+def _natural_version_key(version: str) -> tuple[tuple[int, int | str], ...]:
+    parts: list[tuple[int, int | str]] = []
+    for token in re.findall(r"[0-9]+|[^0-9]+", version):
+        if token.isdigit():
+            parts.append((0, int(token)))
+        else:
+            parts.append((1, token.lower()))
+    return tuple(parts)
+
+
+def _parse_cann_version_cfg(text: str) -> str | None:
+    running: str | None = None
+    installed: str | None = None
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#") or "=" not in stripped:
+            continue
+        key, _, rhs = stripped.partition("=")
+        key = key.strip()
+        rhs = rhs.strip()
+        if not rhs.startswith("[") or "]" not in rhs:
+            continue
+        if "_" not in key or not (key.endswith("_running_version") or key.endswith("_installed_version")):
+            continue
+        inner = rhs[1 : rhs.rfind("]")]
+        if ":" not in inner:
+            continue
+        value = inner.rsplit(":", 1)[1].strip()
+        if not value:
+            continue
+        if key.endswith("_running_version"):
+            if running is None:
+                running = value
+        elif installed is None:
+            installed = value
+    resolved = running or installed
+    return f"CANN {resolved}" if resolved else None
+
+
+def collect_cann_version(
+    cann_roots: Sequence[str | Path] | None = None,
+    toolkit_version_cfg: str | Path | None = None,
+) -> str | None:
+    """Collect the container CANN version without trusting a foreign toolkit file.
+
+    Selection rules:
+    1. Scan ``cann-*`` directories under the given roots (default
+       /usr/local/Ascend and /usr/local/ascend) and return ``CANN <version>``
+       for the version-highest directory by natural numeric sort (e.g.
+       cann-9.10.0 > cann-9.3.0); ties pick the lexicographically last name.
+    2. Otherwise parse ``runtime_running_version`` / ``runtime_installed_version``
+       entries ``[...,:<version>]`` from version.cfg (running preferred).
+    3. Otherwise return None (never treat a ``# version: 1.0`` header as CANN).
+    """
+    if cann_roots is None:
+        roots = [Path(path) for path in DEFAULT_CANN_ROOTS]
+    elif isinstance(cann_roots, (str, Path)):
+        roots = [Path(cann_roots)]
+    else:
+        roots = [Path(path) for path in cann_roots]
+    candidates: list[tuple[tuple[tuple[int, int | str], ...], str, str]] = []
+    for root in roots:
+        try:
+            entries = sorted(root.iterdir(), key=lambda item: item.name)
+        except OSError:
+            continue
+        for entry in entries:
+            name = entry.name
+            if not name.startswith("cann-"):
+                continue
+            version = name[len("cann-") :].strip()
+            if not version or not entry.is_dir():
+                continue
+            candidates.append((_natural_version_key(version), version, str(entry)))
+    if candidates:
+        _key, version, _path = max(candidates, key=lambda item: (item[0], item[1], item[2]))
+        return f"CANN {version}"
+    cfg_path = Path(toolkit_version_cfg) if toolkit_version_cfg is not None else Path(DEFAULT_CANN_VERSION_CFG)
+    try:
+        cfg_text = cfg_path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    return _parse_cann_version_cfg(cfg_text)
+
+
 def _os_label() -> str:
     content = _read_text("/etc/os-release")
     if content:
@@ -538,9 +627,7 @@ def collect_environment(
     image = _collect_image(campaign, env)
     driver_info = _read_text("/usr/local/Ascend/driver/version.info")
     driver_version = parse_driver_version(driver_info) if driver_info else None
-    cann_version = _sh(["bash", "-c", "cat /usr/local/Ascend/ascend-toolkit/latest/version.cfg 2>/dev/null | head -1"])
-    if not cann_version:
-        cann_version = _read_text("/usr/local/Ascend/ascend-toolkit/latest/version.cfg")
+    cann_version = collect_cann_version()
     versions = collect_versions(python_bin)
     vllm_runtime = collect_vllm_omni_runtime(python_bin)
     campaign_checkout_commit = _sh(["git", "-C", str(repo), "rev-parse", "HEAD"])
@@ -612,6 +699,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     version_warning = runtime_version_warning(environment.get("vllm_omni_version"))
     if version_warning:
         print(version_warning, file=sys.stderr)
+    if environment.get("cann_version") is None:
+        print(
+            "WARNING: CANN version was not collected from cann-* directories or ascend-toolkit/latest/version.cfg",
+            file=sys.stderr,
+        )
     snapshot = environment["model_snapshot"]
     if snapshot.get("revision_verified"):
         print(f"model snapshot verified: {snapshot.get('snapshot_dir')}")
