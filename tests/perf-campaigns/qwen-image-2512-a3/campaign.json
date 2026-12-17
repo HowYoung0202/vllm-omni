@@ -5,7 +5,7 @@
     "display_name": "Qwen-Image-2512",
     "hf_id": "Qwen/Qwen-Image-2512",
     "revision": "25468b98e3276ca6700de15c6628e51b7de54a26",
-    "local_path": ""
+    "local_path": "/root/.cache/models/Qwen-Image-2512"
   },
   "task": "t2i",
   "task_label": "Text-to-image",
@@ -22,7 +22,8 @@
       "device_count": 1,
       "devices": ["0"],
       "serve_args": {
-        "num-gpus": 1
+        "num-gpus": 1,
+        "vae-use-tiling": true
       }
     },
     "tp2": {
@@ -30,7 +31,8 @@
       "devices": ["0", "1"],
       "serve_args": {
         "num-gpus": 2,
-        "tensor-parallel-size": 2
+        "tensor-parallel-size": 2,
+        "vae-use-tiling": true
       }
     },
     "sp2": {
@@ -39,7 +41,8 @@
       "serve_args": {
         "num-gpus": 2,
         "ulysses-degree": 2,
-        "ulysses-mode": "strict"
+        "ulysses-mode": "strict",
+        "vae-use-tiling": true
       }
     },
     "sp4": {
@@ -48,7 +51,8 @@
       "serve_args": {
         "num-gpus": 4,
         "ulysses-degree": 4,
-        "ulysses-mode": "strict"
+        "ulysses-mode": "strict",
+        "vae-use-tiling": true
       }
     }
   },

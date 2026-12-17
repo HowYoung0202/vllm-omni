@@ -30,7 +30,7 @@ extreme probe.
 | Steps | 50 |
 | CFG | `true_cfg_scale=4.0` (model default); no negative prompt |
 | Deployment profiles | TP1 (1 die), TP2 (2-die TP), SP2/SP4 (Ulysses SP) |
-| Server | `vllm serve <model> --omni --enforce-eager --trust-remote-code` |
+| Server | `vllm serve <model> --omni --enforce-eager --trust-remote-code --vae-use-tiling` |
 
 ### Fixed inputs and sample counts
 
@@ -126,7 +126,7 @@ vllm serve Qwen/Qwen-Image-2512 \
   --revision 25468b98e3276ca6700de15c6628e51b7de54a26 \
   --omni --host 0.0.0.0 --port "$PORT" \
   --served-model-name Qwen/Qwen-Image-2512 \
-  --num-gpus 1 --enforce-eager --trust-remote-code
+  --num-gpus 1 --enforce-eager --trust-remote-code --vae-use-tiling
 ```
 
 All measurements use 50 steps, `true_cfg_scale=4.0`, and no negative prompt.
@@ -139,6 +139,9 @@ All measurements use 50 steps, `true_cfg_scale=4.0`, and no negative prompt.
 | TP2 | `0,1` | 2 | `--tensor-parallel-size 2` |
 | SP2 | `0,1` | 2 | `--ulysses-degree 2 --ulysses-mode strict` |
 | SP4 | `0,1,2,3` | 4 | `--ulysses-degree 4 --ulysses-mode strict` |
+
+All profiles add `--vae-use-tiling`: VAE decode tiling keeps the decode
+memory peak within 64 GB/die (required for SP2/SP4 and 2048x2048).
 
 Use `npu-smi` to pick free dies; set `ASCEND_RT_VISIBLE_DEVICES` to those
 visible dies and recreate the container with the matching
@@ -184,9 +187,10 @@ and SP4; table values are medians for that configuration.
 
 **Steps**:
 
-1. Start the server: `vllm serve <model> --omni --enforce-eager --trust-remote-code`,
-   adding `--num-gpus`, `--tensor-parallel-size`, or the Ulysses flags for the
-   chosen profile, and wait for the port;
+1. Start the server: `vllm serve <model> --omni --enforce-eager --trust-remote-code --vae-use-tiling`
+   (VAE decode tiling keeps the decode peak within 64 GB/die), adding `--num-gpus`,
+   `--tensor-parallel-size`, or the Ulysses flags for the chosen profile, and
+   wait for the port;
 2. Send requests per workload: text-to-image via `/v1/images/generations` at
    the official aspect ratios and at 2048x2048;
 3. After one warmup per workload, measure N requests and write the raw result
