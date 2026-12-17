@@ -57,6 +57,7 @@ from lib.configs import (  # noqa: E402
 )
 from lib.environment import (  # noqa: E402
     InputVerificationError,
+    collect_cann_version,
     image_manifest_url,
     omitted_env_key_names,
     parse_direct_url_commit,
@@ -1912,6 +1913,36 @@ class EnvironmentTests(unittest.TestCase):
         self.assertGreaterEqual(len(calls), 2)
         for call in calls:
             self.assertIn("revision=revision", call)
+
+    def test_collect_cann_version(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmpdir = Path(tmp)
+            root = tmpdir / "Ascend"
+            root.mkdir()
+            empty = tmpdir / "empty"
+            empty.mkdir()
+            cfg = tmpdir / "version.cfg"
+
+            (root / "cann-9.3.0").mkdir()
+            self.assertEqual(collect_cann_version([root], cfg), "CANN 9.3.0")
+            (root / "cann-9.10.0").mkdir()
+            self.assertEqual(collect_cann_version([root], cfg), "CANN 9.10.0")
+
+            cfg.write_text("runtime_running_version=[7.6.0.1.220:8.0.RC3.20]\n", encoding="utf-8")
+            self.assertEqual(collect_cann_version([empty], cfg), "CANN 8.0.RC3.20")
+            cfg.write_text(
+                "runtime_installed_version=[7.6.0.1.220:8.0.RC3.30]\n"
+                "runtime_running_version=[7.6.0.1.220:8.0.RC3.20]\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(collect_cann_version([empty], cfg), "CANN 8.0.RC3.20")
+            cfg.write_text("runtime_installed_version=[7.6.0.1.220:8.0.RC3.30]\n", encoding="utf-8")
+            self.assertEqual(collect_cann_version([empty], cfg), "CANN 8.0.RC3.30")
+            cfg.write_text("# version: 1.0\n", encoding="utf-8")
+            self.assertIsNone(collect_cann_version([empty], cfg))
+            cfg.unlink()
+            self.assertIsNone(collect_cann_version([empty], cfg))
+            self.assertIsNone(collect_cann_version([tmpdir / "missing-root"], tmpdir / "missing.cfg"))
 
     def test_runtime_probe_runs_outside_checkout(self) -> None:
         captured: dict[str, Any] = {}
