@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "slug": "qwen-image-2512-a3",
+  "machine": "a3",
+  "profile": "tp1",
+  "workload": "t2i_1328x1328",
+  "run_kind": "memory",
+  "run_id": "memory_tp1_tp1__t2i_1328x1328_20261217-125452_763496_26519",
+  "task": "t2i",
+  "model_id": "Qwen/Qwen-Image-2512",
+  "model_revision": "25468b98e3276ca6700de15c6628e51b7de54a26",
+  "campaign_digest": "bdce818662f514c2fa1295186b546baf966309906c4e119dcc9c2cf441d1ad28",
+  "git_sha": "dbbc760c853d3f122edd9f7bff9e1ab4093466a0",
+  "timestamp": "20261217-125601",
+  "steps": 50,
+  "true_cfg_scale": 4.0,
+  "guidance_scale": null,
+  "negative_prompt": null,
+  "width": 1328,
+  "height": 1328,
+  "condition_images": 0,
+  "num_prompts": 2,
+  "warmup_requests": 1,
+  "max_concurrency": 1,
+  "status": "success",
+  "error": null,
+  "median_s": 37.50230006449419,
+  "mean_s": 37.50230006449419,
+  "p95_s": 37.53837005074092,
+  "p99_s": 37.54157627174063,
+  "throughput_qps": 0.02666485434077814,
+  "completed": 2,
+  "failed": 0,
+  "request_errors": [],
+  "memory": {
+    "unit": "GB",
+    "mb_per_gb": 1024.0,
+    "devices": [
+      "4"
+    ],
+    "per_die": {
+      "4": {
+        "peak_gb": 56.624,
+        "mean_gb": 43.114,
+        "peak_mb": 57983,
+        "mean_mb": 44148.636,
+        "samples": 44
+      }
+    },
+    "peak_hbm_per_die_gb": 56.624,
+    "mean_hbm_per_die_gb": 43.114,
+    "complete": true
+  },
+  "artifacts": {
+    "raw_file": "/root/vllm-omni-2512/tests/perf-campaigns/qwen-image-2512-a3/results/a3/raw/memory_tp1_tp1__t2i_1328x1328_20261217-125452_763496_26519/diffusion_result_memory__tp1__t2i_1328x1328_910_20261217-125509.json",
+    "log_file": "/root/vllm-omni-2512/tests/perf-campaigns/qwen-image-2512-a3/results/a3/logs/run_memory_tp1_tp1__t2i_1328x1328_20261217-125452_763496_26519.log",
+    "omni_timing_file": "/root/vllm-omni-2512/tests/perf-campaigns/qwen-image-2512-a3/results/a3/timings/omni_timing_memory_tp1_tp1__t2i_1328x1328_20261217-125452_763496_26519.txt",
+    "npu_before": "/root/vllm-omni-2512/tests/perf-campaigns/qwen-image-2512-a3/results/a3/npu/npu_before_memory_tp1_tp1__t2i_1328x1328_20261217-125452_763496_26519.txt",
+    "npu_samples": "/root/vllm-omni-2512/tests/perf-campaigns/qwen-image-2512-a3/results/a3/npu/npu_samples_memory_tp1_tp1__t2i_1328x1328_20261217-125452_763496_26519.txt",
+    "npu_after": "/root/vllm-omni-2512/tests/perf-campaigns/qwen-image-2512-a3/results/a3/npu/npu_after_memory_tp1_tp1__t2i_1328x1328_20261217-125452_763496_26519.txt",
+    "config_file": "/root/vllm-omni-2512/tests/perf-campaigns/qwen-image-2512-a3/results/a3/configs/runs/memory__tp1__t2i_1328x1328.json"
+  }
+}

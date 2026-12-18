@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "slug": "qwen-image-2512-a3",
+  "machine": "a3",
+  "collected_at": "2026-12-17T10:08:05Z",
+  "installed_by_setup": false,
+  "runner_vllm_omni": {
+    "file": "/root/vllm-omni-2512/vllm_omni/__init__.py",
+    "checkout_commit": "dbbc760c853d3f122edd9f7bff9e1ab4093466a0"
+  },
+  "hostname": "efb7c3c2e6ca",
+  "hardware": "Atlas 800I A3",
+  "os": "Ubuntu 22.04.5 LTS",
+  "image": {
+    "tag": "quay.io/ascend/vllm-omni:v0.34.0-a3",
+    "digest": "sha256:584e105786b352505427ef81b9080b90267e12114462221f3db41b7988eb044b",
+    "repo_digests": [
+      "quay.io/ascend/vllm-omni@sha256:584e105786b352505427ef81b9080b90267e12114462221f3db41b7988eb044b"
+    ],
+    "repo_tags": [],
+    "id": null
+  },
+  "cann_version": "CANN 9.3.0",
+  "torch_npu": "2.10.0.post7",
+  "torch": "2.10.0+cpu",
+  "vllm": "0.34.0",
+  "vllm_ascend": "0.19.1rc2.dev3635+g19c063b54",
+  "vllm_omni_version": "0.34.0+npu",
+  "vllm_omni_commit": "06a28821a7f72bdb436c3df656b10f67fded0846",
+  "vllm_omni_tag": "v0.34.0",
+  "campaign_checkout_commit": "dbbc760c853d3f122edd9f7bff9e1ab4093466a0",
+  "campaign_checkout_branch": "qwen-image-2512-a3-perf",
+  "driver_version": "25.5.0",
+  "driver_version_info": "Version=25.5.0\nascendhal_version=7.35.23\naicpu_version=1.0\ntdt_version=1.0\nlog_version=1.0\nprof_version=2.0\ndvppkernels_version=1.1\ntsfw_version=1.0\nInnerversion=V100R001C23SPC005B219\ncompatible_version=[V100R001C19],[V100R001C20],[V100R001C21],[V100R001C22],[V100R001C23]\ncompatible_version_fw=[7.0.0,8.9.9]\npackage_version=25.5.0",
+  "env": {
+    "VLLM_WORKER_MULTIPROC_METHOD": "spawn",
+    "PYTORCH_NPU_ALLOC_CONF": "expandable_segments:True"
+  },
+  "env_omitted_keys": [
+    "DEVICES_SP2",
+    "DEVICES_SP4",
+    "DEVICES_TP1",
+    "DEVICES_TP2",
+    "HF_ENDPOINT",
+    "MACHINE",
+    "PYTHON_BIN",
+    "REPO_DIR"
+  ],
+  "inputs_verified": [
+    {
+      "path": "assets/ref1.png",
+      "sha256_actual": "0da975d2a4c6e8ac0f8e91acf720a8d6c24d57f268cf5555d37905e7bb15c18f",
+      "sha256_expected": "0da975d2a4c6e8ac0f8e91acf720a8d6c24d57f268cf5555d37905e7bb15c18f",
+      "ok": true
+    },
+    {
+      "path": "assets/ref2.png",
+      "sha256_actual": "1f81a23fed9e90ee24c57e430f1849af9f6b76150c0e7326a75aefffd94a6584",
+      "sha256_expected": "1f81a23fed9e90ee24c57e430f1849af9f6b76150c0e7326a75aefffd94a6584",
+      "ok": true
+    },
+    {
+      "path": "assets/ref3.png",
+      "sha256_actual": "064eb149813b8789d2dd3b9d7fab0e66a42edaca2165f595626657dfbb14ae4d",
+      "sha256_expected": "064eb149813b8789d2dd3b9d7fab0e66a42edaca2165f595626657dfbb14ae4d",
+      "ok": true
+    },
+    {
+      "path": "prompts/t2i.jsonl",
+      "sha256_actual": "5e58e3acde178ca9ff7ee452df407c9ed3a9a4c097434db12f2f749549766098",
+      "sha256_expected": "5e58e3acde178ca9ff7ee452df407c9ed3a9a4c097434db12f2f749549766098",
+      "ok": true
+    }
+  ],
+  "model_snapshot": {
+    "source": "local_path",
+    "hf_id": "Qwen/Qwen-Image-2512",
+    "revision": "25468b98e3276ca6700de15c6628e51b7de54a26",
+    "local_path": "/root/.cache/models/Qwen-Image-2512",
+    "snapshot_dir": "/root/.cache/models/Qwen-Image-2512",
+    "found": true,
+    "revision_verified": true
+  }
+}
