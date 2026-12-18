@@ -267,6 +267,11 @@ _Not measured yet: this table is filled by the measurement run._
 - **Memory table**: `Peak HBM/die` is the mean per-die `npu-smi` maximum across the dies used by one test; `NPU dies` is the die count. On shared cards the peak includes baseline/neighbour memory.
 - **Memory vs parallelism**: Ulysses (SP) shards the sequence/tokens, not the weights; every rank still holds the full text encoder/DiT/VAE. At batch 1 the activation share is small, so per-die memory should be read alongside the parallelism mode.
 - **2048x2048 extreme tier**: measured as the final workload in the matrix; memory is reported from the per-die `npu-smi` peak.
+- **Output samples**: output `PNG` images are archived only for the `t2i_1328x1328`
+  latency workload (10 requests × TP1/TP2/SP2/SP4 = 40 images); the other
+  seven latency workloads (28 successful cells) are timing-only
+  (latency/memory summaries archived, no retained output images). This is
+  controlled by `sample_workloads` to bound evidence size and collection time.
 - **Resolution scope**: the seven aspect ratios are the official model-card
   recommendations; 2048x2048 is an extreme probe beyond that list.
 - **Quality scope**: this recipe covers latency, speedup, and memory only;
