@@ -148,6 +148,8 @@ def _validate_workloads(data: Mapping[str, Any], source: str) -> None:
         _require_int(_require(workload, "num_prompts", source, ctx), source, f"{ctx}.num_prompts")
         _require_int(_require(workload, "warmup_requests", source, ctx), source, f"{ctx}.warmup_requests", minimum=0)
         _require_int(_require(workload, "max_concurrency", source, ctx), source, f"{ctx}.max_concurrency")
+        if "label" in workload:
+            _require_str(workload["label"], source, f"{ctx}.label")
 
 
 def _validate_names_list(data: Mapping[str, Any], key: str, source: str, *, allow_empty: bool) -> None:
@@ -215,8 +217,20 @@ def validate_campaign(data: Any, source: str = "campaign.json") -> dict[str, Any
         _require_number(guidance_scale, source, "generation.guidance_scale", positive=True)
     elif guidance_scale is not None:
         _fail(source, "generation.guidance_scale must be null for task 't2i'")
-    if generation.get("negative_prompt") is not None:
-        _fail(source, "generation.negative_prompt must be null (the matrix does not send a negative prompt)")
+    negative_prompt = generation.get("negative_prompt")
+    if negative_prompt is not None and not isinstance(negative_prompt, str):
+        _fail(source, "generation.negative_prompt must be a string or null")
+    if "warmup_num_inference_steps" in generation:
+        _require_int(
+            generation["warmup_num_inference_steps"],
+            source,
+            "generation.warmup_num_inference_steps",
+            minimum=1,
+        )
+
+    max_samples = data.get("max_samples_per_cell")
+    if max_samples is not None:
+        _require_int(max_samples, source, "max_samples_per_cell", minimum=1)
 
     _validate_profiles(data, source)
     _validate_workloads(data, source)

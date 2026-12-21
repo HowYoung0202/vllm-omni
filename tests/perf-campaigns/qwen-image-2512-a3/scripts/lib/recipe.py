@@ -5,7 +5,6 @@
 from __future__ import annotations
 
 import argparse
-import html
 import json
 import re
 import sys
@@ -19,6 +18,7 @@ from .summarize import summary_is_current, summary_is_success, summary_matches_c
 
 PLACEHOLDER = "_Not measured yet: this table is filled by the measurement run._"
 _MARKER_RE = re.compile(r"^<!-- fill:(begin|end) ([a-z0-9-]+) -->$")
+_MISSING_CELL_RE = re.compile(r"\|\s*—\s*\|")
 
 
 class RecipeError(ValueError):
@@ -26,7 +26,7 @@ class RecipeError(ValueError):
 
 
 def block_ids_for(campaign: Mapping[str, Any]) -> list[str]:
-    return ["software-env", "measured-env", f"{campaign['task']}-latency", "peak-hbm"]
+    return ["software-env", f"{campaign['task']}-latency", "peak-hbm"]
 
 
 def load_summaries(
@@ -172,25 +172,40 @@ def _image_parts(env: Mapping[str, Any]) -> tuple[Any, Any]:
     return tag, digest
 
 
-def _html_table(headers: Sequence[str], rows: Sequence[Sequence[tuple[str, bool]]]) -> str:
-    out = ["<table>", "<thead>", "<tr>"]
-    for header in headers:
-        out.append(f"<th>{html.escape(str(header), quote=False)}</th>")
-    out.extend(["</tr>", "</thead>", "<tbody>"])
+def _md_cell(value: Any) -> str:
+    return str(value).replace("|", "\\|").replace("\r\n", " ").replace("\n", " ").replace("\r", " ")
+
+
+def _md_table(
+    headers: Sequence[str],
+    rows: Sequence[Sequence[Any]],
+    *,
+    right: Sequence[bool] | None = None,
+) -> str:
+    aligns = list(right) if right is not None else [False] * len(headers)
+    if len(aligns) != len(headers):
+        raise RecipeError("markdown table alignment length must match headers")
+    out = ["| " + " | ".join(_md_cell(header) for header in headers) + " |"]
+    out.append("| " + " | ".join("---:" if align else "---" for align in aligns) + " |")
     for row in rows:
-        cells = []
-        for text, right in row:
-            escaped = html.escape(str(text), quote=False)
-            if right:
-                cells.append(f'<td align="right">{escaped}</td>')
-            else:
-                cells.append(f"<td>{escaped}</td>")
-        out.append("<tr>" + "".join(cells) + "</tr>")
-    out.extend(["</tbody>", "</table>"])
+        if len(row) != len(headers):
+            raise RecipeError("markdown table row length must match headers")
+        out.append("| " + " | ".join(_md_cell(cell) for cell in row) + " |")
     return "\n".join(out)
 
 
-def render_software_env(env: Mapping[str, Any]) -> str:
+def _format_measured_at(value: Any) -> str:
+    if value is None:
+        return "not collected"
+    text = str(value).strip()
+    if not text:
+        return "not collected"
+    if "UTC" in text.upper() or text.endswith(("Z", "z")):
+        return text
+    return f"{text} UTC"
+
+
+def render_software_env(env: Mapping[str, Any], *, measured_at: Any = None) -> str:
     tag, digest = _image_parts(env)
     if tag is None and digest is None:
         image_value = "not collected"
@@ -202,19 +217,25 @@ def render_software_env(env: Mapping[str, Any]) -> str:
         vllm_value = "not collected"
     else:
         vllm_value = f"vLLM {_nc(vllm_version)}; vLLM-Ascend {_nc(vllm_ascend_version)}"
+    omni_parts: list[str] = []
     omni_version = env.get("vllm_omni_version")
+    omni_tag = env.get("vllm_omni_tag")
     omni_commit = env.get("vllm_omni_commit") or env.get("vllm_omni_git_sha")
-    if omni_version is None and omni_commit is None:
-        omni_value = "not collected"
-    elif omni_version is not None and omni_commit is not None:
-        omni_value = f"{omni_version} ({omni_commit})"
-    else:
-        omni_value = _nc(omni_version if omni_version is not None else omni_commit)
-    runtime_parts = [
+    if omni_version is not None:
+        omni_parts.append(str(omni_version))
+    if omni_tag is not None:
+        omni_parts.append(f"tag {omni_tag}")
+    if omni_commit is not None:
+        omni_parts.append(f"commit {omni_commit}")
+    omni_value = "; ".join(omni_parts) if omni_parts else "not collected"
+    runtime_parts: list[tuple[str, Any]] = [
         ("CANN", env.get("cann_version") or env.get("cann")),
         ("torch_npu", env.get("torch_npu")),
         ("PyTorch", env.get("torch") or env.get("pytorch")),
     ]
+    triton_value = env.get("triton_ascend")
+    if triton_value is not None and str(triton_value).strip():
+        runtime_parts.append(("triton_ascend", triton_value))
     if all(value is None for _label, value in runtime_parts):
         runtime_value = "not collected"
     else:
@@ -236,35 +257,20 @@ def render_software_env(env: Mapping[str, Any]) -> str:
         env_value = "; ".join(f"{key}={_nc(value)}" for key, value in sorted(public_vars.items()))
     else:
         env_value = "not collected"
-    rows = [
-        [("Image", False), (image_value, False)],
-        [("OS", False), (_nc(env.get("os")), False)],
-        [("vLLM / vLLM-Ascend", False), (vllm_value, False)],
-        [("vLLM-Omni", False), (omni_value, False)],
-        [("Runtime", False), (runtime_value, False)],
-        [("Driver", False), (_nc(env.get("driver_version")), False)],
-        [("Environment", False), (env_value, False)],
-    ]
-    return _html_table(["Item", "Value"], rows)
-
-
-def render_measured_env(env: Mapping[str, Any], *, measured_at: str | None = None) -> str:
-    tag, digest = _image_parts(env)
     measured_value = measured_at if measured_at is not None else env.get("measured_at")
-    row = [
-        (_nc(env.get("hardware")), False),
-        (_nc(tag), False),
-        (_nc(digest), False),
-        (_nc(env.get("vllm_omni_tag")), False),
-        (_nc(env.get("vllm_omni_commit")), False),
-        (_nc(env.get("cann_version") or env.get("cann")), False),
-        (_nc(env.get("torch_npu")), False),
-        (_nc(measured_value), False),
+    rows = [
+        ["Hardware", _nc(env.get("hardware"))],
+        ["Image", image_value],
+        ["OS", _nc(env.get("os"))],
+        ["Python", _nc(env.get("python"))],
+        ["vLLM / vLLM-Ascend", vllm_value],
+        ["vLLM-Omni", omni_value],
+        ["Runtime", runtime_value],
+        ["Driver", _nc(env.get("driver_version"))],
+        ["Environment", env_value],
+        ["Measured at", _format_measured_at(measured_value)],
     ]
-    return _html_table(
-        ["Hardware", "Image", "digest", "vllm-omni tag", "commit", "CANN", "torch_npu", "Measured at"],
-        [row],
-    )
+    return _md_table(["Item", "Value"], rows)
 
 
 def _missing_reason(summary: Mapping[str, Any] | None, *, field: str = "latency") -> str:
@@ -309,23 +315,46 @@ def _format_image_counts(counts: Sequence[int]) -> str:
     return f"{', '.join(parts)} img"
 
 
+def _workload_label(workload: Mapping[str, Any]) -> str:
+    label = workload.get("label")
+    if isinstance(label, str) and label.strip():
+        return label
+    if int(workload.get("condition_images", 0)):
+        return f"{workload['width']}x{workload['height']}, {workload['condition_images']} img"
+    return f"{workload['width']}x{workload['height']}"
+
+
+def _profile_has_vae_tiling(campaign: Mapping[str, Any], profile: str) -> bool:
+    profiles = campaign.get("profiles")
+    if not isinstance(profiles, Mapping):
+        return False
+    profile_cfg = profiles.get(profile)
+    if not isinstance(profile_cfg, Mapping):
+        return False
+    serve_args = profile_cfg.get("serve_args")
+    return bool(serve_args.get("vae-use-tiling")) if isinstance(serve_args, Mapping) else False
+
+
 def _missing_note(
     missing: Sequence[tuple[str, Mapping[str, Any], str]],
     *,
-    task: str,
-    profile_order: Sequence[str],
+    campaign: Mapping[str, Any],
 ) -> list[str]:
     if not missing:
         return []
+    task = str(campaign["task"])
+    profile_order = [str(profile) for profile in campaign.get("profiles", {})]
     groups: dict[tuple[int, int, str], list[tuple[str, int | None]]] = {}
     for profile, workload, reason in missing:
-        key = (int(workload["width"]), int(workload["height"]), reason)
+        reason_text = reason
+        if reason == "OOM" and not _profile_has_vae_tiling(campaign, str(profile)):
+            reason_text = "OOM (SP does not shard weights; default untiled VAE)"
+        key = (int(workload["width"]), int(workload["height"]), reason_text)
         count = int(workload["condition_images"]) if task == "edit" else None
         groups.setdefault(key, []).append((str(profile).upper(), count))
     profile_rank = {str(profile).upper(): index for index, profile in enumerate(profile_order)}
     parts: list[str] = []
-    needs_single_card_note = False
-    for (width, height, reason), cells in groups.items():
+    for (width, height, reason_text), cells in groups.items():
         profiles: list[str] = []
         counts: list[int] = []
         for profile, count in cells:
@@ -336,37 +365,29 @@ def _missing_note(
         profiles.sort(key=lambda profile: profile_rank.get(profile, len(profile_rank)))
         resolution = f"{width}x{height}"
         counts_suffix = f" ({_format_image_counts(counts)})" if counts else ""
-        parts.append(f"{'/'.join(profiles)} × {resolution}{counts_suffix} — {reason}")
-        if task == "edit" and resolution == "2048x2048" and reason == "OOM":
-            needs_single_card_note = True
+        parts.append(f"{'/'.join(profiles)} × {resolution}{counts_suffix} — {reason_text}")
     note = "; ".join(parts)
-    if needs_single_card_note:
-        note += " (2048x2048 cannot run on a single card; SP does not shard weights)"
-    return [f"<p>Missing cells: {html.escape(note + '.', quote=False)}</p>"]
+    return ["", f"Missing cells: {note}."]
 
 
 def render_latency_table(
     campaign: Mapping[str, Any],
     summaries: Mapping[tuple[str, str], Mapping[str, Any]],
 ) -> str:
-    task = campaign["task"]
     model_name = str(campaign["model"]["display_name"])
     steps = str(int(campaign["generation"]["steps"]))
-    profiles = list(campaign["profiles"].keys())
-    headers = ["Model", "Workload", "Steps", *[p.upper() for p in profiles]]
-    rows: list[list[tuple[str, bool]]] = []
+    profiles = [str(profile) for profile in campaign["profiles"].keys()]
+    include_speedup = "tp1" in profiles and "sp4" in profiles
+    headers = ["Model", "Workload", "Steps", *[profile.upper() for profile in profiles]]
+    if include_speedup:
+        headers.append("SP4 vs TP1")
+    rows: list[list[Any]] = []
     missing: list[tuple[str, Mapping[str, Any], str]] = []
     for workload in campaign["workloads"]:
         name = str(workload["name"])
-        if task == "t2i":
-            label = f"{workload['width']}x{workload['height']}"
-        else:
-            label = f"{workload['width']}x{workload['height']}, {workload['condition_images']} img"
-        row: list[tuple[str, bool]] = [
-            (model_name, False),
-            (label, False),
-            (steps, True),
-        ]
+        label = _workload_label(workload)
+        row: list[Any] = [model_name, label, steps]
+        medians: dict[str, float | None] = {}
         for profile in profiles:
             summary = summaries.get((profile, name))
             if summary is not None and not summary_matches_campaign(
@@ -380,14 +401,26 @@ def render_latency_table(
                 and isinstance(median, (int, float))
                 and not isinstance(median, bool)
             ):
-                row.append((_fmt_latency(median), True))
+                row.append(_fmt_latency(median))
+                medians[profile] = float(median)
             else:
-                row.append(("—", True))
+                row.append("—")
+                medians[profile] = None
                 reason = _missing_reason(summary, field="latency")
-                missing.append((str(profile), workload, reason))
+                missing.append((profile, workload, reason))
+        if include_speedup:
+            tp1 = medians.get("tp1")
+            sp4 = medians.get("sp4")
+            if tp1 is not None and sp4 is not None and tp1 > 0 and sp4 > 0:
+                row.append(f"{tp1 / sp4:.2f}x")
+            else:
+                row.append("—")
         rows.append(row)
-    lines = _html_table(headers, rows).splitlines()
-    lines.extend(_missing_note(missing, task=str(task), profile_order=[str(p) for p in profiles]))
+    right = [False, False, True, *([True] * len(profiles))]
+    if include_speedup:
+        right.append(True)
+    lines = _md_table(headers, rows, right=right).splitlines()
+    lines.extend(_missing_note(missing, campaign=campaign))
     return "\n".join(lines)
 
 
@@ -399,16 +432,13 @@ def render_peak_hbm_table(
     task_label = str(campaign["task_label"])
     headers = ["Model", "Task", "Parallelism", "Resolution", "NPU dies", "Peak HBM/die"]
     wmap = {str(w["name"]): w for w in campaign["workloads"]}
-    rows: list[list[tuple[str, bool]]] = []
+    rows: list[list[Any]] = []
     missing: list[tuple[str, Mapping[str, Any], str]] = []
     for name in campaign["memory_table"]:
         workload = wmap.get(str(name))
         if workload is None:
             continue
-        if campaign["task"] == "edit":
-            resolution = f"{workload['width']}x{workload['height']}, {workload['condition_images']} img"
-        else:
-            resolution = f"{workload['width']}x{workload['height']}"
+        resolution = _workload_label(workload)
         for profile in campaign["profiles"]:
             profile_cfg = campaign["profiles"][profile]
             summary = summaries.get((profile, str(name)))
@@ -424,23 +454,18 @@ def render_peak_hbm_table(
                 peak_text = "—"
                 reason = _missing_reason(summary, field="memory")
                 missing.append((str(profile), workload, reason))
-            row: list[tuple[str, bool]] = [
-                (model_name, False),
-                (task_label, False),
-                (profile.upper(), False),
-                (resolution, False),
-                (str(int(profile_cfg["device_count"])), True),
-                (peak_text, True),
-            ]
-            rows.append(row)
-    lines = _html_table(headers, rows).splitlines()
-    lines.extend(
-        _missing_note(
-            missing,
-            task=str(campaign["task"]),
-            profile_order=[str(profile) for profile in campaign["profiles"]],
-        )
-    )
+            rows.append(
+                [
+                    model_name,
+                    task_label,
+                    str(profile).upper(),
+                    resolution,
+                    str(int(profile_cfg["device_count"])),
+                    peak_text,
+                ]
+            )
+    lines = _md_table(headers, rows, right=[False, False, False, False, True, True]).splitlines()
+    lines.extend(_missing_note(missing, campaign=campaign))
     return "\n".join(lines)
 
 
@@ -470,8 +495,7 @@ def build_replacements(
 ) -> dict[str, str]:
     measured_at = latest_measurement_timestamp(campaign, latency_summaries, memory_summaries)
     return {
-        "software-env": render_software_env(env),
-        "measured-env": render_measured_env(env, measured_at=measured_at),
+        "software-env": render_software_env(env, measured_at=measured_at),
         f"{campaign['task']}-latency": render_latency_table(campaign, latency_summaries),
         "peak-hbm": render_peak_hbm_table(campaign, memory_summaries),
     }
@@ -514,7 +538,7 @@ def check_recipe(
             break
     status: dict[str, str] = {}
     for block_id in required:
-        if block_id in {"software-env", "measured-env"}:
+        if block_id == "software-env":
             has_data = bool(env)
         elif block_id == f"{campaign['task']}-latency":
             has_data = latency_has_data
@@ -558,7 +582,7 @@ def fill_recipe_file(
     replacements = build_replacements(campaign, env, latency_summaries, memory_summaries)
     new_text = replace_recipe_blocks(text, replacements, required)
     path.write_bytes(new_text.encode("utf-8"))
-    missing_cells = new_text.count('<td align="right">—</td>')
+    missing_cells = len(_MISSING_CELL_RE.findall(new_text))
     print(f"wrote {path} ({len(required)} blocks filled, {missing_cells} missing numeric cell(s))")
     return 0
 

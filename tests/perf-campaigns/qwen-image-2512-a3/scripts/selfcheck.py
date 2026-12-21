@@ -91,7 +91,6 @@ from lib.recipe import (  # noqa: E402
     load_summaries,
     parse_recipe_blocks,
     render_latency_table,
-    render_measured_env,
     render_peak_hbm_table,
     render_software_env,
     replace_recipe_blocks,
@@ -135,6 +134,7 @@ def _sample_env() -> dict[str, Any]:
         "collected_at": "2026-12-16T00:00:00Z",
         "hardware": "Atlas 800I A3",
         "os": "Linux test",
+        "python": "3.11.9",
         "image": {
             "tag": "quay.io/ascend/vllm-omni:v0.34.0-a3",
             "digest": "sha256:" + "a" * 64,
@@ -145,6 +145,7 @@ def _sample_env() -> dict[str, Any]:
         "torch": "2.10.0+cpu",
         "vllm": "0.10.0",
         "vllm_ascend": "0.34.0",
+        "triton_ascend": "3.2.0",
         "vllm_omni_version": "0.34.0",
         "vllm_omni_commit": "0" * 40,
         "vllm_omni_tag": "v0.34.0",
@@ -211,7 +212,7 @@ def _success_summary(
         "steps": generation["steps"],
         "true_cfg_scale": generation["true_cfg_scale"],
         "guidance_scale": generation.get("guidance_scale"),
-        "negative_prompt": None,
+        "negative_prompt": generation.get("negative_prompt"),
         "width": workload["width"],
         "height": workload["height"],
         "condition_images": workload["condition_images"],
@@ -314,6 +315,23 @@ def _make_results_root(
     return results_root
 
 
+def _recipe_template(task: str) -> str:
+    placeholder = "_Not measured yet: this table is filled by the measurement run._"
+    return (
+        "# Title\n\nintro sentinel\n\n"
+        "<!-- fill:begin software-env -->\n"
+        f"{placeholder}\n"
+        "<!-- fill:end software-env -->\n\n"
+        f"<!-- fill:begin {task}-latency -->\n"
+        f"{placeholder}\n"
+        f"<!-- fill:end {task}-latency -->\n\n"
+        "<!-- fill:begin peak-hbm -->\n"
+        f"{placeholder}\n"
+        "<!-- fill:end peak-hbm -->\n\n"
+        "footer sentinel\n"
+    )
+
+
 class CampaignTests(unittest.TestCase):
     def setUp(self) -> None:
         self.campaign = load_campaign(CAMPAIGN_DIR / "campaign.json")
@@ -327,6 +345,15 @@ class CampaignTests(unittest.TestCase):
         )
         for profile in PROFILE_ORDER:
             self.assertIn(profile, self.campaign["profiles"])
+            self.assertIs(self.campaign["profiles"][profile]["serve_args"]["vae-use-tiling"], True)
+        self.assertEqual(self.campaign["generation"]["negative_prompt"], " ")
+        self.assertEqual(self.campaign["generation"]["warmup_num_inference_steps"], 2)
+        self.assertEqual(self.campaign["max_samples_per_cell"], 1)
+        self.assertEqual(self.campaign["sample_workloads"], [w["name"] for w in self.campaign["workloads"]])
+        self.assertEqual(self.campaign["timeouts"]["run_s"], 28800)
+        for workload in self.campaign["workloads"]:
+            self.assertIsInstance(workload.get("label"), str)
+            self.assertTrue(workload["label"].strip())
         self.assertTrue(all(int(w["num_prompts"]) == 10 for w in self.campaign["workloads"]))
         self.assertTrue(self.campaign["memory_table"])
         self.assertTrue(
@@ -376,7 +403,19 @@ class CampaignTests(unittest.TestCase):
         mutate("missing endpoint", lambda d: d.pop("endpoint"))
         mutate("wrong endpoint", lambda d: d.__setitem__("endpoint", "/v1/chat/completions"))
         mutate("missing generation.steps", lambda d: d["generation"].pop("steps"))
-        mutate("negative prompt set", lambda d: d["generation"].__setitem__("negative_prompt", "bad"))
+        mutate("negative prompt non-string", lambda d: d["generation"].__setitem__("negative_prompt", True))
+        mutate(
+            "bad warmup_num_inference_steps bool",
+            lambda d: d["generation"].__setitem__("warmup_num_inference_steps", True),
+        )
+        mutate(
+            "bad warmup_num_inference_steps zero",
+            lambda d: d["generation"].__setitem__("warmup_num_inference_steps", 0),
+        )
+        mutate("bad max_samples_per_cell bool", lambda d: d.__setitem__("max_samples_per_cell", True))
+        mutate("bad max_samples_per_cell zero", lambda d: d.__setitem__("max_samples_per_cell", 0))
+        mutate("empty workload label", lambda d: d["workloads"][0].__setitem__("label", " "))
+        mutate("non-string workload label", lambda d: d["workloads"][0].__setitem__("label", 1))
         mutate("empty workloads", lambda d: d.__setitem__("workloads", []))
         mutate("workload missing width", lambda d: d["workloads"][0].pop("width"))
         mutate("duplicate workload", lambda d: d["workloads"].append(copy.deepcopy(d["workloads"][0])))
@@ -420,6 +459,48 @@ class CampaignTests(unittest.TestCase):
         )
         for name, data in mutations:
             with self.subTest(name=name):
+                with self.assertRaises(CampaignError):
+                    validate_campaign(data)
+
+    def test_plan_b_optional_fields_and_negative_prompt(self) -> None:
+        for value in (None, " ", "explicit negative"):
+            with self.subTest(negative_prompt=value):
+                data = copy.deepcopy(self.campaign)
+                data["generation"]["negative_prompt"] = value
+                validated = validate_campaign(data)
+                self.assertEqual(validated["generation"]["negative_prompt"], value)
+        invalid_negative: list[Any] = [True, 1, 1.5, [], {}]
+        for invalid_value in invalid_negative:
+            with self.subTest(invalid_negative_prompt=invalid_value):
+                data = copy.deepcopy(self.campaign)
+                data["generation"]["negative_prompt"] = invalid_value
+                with self.assertRaises(CampaignError):
+                    validate_campaign(data)
+
+        omitted_warmup = copy.deepcopy(self.campaign)
+        omitted_warmup["generation"].pop("warmup_num_inference_steps", None)
+        validate_campaign(omitted_warmup)
+        invalid_warmup: list[Any] = [0, -1, True, 1.5, "2", None]
+        for invalid_value in invalid_warmup:
+            with self.subTest(invalid_warmup=invalid_value):
+                data = copy.deepcopy(self.campaign)
+                data["generation"]["warmup_num_inference_steps"] = invalid_value
+                with self.assertRaises(CampaignError):
+                    validate_campaign(data)
+
+        for allowed_samples in (None, 1, 3):
+            with self.subTest(max_samples_per_cell=allowed_samples):
+                data = copy.deepcopy(self.campaign)
+                if allowed_samples is None:
+                    data.pop("max_samples_per_cell", None)
+                else:
+                    data["max_samples_per_cell"] = allowed_samples
+                validate_campaign(data)
+        invalid_samples: list[Any] = [0, -1, True, 1.5, "1"]
+        for invalid_value in invalid_samples:
+            with self.subTest(invalid_max_samples=invalid_value):
+                data = copy.deepcopy(self.campaign)
+                data["max_samples_per_cell"] = invalid_value
                 with self.assertRaises(CampaignError):
                     validate_campaign(data)
 
@@ -468,11 +549,11 @@ class CampaignTests(unittest.TestCase):
         with self.assertRaises(CampaignError):
             resolve_profile_devices(self.campaign, "tp1", {"DEVICES": "x"})
         self.assertEqual(resolve_server_start_timeout(self.campaign), 1800.0)
-        self.assertEqual(resolve_run_timeout(self.campaign), 21600.0)
+        self.assertEqual(resolve_run_timeout(self.campaign), 28800.0)
         self.assertEqual(resolve_request_timeout(self.campaign, [self.campaign["workloads"][0]["name"]]), 900.0)
         override_name = "t2i_2048x2048" if self.campaign["task"] == "t2i" else "edit_2048x2048_3img"
         self.assertEqual(resolve_request_timeout(self.campaign, [override_name]), 1800.0)
-        self.assertEqual(timeout_values(self.campaign, [override_name]), (1800.0, 1800.0, 21600.0))
+        self.assertEqual(timeout_values(self.campaign, [override_name]), (1800.0, 1800.0, 28800.0))
         counts = run_counts(self.campaign)
         if self.campaign["task"] == "t2i":
             self.assertEqual((counts["workloads"], counts["runs"]), (8, 32))
@@ -527,6 +608,8 @@ class CampaignTests(unittest.TestCase):
 
         for mutator in (
             lambda d: d["generation"].__setitem__("steps", int(d["generation"]["steps"]) + 1),
+            lambda d: d["generation"].__setitem__("negative_prompt", "explicit"),
+            lambda d: d["generation"].__setitem__("warmup_num_inference_steps", 5),
             lambda d: d["model"].__setitem__("local_path", str(Path(tempfile.gettempdir()) / "local-ckpt")),
             lambda d: d["image"].__setitem__("tag", "quay.io/ascend/vllm-omni:other-tag"),
             lambda d: d["profiles"]["tp1"].__setitem__("device_count", 2),
@@ -604,7 +687,7 @@ class ConfigTests(unittest.TestCase):
                     self.assertEqual([p["name"] for p in params], [w["name"] for w in campaign["workloads"]])
                     extra = generation_extra_body(campaign)
                     self.assertEqual(extra["true_cfg_scale"], 4.0)
-                    self.assertNotIn("negative_prompt", extra)
+                    self.assertEqual(extra["negative_prompt"], " ")
                     if campaign["task"] == "edit":
                         self.assertEqual(extra["guidance_scale"], 1.0)
                     else:
@@ -622,6 +705,11 @@ class ConfigTests(unittest.TestCase):
                         self.assertEqual(param["num-prompts"], 10)
                         self.assertEqual(param["max-concurrency"], workload["max_concurrency"])
                         self.assertEqual(param["warmup-requests"], workload["warmup_requests"])
+                        self.assertEqual(
+                            param["warmup-num-inference-steps"],
+                            int(campaign["generation"].get("warmup_num_inference_steps", 2)),
+                        )
+                        self.assertEqual(param["warmup-num-inference-steps"], 2)
                         self.assertEqual(param["width"], workload["width"])
                         self.assertEqual(param["height"], workload["height"])
                         self.assertEqual(param["num-inference-steps"], campaign["generation"]["steps"])
@@ -638,6 +726,14 @@ class ConfigTests(unittest.TestCase):
             build_config(self.campaign, self.profiles[0], "a3", only=["missing-workload"])
         with self.assertRaises(CampaignError):
             select_workloads(self.campaign, only=["nope"])
+        default_warmup = copy.deepcopy(self.campaign)
+        default_warmup["generation"].pop("warmup_num_inference_steps", None)
+        default_param = build_config(default_warmup, self.profiles[0], "a3")[0]["benchmark_params"][0]
+        self.assertEqual(default_param["warmup-num-inference-steps"], 2)
+        custom_warmup = copy.deepcopy(self.campaign)
+        custom_warmup["generation"]["warmup_num_inference_steps"] = 5
+        custom_param = build_config(custom_warmup, self.profiles[0], "a3")[0]["benchmark_params"][0]
+        self.assertEqual(custom_param["warmup-num-inference-steps"], 5)
 
     def test_memory_configs(self) -> None:
         for profile in self.profiles:
@@ -652,6 +748,8 @@ class ConfigTests(unittest.TestCase):
                     self.assertEqual(param["name"], name)
                     self.assertEqual(param["num-prompts"], 2)
                     self.assertEqual(param["warmup-requests"], 1)
+                    self.assertEqual(param["warmup-num-inference-steps"], 2)
+                    self.assertEqual(param["extra-body"]["negative_prompt"], " ")
                     self.assertNotIn("save-dir", param)
         bad_name = next(w["name"] for w in self.campaign["workloads"] if w["name"] not in self.campaign["memory_table"])
         with self.assertRaises(CampaignError):
@@ -727,6 +825,8 @@ class ConfigTests(unittest.TestCase):
         param = case["benchmark_params"][0]
         self.assertEqual(param["num-prompts"], 1)
         self.assertEqual(param["warmup-requests"], 1)
+        self.assertEqual(param["warmup-num-inference-steps"], 2)
+        self.assertEqual(param["extra-body"]["negative_prompt"], " ")
         self.assertEqual(param["max-concurrency"], 1)
         with self.assertRaises(CampaignError):
             build_config(self.campaign, "tp2", "a3", smoke=True)
@@ -1207,8 +1307,17 @@ class SummaryTests(unittest.TestCase):
 class RecipeTests(unittest.TestCase):
     def setUp(self) -> None:
         self.campaign = load_campaign(CAMPAIGN_DIR / "campaign.json")
-        self.recipe_path = REPO_ROOT / self.campaign["recipe"]
         self.required = block_ids_for(self.campaign)
+        self.template_text = _recipe_template(self.campaign["task"])
+
+    def _write_recipe(self, tmpdir: Path, name: str = "recipe.md") -> Path:
+        path = tmpdir / name
+        path.write_text(self.template_text, encoding="utf-8", newline="\n")
+        return path
+
+    def _assert_no_html(self, text: str) -> None:
+        for tag in ("<table", "</table>", "<tr", "</tr>", "<td", "</td>", "<p>", "</p>"):
+            self.assertNotIn(tag, text)
 
     def test_rendered_tables_missing_and_failed_cells(self) -> None:
         workloads = self.campaign["workloads"]
@@ -1231,89 +1340,103 @@ class RecipeTests(unittest.TestCase):
             memory_summaries = load_summaries(results_root, "a3", "memory", campaign=self.campaign)
             replacements = build_replacements(self.campaign, env, latency_summaries, memory_summaries)
             self.assertEqual(set(replacements), set(self.required))
-            self.assertIn("<table>", replacements["software-env"])
-            self.assertIn("quay.io/ascend/vllm-omni:v0.34.0-a3", replacements["software-env"])
-            self.assertIn("CANN 9.3.0", replacements["software-env"])
-            self.assertIn("vLLM / vLLM-Ascend", replacements["software-env"])
-            measured = replacements["measured-env"]
-            for header in (
-                "Hardware",
-                "Image",
-                "digest",
-                "vllm-omni tag",
-                "commit",
-                "CANN",
-                "torch_npu",
-                "Measured at",
-            ):
-                self.assertIn(f"<th>{header}</th>", measured)
+            self.assertEqual(
+                set(self.required),
+                {"software-env", f"{self.campaign['task']}-latency", "peak-hbm"},
+            )
+            self.assertNotIn("measured-env", replacements)
+            for text in replacements.values():
+                self._assert_no_html(text)
+
+            software = replacements["software-env"]
+            self.assertTrue(software.startswith("| Item | Value |\n"))
+            expected_rows = {
+                "Hardware": "Atlas 800I A3",
+                "Image": "quay.io/ascend/vllm-omni:v0.34.0-a3 (sha256:" + "a" * 64 + ")",
+                "OS": "Linux test",
+                "Python": "3.11.9",
+                "vLLM / vLLM-Ascend": "vLLM 0.10.0; vLLM-Ascend 0.34.0",
+                "vLLM-Omni": "0.34.0; tag v0.34.0; commit " + "0" * 40,
+                "Runtime": "CANN 9.3.0; torch_npu 2.10.0.post7; PyTorch 2.10.0+cpu; triton_ascend 3.2.0",
+                "Driver": "25.5.0",
+                "Environment": "PYTORCH_NPU_ALLOC_CONF=expandable_segments:True; VLLM_WORKER_MULTIPROC_METHOD=spawn",
+                "Measured at": "2026-12-16T00:00:00Z",
+            }
+            for key, value in expected_rows.items():
+                self.assertIn(f"| {key} | {value} |", software)
+
             latency = replacements[f"{self.campaign['task']}-latency"]
-            self.assertIn("<table>", latency)
-            self.assertIn('align="right"', latency)
-            self.assertIn(" s</td>", latency)
-            self.assertIn(">—</td>", latency)
+            profiles = list(self.campaign["profiles"].keys())
+            expected_header = (
+                "| "
+                + " | ".join(["Model", "Workload", "Steps", *[profile.upper() for profile in profiles], "SP4 vs TP1"])
+                + " |"
+            )
+            self.assertEqual(latency.splitlines()[0], expected_header)
+            self.assertIn("---:", latency.splitlines()[1])
+            self.assertIn(" s |", latency)
+            self.assertIn("| \u2014 |", latency)
             self.assertIn("Missing cells:", latency)
             self.assertIn("OOM", latency)
             self.assertIn("not measured", latency)
-            self.assertEqual(latency.count("<tr>"), len(workloads) + 1)
-            if self.campaign["task"] == "edit":
-                self.assertIn(
-                    f"{workloads[0]['width']}x{workloads[0]['height']}, {workloads[0]['condition_images']} img",
-                    latency,
-                )
+            self.assertEqual(len([line for line in latency.splitlines() if line.startswith("| ")]), len(workloads) + 2)
+            self.assertIn(f"| {workloads[0]['label']} |", latency)
+            tp1_median = latency_summaries[("tp1", workloads[0]["name"])]["median_s"]
+            sp4_median = latency_summaries[("sp4", workloads[0]["name"])]["median_s"]
+            self.assertIn(f"| {tp1_median / sp4_median:.2f}x |", latency)
+
             peak = replacements["peak-hbm"]
-            self.assertIn("Peak HBM/die", peak)
-            self.assertIn(" GB</td>", peak)
+            self.assertEqual(
+                peak.splitlines()[0],
+                "| Model | Task | Parallelism | Resolution | NPU dies | Peak HBM/die |",
+            )
+            self.assertIn(" GB |", peak)
             self.assertIn("Missing cells:", peak)
             self.assertIn("memory not measured", peak)
             peak_rows = len(self.campaign["memory_table"]) * len(self.campaign["profiles"])
-            self.assertEqual(peak.count("<tr>"), peak_rows + 1)
-            if self.campaign["task"] == "edit":
-                self.assertIn("1024x1024, 3 img", peak)
-                self.assertIn("2048x2048, 3 img", peak)
-            else:
-                first_peak_name = self.campaign["memory_table"][0]
-                first_peak_index = next(idx for idx, item in enumerate(workloads) if item["name"] == first_peak_name)
-                self.assertIn(f"{20.0 + first_peak_index * 0.1:.1f} GB", peak)
-
-            latency_note = next(line for line in latency.splitlines() if line.startswith("<p>Missing cells:"))
-            peak_note = next(line for line in peak.splitlines() if line.startswith("<p>Missing cells:"))
+            self.assertEqual(len([line for line in peak.splitlines() if line.startswith("| ")]), peak_rows + 2)
             workload_map = {str(w["name"]): w for w in workloads}
             memory0 = workload_map[str(self.campaign["memory_table"][0])]
             memory1 = workload_map[str(self.campaign["memory_table"][1])]
+            self.assertIn(f"| {memory0['label']} |", peak)
+            self.assertIn(f"| {memory1['label']} |", peak)
+
+            latency_note = next(line for line in latency.splitlines() if line.startswith("Missing cells:"))
+            peak_note = next(line for line in peak.splitlines() if line.startswith("Missing cells:"))
             first_latency = workloads[0]
             second_latency = workloads[1]
             if self.campaign["task"] == "edit":
                 self.assertEqual(
                     latency_note,
-                    "<p>Missing cells: "
-                    f"TP2 × {first_latency['width']}x{first_latency['height']} "
-                    f"({first_latency['condition_images']} img) — not measured; "
-                    f"SP2 × {second_latency['width']}x{second_latency['height']} "
-                    f"({second_latency['condition_images']} img) — OOM.</p>",
+                    "Missing cells: "
+                    f"TP2 \u00d7 {first_latency['width']}x{first_latency['height']} "
+                    f"({first_latency['condition_images']} img) \u2014 not measured; "
+                    f"SP2 \u00d7 {second_latency['width']}x{second_latency['height']} "
+                    f"({second_latency['condition_images']} img) \u2014 OOM.",
                 )
                 self.assertEqual(
                     peak_note,
-                    "<p>Missing cells: "
-                    f"TP2 × {memory0['width']}x{memory0['height']} "
-                    f"({memory0['condition_images']} img) — memory not measured; "
-                    f"SP2 × {memory1['width']}x{memory1['height']} "
-                    f"({memory1['condition_images']} img) — OOM "
-                    "(2048x2048 cannot run on a single card; SP does not shard weights).</p>",
+                    "Missing cells: "
+                    f"TP2 \u00d7 {memory0['width']}x{memory0['height']} "
+                    f"({memory0['condition_images']} img) \u2014 memory not measured; "
+                    f"SP2 \u00d7 {memory1['width']}x{memory1['height']} "
+                    f"({memory1['condition_images']} img) \u2014 OOM.",
                 )
             else:
                 self.assertEqual(
                     latency_note,
-                    "<p>Missing cells: "
-                    f"TP2 × {first_latency['width']}x{first_latency['height']} — not measured; "
-                    f"SP2 × {second_latency['width']}x{second_latency['height']} — OOM.</p>",
+                    "Missing cells: "
+                    f"TP2 \u00d7 {first_latency['width']}x{first_latency['height']} \u2014 not measured; "
+                    f"SP2 \u00d7 {second_latency['width']}x{second_latency['height']} \u2014 OOM.",
                 )
                 self.assertEqual(
                     peak_note,
-                    "<p>Missing cells: "
-                    f"TP2 × {memory0['width']}x{memory0['height']} — memory not measured; "
-                    f"SP2 × {memory1['width']}x{memory1['height']} — OOM.</p>",
+                    "Missing cells: "
+                    f"TP2 \u00d7 {memory0['width']}x{memory0['height']} \u2014 memory not measured; "
+                    f"SP2 \u00d7 {memory1['width']}x{memory1['height']} \u2014 OOM.",
                 )
+            self.assertNotIn("cannot run on a single card", latency)
+            self.assertNotIn("cannot run on a single card", peak)
             self.assertNotIn("incomplete:", latency)
             self.assertNotIn("incomplete:", peak)
 
@@ -1357,14 +1480,11 @@ class RecipeTests(unittest.TestCase):
         latency_notes = [
             line
             for line in render_latency_table(edit_campaign, edit_latency_summaries).splitlines()
-            if line.startswith("<p>Missing cells:")
+            if line.startswith("Missing cells:")
         ]
         self.assertEqual(
             latency_notes,
-            [
-                "<p>Missing cells: TP1/SP2/SP4 × 2048x2048 (1-3 img) — OOM "
-                "(2048x2048 cannot run on a single card; SP does not shard weights).</p>"
-            ],
+            ["Missing cells: TP1/SP2/SP4 \u00d7 2048x2048 (1-3 img) \u2014 OOM."],
         )
 
         edit_memory_summaries: dict[tuple[str, str], dict[str, Any]] = {}
@@ -1386,14 +1506,11 @@ class RecipeTests(unittest.TestCase):
         peak_notes = [
             line
             for line in render_peak_hbm_table(edit_campaign, edit_memory_summaries).splitlines()
-            if line.startswith("<p>Missing cells:")
+            if line.startswith("Missing cells:")
         ]
         self.assertEqual(
             peak_notes,
-            [
-                "<p>Missing cells: TP1/SP2/SP4 × 2048x2048 (3 img) — OOM "
-                "(2048x2048 cannot run on a single card; SP does not shard weights).</p>"
-            ],
+            ["Missing cells: TP1/SP2/SP4 \u00d7 2048x2048 (3 img) \u2014 OOM."],
         )
 
         non_oom_campaign = make_campaign("edit", (1,))
@@ -1414,11 +1531,11 @@ class RecipeTests(unittest.TestCase):
         non_oom_notes = [
             line
             for line in render_latency_table(non_oom_campaign, non_oom_summaries).splitlines()
-            if line.startswith("<p>Missing cells:")
+            if line.startswith("Missing cells:")
         ]
         self.assertEqual(
             non_oom_notes,
-            ["<p>Missing cells: TP1 × 2048x2048 (1 img) — RuntimeError: shape mismatch.</p>"],
+            ["Missing cells: TP1 \u00d7 2048x2048 (1 img) \u2014 RuntimeError: shape mismatch."],
         )
 
         t2i_campaign = make_campaign("t2i", (0,))
@@ -1439,16 +1556,55 @@ class RecipeTests(unittest.TestCase):
         t2i_notes = [
             line
             for line in render_latency_table(t2i_campaign, t2i_summaries).splitlines()
-            if line.startswith("<p>Missing cells:")
+            if line.startswith("Missing cells:")
         ]
-        self.assertEqual(t2i_notes, ["<p>Missing cells: TP1/SP2/SP4 × 2048x2048 — OOM.</p>"])
+        self.assertEqual(t2i_notes, ["Missing cells: TP1/SP2/SP4 \u00d7 2048x2048 \u2014 OOM."])
         self.assertNotIn("single card", t2i_notes[0])
         self.assertNotIn("img", t2i_notes[0])
 
+        untiled_campaign = make_campaign("edit", (1,))
+        untiled_campaign["profiles"]["tp1"]["serve_args"]["vae-use-tiling"] = False
+        untiled_summaries: dict[tuple[str, str], dict[str, Any]] = {}
+        untiled_workload = untiled_campaign["workloads"][0]
+        for profile in untiled_campaign["profiles"]:
+            if profile == "tp1":
+                summary = _failed_summary(
+                    untiled_campaign,
+                    profile,
+                    untiled_workload,
+                    run_kind="latency",
+                    reason="incomplete: 0/10 requests completed (OOM)",
+                )
+            else:
+                summary = _success_summary(untiled_campaign, profile, untiled_workload, median=1.0, peak_gb=1.0)
+            untiled_summaries[(profile, untiled_workload["name"])] = summary
+        untiled_notes = [
+            line
+            for line in render_latency_table(untiled_campaign, untiled_summaries).splitlines()
+            if line.startswith("Missing cells:")
+        ]
+        self.assertEqual(
+            untiled_notes,
+            [
+                "Missing cells: TP1 \u00d7 2048x2048 (1 img) \u2014 OOM "
+                "(SP does not shard weights; default untiled VAE)."
+            ],
+        )
+
     def test_software_env_not_collected(self) -> None:
-        self.assertIn("not collected", render_software_env({}))
-        measured = render_measured_env({})
-        self.assertEqual(measured.count("not collected"), 8)
+        software = render_software_env({})
+        self.assertIn("not collected", software)
+        self.assertNotIn("<table>", software)
+        self.assertIn("| Measured at | not collected |", software)
+        timed = render_software_env({}, measured_at="20261217-132120")
+        self.assertIn("| Measured at | 20261217-132120 UTC |", timed)
+        timed_z = render_software_env({}, measured_at="2026-12-16T00:00:00Z")
+        self.assertIn("| Measured at | 2026-12-16T00:00:00Z |", timed_z)
+        without_triton = render_software_env({"triton_ascend": ""})
+        self.assertNotIn("triton_ascend", without_triton)
+        with_triton = render_software_env({"python": "3.11.9", "triton_ascend": "3.2.0"})
+        self.assertIn("| Python | 3.11.9 |", with_triton)
+        self.assertIn("triton_ascend 3.2.0", with_triton)
 
     def test_public_env_whitelist_and_measured_at(self) -> None:
         env_values = {
@@ -1482,8 +1638,7 @@ class RecipeTests(unittest.TestCase):
             env["env"] = env_values
             env["env_omitted_keys"] = omitted
             (results_root / "a3" / "environment.json").write_text(json.dumps(env, indent=2), encoding="utf-8")
-            recipe = tmpdir / "recipe.md"
-            shutil.copyfile(self.recipe_path, recipe)
+            recipe = self._write_recipe(tmpdir)
             rc = fill_recipe_file(
                 recipe_path=recipe,
                 campaign=self.campaign,
@@ -1498,10 +1653,7 @@ class RecipeTests(unittest.TestCase):
             self.assertIn("VLLM_WORKER_MULTIPROC_METHOD=spawn", text)
             self.assertIn("PYTORCH_NPU_ALLOC_CONF=expandable_segments:True", text)
             self.assertIn("2026-12-16T00:00:00Z", text)
-            self.assertNotIn(
-                "1999-01-01T00:00:00Z",
-                render_measured_env({"collected_at": "1999-01-01T00:00:00Z"}),
-            )
+            self.assertNotIn("1999-01-01T00:00:00Z", render_software_env({"collected_at": "1999-01-01T00:00:00Z"}))
 
     def test_digest_mismatch_not_used_by_fill_or_render(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -1514,8 +1666,7 @@ class RecipeTests(unittest.TestCase):
             memory_summaries = load_summaries(results_root, "a3", "memory", campaign=changed)
             self.assertEqual(latency_summaries, {})
             self.assertEqual(memory_summaries, {})
-            recipe = tmpdir / "recipe.md"
-            shutil.copyfile(self.recipe_path, recipe)
+            recipe = self._write_recipe(tmpdir)
             rc = fill_recipe_file(
                 recipe_path=recipe,
                 campaign=changed,
@@ -1528,17 +1679,16 @@ class RecipeTests(unittest.TestCase):
             replacements = build_replacements(changed, env, latency_summaries, memory_summaries)
             latency = replacements[f"{changed['task']}-latency"]
             peak = replacements["peak-hbm"]
-            self.assertNotIn(" s</td>", latency)
-            self.assertNotIn(" GB</td>", peak)
-            self.assertIn(">—</td>", latency)
-            self.assertIn(">—</td>", peak)
+            self.assertNotIn(" s |", latency)
+            self.assertNotIn(" GB |", peak)
+            self.assertIn("| \u2014 |", latency)
+            self.assertIn("| \u2014 |", peak)
             self.assertIn("not measured", latency)
             self.assertIn("memory not measured", peak)
             self.assertIn("Missing cells:", text)
+            self.assertNotIn("<p>Missing cells:", text)
             with redirect_stdout(io.StringIO()):
-                status, _blocks = check_recipe(
-                    self.recipe_path.read_text(encoding="utf-8"), changed, results_root, "a3"
-                )
+                status, _blocks = check_recipe(self.template_text, changed, results_root, "a3")
             self.assertEqual(status["software-env"], "data available")
             self.assertEqual(status[f"{changed['task']}-latency"], "no data")
             self.assertEqual(status["peak-hbm"], "no data")
@@ -1557,18 +1707,34 @@ class RecipeTests(unittest.TestCase):
             replacements = build_replacements(reduced, env, latency_summaries, memory_summaries)
             latency = replacements[f"{reduced['task']}-latency"]
             peak = replacements["peak-hbm"]
+            header = latency.splitlines()[0]
             expected_order = [profile.upper() for profile in reduced["profiles"]]
-            positions = [latency.index(f"<th>{profile}</th>") for profile in expected_order]
+            positions = [header.index(f"| {profile} |") for profile in expected_order]
             self.assertEqual(positions, sorted(positions))
+            self.assertIn("SP4 vs TP1", header)
             for profile in PROFILE_ORDER:
-                header = f"<th>{profile.upper()}</th>"
                 if profile in reduced["profiles"]:
-                    self.assertIn(header, latency)
-                    self.assertIn(f"<td>{profile.upper()}</td>", peak)
+                    self.assertIn(f"| {profile.upper()} |", header)
+                    self.assertIn(f"| {profile.upper()} |", peak)
                 else:
-                    self.assertNotIn(header, latency)
-                    self.assertNotIn(f"{profile.upper()} ×", latency)
-                    self.assertNotIn(f"<td>{profile.upper()}</td>", peak)
+                    self.assertNotIn(f"| {profile.upper()} |", header)
+                    self.assertNotIn(f"{profile.upper()} \u00d7", latency)
+                    self.assertNotIn(f"| {profile.upper()} |", peak)
+
+        no_sp4 = copy.deepcopy(self.campaign)
+        no_sp4["profiles"] = {
+            profile: no_sp4["profiles"][profile] for profile in ("tp1", "tp2", "sp2") if profile in no_sp4["profiles"]
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            tmpdir = Path(tmp)
+            results_root = _make_results_root(tmpdir, no_sp4)
+            replacements = build_replacements(
+                no_sp4,
+                load_environment(results_root, "a3"),
+                load_summaries(results_root, "a3", "latency", campaign=no_sp4),
+                load_summaries(results_root, "a3", "memory", campaign=no_sp4),
+            )
+            self.assertNotIn("SP4 vs TP1", replacements[f"{no_sp4['task']}-latency"].splitlines()[0])
 
     def test_fill_idempotent_preserves_outside_and_crlf(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -1582,10 +1748,8 @@ class RecipeTests(unittest.TestCase):
                 failed_memory=("tp2", self.campaign["memory_table"][-1]),
                 fail_reason="timeout",
             )
-            recipe = tmpdir / "recipe.md"
-            original = "# Title\n\nintro sentinel\n\n" + self.recipe_path.read_text(encoding="utf-8")
-            original += "\nfooter sentinel\n"
-            recipe.write_text(original, encoding="utf-8", newline="\n")
+            recipe = self._write_recipe(tmpdir)
+            original = recipe.read_text(encoding="utf-8")
             fill_recipe_file(
                 recipe_path=recipe, campaign=self.campaign, results_root=results_root, machine="a3", check=False
             )
@@ -1596,8 +1760,9 @@ class RecipeTests(unittest.TestCase):
             for block_id in self.required:
                 self.assertEqual(first_text.count(f"<!-- fill:begin {block_id} -->"), 1)
                 self.assertEqual(first_text.count(f"<!-- fill:end {block_id} -->"), 1)
-            self.assertIn("<p>Missing cells:", first_text)
+            self.assertIn("\n\nMissing cells:", first_text)
             self.assertIn("timeout", first_text)
+            self.assertNotIn("<p>Missing cells:", first_text)
             fill_recipe_file(
                 recipe_path=recipe, campaign=self.campaign, results_root=results_root, machine="a3", check=False
             )
@@ -1619,9 +1784,8 @@ class RecipeTests(unittest.TestCase):
     def test_check_mode_empty_results_and_missing_markers(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tmpdir = Path(tmp)
-            recipe = tmpdir / "recipe.md"
-            original = self.recipe_path.read_bytes()
-            recipe.write_bytes(original)
+            recipe = self._write_recipe(tmpdir)
+            original = recipe.read_bytes()
             empty_results = tmpdir / "results"
             empty_results.mkdir()
             out = io.StringIO()
@@ -1861,10 +2025,12 @@ class EnvironmentTests(unittest.TestCase):
                     environment_lib,
                     "collect_versions",
                     return_value={
+                        "python": "3.11.9",
                         "torch_npu": "2.10.0.post7",
                         "torch": "2.10.0+cpu",
                         "vllm": "0.34.0",
                         "vllm_ascend": "0.34.0",
+                        "triton_ascend": "3.2.0",
                     },
                 ),
                 mock.patch.object(
@@ -1906,6 +2072,8 @@ class EnvironmentTests(unittest.TestCase):
             self.assertEqual(environment["vllm_omni_version"], "0.34.0")
             self.assertEqual(environment["vllm_omni_commit"], "1" * 40)
             self.assertEqual(environment["vllm_omni_tag"], "v0.34.0")
+            self.assertEqual(environment["python"], "3.11.9")
+            self.assertEqual(environment["triton_ascend"], "3.2.0")
             self.assertEqual(environment["campaign_checkout_commit"], "e" * 40)
             self.assertIs(environment["installed_by_setup"], True)
             self.assertEqual(
@@ -2175,6 +2343,24 @@ class EnvironmentTests(unittest.TestCase):
             self.assertIsNone(collect_cann_version([empty], cfg))
             self.assertIsNone(collect_cann_version([tmpdir / "missing-root"], tmpdir / "missing.cfg"))
 
+    def test_collect_versions_includes_python_and_triton_ascend(self) -> None:
+        statements: list[str] = []
+
+        def fake_version_from_module(python_bin: str, statement: str) -> str:
+            statements.append(statement)
+            return "mock"
+
+        with mock.patch.object(environment_lib, "_version_from_module", side_effect=fake_version_from_module):
+            versions = environment_lib.collect_versions("python")
+        self.assertEqual(
+            set(versions),
+            {"python", "torch_npu", "torch", "vllm", "vllm_ascend", "triton_ascend"},
+        )
+        self.assertTrue(any("platform.python_version()" in statement for statement in statements))
+        triton_statement = next(statement for statement in statements if "triton-ascend" in statement)
+        self.assertIn("importlib.metadata", triton_statement)
+        self.assertIn("triton_ascend", triton_statement)
+
     def test_runtime_probe_runs_outside_checkout(self) -> None:
         captured: dict[str, Any] = {}
 
@@ -2273,7 +2459,9 @@ class EvidenceTests(unittest.TestCase):
                 json.dumps(_success_summary(self.campaign, "tp1", memory_workload, 20.0, 30.0, run_kind="memory")),
                 encoding="utf-8",
             )
-            (results / "samples/tp1/t2i_1328x1328/req_0000_0.png").write_bytes(b"png")
+            (results / "samples/tp1/t2i_1328x1328/req_0000_0.png").write_bytes(b"png0")
+            (results / "samples/tp1/t2i_1328x1328/req_0001_0.png").write_bytes(b"png1")
+            (results / "samples/tp1/t2i_1328x1328/req_0002_0.png").write_bytes(b"png2")
             out_dir = tmpdir / "out"
             archive, sha_file = build_evidence(
                 campaign_path=fake_campaign_dir / "campaign.json",
@@ -2317,6 +2505,15 @@ class EvidenceTests(unittest.TestCase):
                 self.assertIn("memory_run", manifest["matrix"])
                 self.assertIn("timeouts", manifest["matrix"])
                 self.assertEqual(manifest["matrix"]["memory_table"], self.campaign["memory_table"])
+                self.assertEqual(manifest["matrix"]["max_samples_per_cell"], 1)
+                self.assertEqual(manifest["matrix"]["sample_workloads"], self.campaign["sample_workloads"])
+                self.assertIn(f"{root}/samples/tp1/t2i_1328x1328/req_0000_0.png", names)
+                self.assertNotIn(f"{root}/samples/tp1/t2i_1328x1328/req_0001_0.png", names)
+                self.assertNotIn(f"{root}/samples/tp1/t2i_1328x1328/req_0002_0.png", names)
+                self.assertEqual(
+                    sorted(path.name for path in (results / "samples/tp1/t2i_1328x1328").iterdir()),
+                    ["req_0000_0.png", "req_0001_0.png", "req_0002_0.png"],
+                )
                 self.assertTrue(manifest["files"])
                 self.assertTrue(all("sha256" in entry for entry in manifest["files"]))
         with tempfile.TemporaryDirectory() as tmp:

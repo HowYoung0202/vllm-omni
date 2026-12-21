@@ -147,6 +147,7 @@ def _version_from_module(python_bin: str, statement: str) -> str | None:
 
 def collect_versions(python_bin: str) -> dict[str, Any]:
     return {
+        "python": _version_from_module(python_bin, "import platform; print(platform.python_version())"),
         "torch_npu": _version_from_module(python_bin, "import torch_npu; print(torch_npu.__version__)"),
         "torch": _version_from_module(python_bin, "import torch; print(torch.__version__)"),
         "vllm": _version_from_module(python_bin, "import vllm; print(vllm.__version__)"),
@@ -156,6 +157,14 @@ def collect_versions(python_bin: str) -> dict[str, Any]:
             "try:\n    print(m.version('vllm-ascend'))\n"
             "except Exception:\n"
             "    try:\n        import vllm_ascend; print(getattr(vllm_ascend, '__version__', ''))\n"
+            "    except Exception:\n        pass",
+        ),
+        "triton_ascend": _version_from_module(
+            python_bin,
+            "import importlib.metadata as m\n"
+            "try:\n    print(m.version('triton-ascend'))\n"
+            "except Exception:\n"
+            "    try:\n        import triton_ascend; print(getattr(triton_ascend, '__version__', ''))\n"
             "    except Exception:\n        pass",
         ),
     }
@@ -648,12 +657,14 @@ def collect_environment(
         "hostname": platform.node(),
         "hardware": env.get("HARDWARE") or "Atlas 800I A3",
         "os": _os_label(),
+        "python": versions["python"],
         "image": image,
         "cann_version": cann_version,
         "torch_npu": versions["torch_npu"],
         "torch": versions["torch"],
         "vllm": versions["vllm"],
         "vllm_ascend": versions["vllm_ascend"],
+        "triton_ascend": versions["triton_ascend"],
         "vllm_omni_version": vllm_runtime["version"],
         "vllm_omni_commit": vllm_runtime["commit"],
         "vllm_omni_tag": vllm_runtime["tag"],

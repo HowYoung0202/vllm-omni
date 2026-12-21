@@ -15,7 +15,8 @@
     "seed": 42,
     "true_cfg_scale": 4.0,
     "guidance_scale": null,
-    "negative_prompt": null
+    "negative_prompt": " ",
+    "warmup_num_inference_steps": 2
   },
   "profiles": {
     "tp1": {
@@ -59,6 +60,7 @@
   "workloads": [
     {
       "name": "t2i_1328x1328",
+      "label": "1328x1328 (1:1)",
       "dataset": "t2i.jsonl",
       "width": 1328,
       "height": 1328,
@@ -69,6 +71,7 @@
     },
     {
       "name": "t2i_1664x928",
+      "label": "1664x928 (16:9)",
       "dataset": "t2i.jsonl",
       "width": 1664,
       "height": 928,
@@ -79,6 +82,7 @@
     },
     {
       "name": "t2i_928x1664",
+      "label": "928x1664 (9:16)",
       "dataset": "t2i.jsonl",
       "width": 928,
       "height": 1664,
@@ -89,6 +93,7 @@
     },
     {
       "name": "t2i_1472x1104",
+      "label": "1472x1104 (4:3)",
       "dataset": "t2i.jsonl",
       "width": 1472,
       "height": 1104,
@@ -99,6 +104,7 @@
     },
     {
       "name": "t2i_1104x1472",
+      "label": "1104x1472 (3:4)",
       "dataset": "t2i.jsonl",
       "width": 1104,
       "height": 1472,
@@ -109,6 +115,7 @@
     },
     {
       "name": "t2i_1584x1056",
+      "label": "1584x1056 (3:2)",
       "dataset": "t2i.jsonl",
       "width": 1584,
       "height": 1056,
@@ -119,6 +126,7 @@
     },
     {
       "name": "t2i_1056x1584",
+      "label": "1056x1584 (2:3)",
       "dataset": "t2i.jsonl",
       "width": 1056,
       "height": 1584,
@@ -129,6 +137,7 @@
     },
     {
       "name": "t2i_2048x2048",
+      "label": "2048x2048 (extreme)",
       "dataset": "t2i.jsonl",
       "width": 2048,
       "height": 2048,
@@ -151,12 +160,22 @@
   "timeouts": {
     "server_start_s": 1800,
     "request_s": 900,
-    "run_s": 21600,
+    "run_s": 28800,
     "request_s_overrides": {
       "t2i_2048x2048": 1800
     }
   },
-  "sample_workloads": ["t2i_1328x1328"],
+  "sample_workloads": [
+    "t2i_1328x1328",
+    "t2i_1664x928",
+    "t2i_928x1664",
+    "t2i_1472x1104",
+    "t2i_1104x1472",
+    "t2i_1584x1056",
+    "t2i_1056x1584",
+    "t2i_2048x2048"
+  ],
+  "max_samples_per_cell": 1,
   "memory_table": ["t2i_1328x1328", "t2i_2048x2048"],
   "recipe": "recipes/Qwen/Qwen-Image-2512-NPU-A3.md",
   "image": {

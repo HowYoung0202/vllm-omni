@@ -47,6 +47,28 @@ def _copy_tree(src: Path, dst: Path, *, skip_dirs: set[str] | None = None) -> No
         _copy_file(path, dst / rel)
 
 
+def _copy_samples(src: Path, dst: Path, *, max_samples_per_cell: int | None) -> None:
+    if not src.is_dir():
+        return
+    if max_samples_per_cell is None:
+        _copy_tree(src, dst)
+        return
+    by_dir: dict[Path, list[Path]] = {}
+    for path in sorted(src.rglob("*")):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(src)
+        if any(part in _SKIP_NAMES for part in rel.parts):
+            continue
+        if path.suffix == ".pyc":
+            continue
+        by_dir.setdefault(path.parent.relative_to(src), []).append(path)
+    for dir_rel in sorted(by_dir):
+        files = sorted(by_dir[dir_rel], key=lambda path: (path.name, path.relative_to(src).as_posix()))
+        for path in files[:max_samples_per_cell]:
+            _copy_file(path, dst / path.relative_to(src))
+
+
 def _git(repo: Path, args: Sequence[str]) -> str:
     try:
         return subprocess.check_output(
@@ -108,8 +130,13 @@ def build_evidence(
         failures = results / "failures.json"
         if failures.is_file():
             _copy_file(failures, stage / "failures.json")
-        for name in ("configs", "logs", "summaries", "samples", "npu", "timings"):
+        for name in ("configs", "logs", "summaries", "npu", "timings"):
             _copy_tree(results / name, stage / name)
+        _copy_samples(
+            results / "samples",
+            stage / "samples",
+            max_samples_per_cell=campaign.get("max_samples_per_cell"),
+        )
         _copy_tree(results / "raw", stage / "raw", skip_dirs=_RAW_SKIP_DIRS)
         _copy_tree(results / "smoke", stage / "smoke")
         _copy_tree(campaign_dir / str(campaign["inputs_dir"]), stage / "inputs")
@@ -150,6 +177,7 @@ def build_evidence(
                 "workloads": campaign["workloads"],
                 "memory_table": campaign["memory_table"],
                 "sample_workloads": campaign["sample_workloads"],
+                "max_samples_per_cell": campaign.get("max_samples_per_cell"),
                 "counts": run_counts(campaign),
             },
             "files": _hash_entries(stage),
