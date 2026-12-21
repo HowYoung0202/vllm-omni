@@ -163,7 +163,7 @@ WARNING 提示手动设置。
   `results/<machine>/configs/<profile>.json`，某档位中途失败后只把该档位缺失/
   失败的负载写进 `configs/runs/latency__<profile>.json` 再跑一次服务。
 - 显存：只对 `campaign.json` 的 `memory_table` 负载单独运行；每个「档位 × 负载」
-  新起一次服务，使用 `memory_run` 的请求数（2）与预热（1，2 步 warmup），配置在
+  新起一次服务，使用 `memory_run` 的请求数（1）与预热（1，2 步 warmup），配置在
   `configs/runs/memory__<profile>__<workload>.json`；`fill_recipe.py` 的显存表只
   读取 `summaries/memory/`，绝不使用复用服务的时延阶段显存。显存峰值必须来自
   运行期间的 `npu-smi` 采样；缺采样或采样不完整时 summary 记为失败、峰值留空，
@@ -242,16 +242,21 @@ WARNING 提示手动设置。
     并格式化为 `2.48x`；任一缺失为 `—`）；数值列右对齐（Markdown `---:`）。
     - `peak-hbm` 列头为 `Model | Task | Parallelism | Resolution | NPU dies | Peak HBM/die`。
     - 缺失单元格提示为纯 Markdown 段落（空一行后 `Missing cells: ...`）；OOM 原因对启用
-    `vae-use-tiling` 的 profile 仅显示 `OOM`，对未启用者显示
-    `OOM (SP does not shard weights; default untiled VAE)`。
+    `vae-use-tiling` 的 profile 仅显示 `OOM`，对未启用者：`sp*` 显示
+    `OOM (SP does not shard weights; default untiled VAE)`，`tp*` 显示
+    `OOM (default untiled VAE)`。
+- **UTC 时间戳**：`run_campaign.sh` 的 `TS` 与 `start_npu_sampler` 均使用 `date -u`，
+  summary timestamp / `Measured at` 在任意容器时区下均为 UTC；渲染时对无 UTC/Z 后缀的
+  `Measured at` 追加 `UTC`。
 - **环境采集**：`environment.json` 新增 `python`（`platform.python_version()`）与
   `triton_ascend`（优先 `importlib.metadata.version('triton-ascend')`，回退模块
   `__version__`）。
 
 ## 预计耗时与裁剪矩阵
 
-- 全量（4 档时延 + 显存）预计约 **4–8 小时/模型**（取决于 A3 实测单请求时延、共享盘
-  加载和队列等待；2048x2048 时延与 50/40 步长是主要耗时，本地无法预估更精确值，
+- 全量（4 档时延 + 显存）预计约 **2–4 小时/模型**（方案 1a 缩时：latency 每负载 N=5、
+  `memory_run` 每次 1 个 measured request；服务启动/加载开销不变。取决于 A3 实测单请求
+  时延、共享盘加载和队列等待；2048x2048 时延与 50/40 步长是主要耗时，本地无法预估更精确值，
   以真机计时为准）。仅时延（`--skip-memory`）会省去 8 次冷启动服务和显存采样；
   仅重跑失败负载会明显更快。`--smoke` 忽略 `--only`/`--force`/`--skip-memory`。
 - 裁剪矩阵只需编辑本包 `campaign.json`（改前备份或提交回分支）：
