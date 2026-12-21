@@ -3,12 +3,15 @@
 内部使用的性能测试包，用于在 **Atlas 800I A3**（16 卡 / 32 die）的
 `quay.io/ascend/vllm-omni:v0.34.0-a3` 容器中测量一个 Qwen-Image 模型。
 本包的具体模型、矩阵、档位、超时与回填目标全部在 `campaign.json` 里（唯一设定来源）：
-模型 HF ID / revision / 可选本地路径覆盖、任务与端点、生成参数（步数、CFG、
-是否带 `guidance_scale`、不传 negative prompt）、负载列表、TP1/TP2/SP2/SP4 档位、
-`memory_table`、`memory_run`、`timeouts` 和 recipe 路径。两个 Qwen-Image 测试包
+模型 HF ID / revision / 可选本地路径覆盖（平台绝对路径或 POSIX 绝对路径）、任务与端点、
+生成参数（`steps`、`true_cfg_scale`、`guidance_scale`、`negative_prompt`（`null` 或字符串，
+纯空格 `" "` 保留用于开启 true CFG）、`warmup_num_inference_steps`（缺省 2））、负载列表
+（含可选 `label`）、`sample_workloads`、`max_samples_per_cell`（可选，正整数或 `null`）、
+TP1/TP2/SP2/SP4 档位（`serve_args` 可选 `vae-use-tiling`）、`memory_table`、`memory_run`、
+`timeouts` 和 recipe 路径。两个 Qwen-Image 测试包
 （`qwen-image-2512-a3` 与 `qwen-image-edit-2511-a3`）的代码逐字节一致，只有
 `campaign.json`、`inputs/` 和 recipe 不同；裁剪矩阵只需要编辑本包的
-`campaign.json`，不要改脚本。`model.local_path` 非空时必须是绝对路径。
+`campaign.json`，不要改脚本。
 
 ## 一键命令（容器内）
 
@@ -160,7 +163,7 @@ WARNING 提示手动设置。
   `results/<machine>/configs/<profile>.json`，某档位中途失败后只把该档位缺失/
   失败的负载写进 `configs/runs/latency__<profile>.json` 再跑一次服务。
 - 显存：只对 `campaign.json` 的 `memory_table` 负载单独运行；每个「档位 × 负载」
-  新起一次服务，使用 `memory_run` 的请求数（2）与预热（1），配置在
+  新起一次服务，使用 `memory_run` 的请求数（2）与预热（1，2 步 warmup），配置在
   `configs/runs/memory__<profile>__<workload>.json`；`fill_recipe.py` 的显存表只
   读取 `summaries/memory/`，绝不使用复用服务的时延阶段显存。显存峰值必须来自
   运行期间的 `npu-smi` 采样；缺采样或采样不完整时 summary 记为失败、峰值留空，
@@ -173,7 +176,7 @@ WARNING 提示手动设置。
   `scripts/lib/timeout_hook/sitecustomize.py` 给 benchmark 客户端的 aiohttp
   `ClientSession` 设置总超时）、`request_s_overrides`（按负载名覆盖；2048x2048 负载
   默认给 1800 秒，其余 900 秒）以及 `run_s`（整次 pytest 运行的外层超时，默认
-  21600 秒）。同一档位一次跑多个负载时取该批负载的最大请求超时。`run_campaign.sh`
+  28800 秒 = 8 小时）。同一档位一次跑多个负载时取该批负载的最大请求超时。`run_campaign.sh`
   用 `timeout -k 30 <run_s>` 包裹 pytest（不带 `--foreground`，超时信号发给整个进程
   组），超时后杀掉 pytest 及其服务子进程并把 summary 记为失败（日志含 timeout）。
 - runner 补丁基于旧 `qwen21-npu-perf-v034` 补丁，**不再与其逐字节一致**；在旧补丁
@@ -205,6 +208,45 @@ WARNING 提示手动设置。
   旧配置（digest 不符）或缺少 `campaign_digest` 的失败 summary 会被忽略，不计入
   `failures.json` 和失败计数。刷新命令失败或计数无法解析时也会让脚本失败，
   不会被吞掉。
+
+## 方案 B 数据口径、recipe 回填与 evidence
+
+- **True CFG**：`generation.negative_prompt` 接受 `null` 或任意字符串；纯空格 `" "` 不会被
+  strip/拒绝，`generation_extra_body` 会原样输出 `"negative_prompt": " "`，使
+  `QwenImagePipeline` / `QwenImageEditPlusPipeline` 的 `do_true_cfg` 生效。
+- **Warmup**：`generation.warmup_num_inference_steps` 可选，缺省为 `2`，若提供必须是
+  >=1 的整数（拒绝 bool）；`make_config.py` 对 latency/memory/smoke 的每个 workload
+  都显式写入 `warmup-num-inference-steps`，measured requests 仍使用 `generation.steps`。
+- **VAE tiling**：所有 profile 的 `serve_args` 可选布尔键 `vae-use-tiling`；两包均对
+  TP1/TP2/SP2/SP4 统一设为 `true`，`false` 也通过校验，非 bool 拒绝。
+- **运行超时**：`timeouts.run_s` 默认 28800 秒（8 小时），为开启 true CFG 后的长耗时
+  TP1 运行留出余量；`server_start_s`、`request_s` 与 `request_s_overrides` 不变。
+- **样图与 evidence**：`sample_workloads` 覆盖全部 workload；`max_samples_per_cell` 可选，
+  省略或 `null` 表示保留全部样图，设置时必须为 >=1 的整数（拒绝 bool）。`make_evidence`
+  打包 `samples/` 时按 `<profile>/<workload>` 目录内文件名排序，只复制前
+  `max_samples_per_cell` 个文件，不删除本地原文件；`manifest.json` 的 `matrix` 记录
+  `sample_workloads` 与 `max_samples_per_cell`。当前配置设为 `1`，即每个成功单元格
+  保留 1 张代表性 PNG，实现矩阵 100% 覆盖并控制 evidence 体积。
+- **Workload label**：workload 可选非空字符串 `label`；recipe 的时延表 Workload 列与
+  Peak HBM 表 Resolution 列优先显示 label，未提供时回退 `{width}x{height}`（edit 任务
+  带 `, N img`）。
+- **Recipe 渲染**：`fill_recipe` 只回填 3 个区块：`software-env`、`<task>-latency`、
+  `peak-hbm`（不再有重复的 `measured-env`）。所有区块均为标准 Markdown 管道表格（不再
+  输出 HTML `<table>/<tr>/<td>/<p>`）：
+    - `software-env` 行依次为 Hardware、Image（`tag (digest)`）、OS、Python、
+    vLLM / vLLM-Ascend、vLLM-Omni（version/tag/commit）、Runtime（CANN、torch_npu、
+    PyTorch，`triton_ascend` 非空时一并展示）、Driver、Environment（公开白名单变量）、
+    Measured at（最晚成功 summary 时间戳；无 UTC/Z 时追加 `UTC`）。
+    - `<task>-latency` 列头为 `Model | Workload | Steps | <profiles...> | SP4 vs TP1`
+    （仅当 `tp1` 与 `sp4` 都在 profiles 中时增加加速比列，值为 `TP1 median / SP4 median`
+    并格式化为 `2.48x`；任一缺失为 `—`）；数值列右对齐（Markdown `---:`）。
+    - `peak-hbm` 列头为 `Model | Task | Parallelism | Resolution | NPU dies | Peak HBM/die`。
+    - 缺失单元格提示为纯 Markdown 段落（空一行后 `Missing cells: ...`）；OOM 原因对启用
+    `vae-use-tiling` 的 profile 仅显示 `OOM`，对未启用者显示
+    `OOM (SP does not shard weights; default untiled VAE)`。
+- **环境采集**：`environment.json` 新增 `python`（`platform.python_version()`）与
+  `triton_ascend`（优先 `importlib.metadata.version('triton-ascend')`，回退模块
+  `__version__`）。
 
 ## 预计耗时与裁剪矩阵
 
@@ -249,7 +291,8 @@ WARNING 提示手动设置。
 ## 产物位置
 
 - `results/<machine>/environment.json`：硬件/镜像 tag 与可拉取 digest
-  （`RepoDigests`）、OS、CANN、torch_npu、PyTorch、vLLM、vLLM-Ascend、运行时
+  （`RepoDigests`）、OS、Python、CANN、torch_npu、PyTorch、triton_ascend（非空时）、
+  vLLM、vLLM-Ascend、运行时
   `vllm_omni` 原始版本/commit/tag、脚本仓库检出 commit
   （`campaign_checkout_commit`）、`runner_vllm_omni: {file, checkout_commit}`（从
   `REPO_DIR` 探测 pytest/runner 进程会导入的 `vllm_omni.__file__` 与脚本 checkout

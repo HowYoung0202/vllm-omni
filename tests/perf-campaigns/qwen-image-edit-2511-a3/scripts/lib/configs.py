@@ -103,6 +103,7 @@ def build_workload_param(
         "num-prompts": num_prompts,
         "max-concurrency": int(workload["max_concurrency"]),
         "warmup-requests": warmup_requests,
+        "warmup-num-inference-steps": int(generation.get("warmup_num_inference_steps", 2)),
         "width": int(workload["width"]),
         "height": int(workload["height"]),
         "num-inference-steps": int(generation["steps"]),

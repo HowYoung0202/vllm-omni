@@ -15,14 +15,16 @@
     "seed": 42,
     "true_cfg_scale": 4.0,
     "guidance_scale": 1.0,
-    "negative_prompt": null
+    "negative_prompt": " ",
+    "warmup_num_inference_steps": 2
   },
   "profiles": {
     "tp1": {
       "device_count": 1,
       "devices": ["0"],
       "serve_args": {
-        "num-gpus": 1
+        "num-gpus": 1,
+        "vae-use-tiling": true
       }
     },
     "tp2": {
@@ -30,7 +32,8 @@
       "devices": ["0", "1"],
       "serve_args": {
         "num-gpus": 2,
-        "tensor-parallel-size": 2
+        "tensor-parallel-size": 2,
+        "vae-use-tiling": true
       }
     },
     "sp2": {
@@ -39,7 +42,8 @@
       "serve_args": {
         "num-gpus": 2,
         "ulysses-degree": 2,
-        "ulysses-mode": "strict"
+        "ulysses-mode": "strict",
+        "vae-use-tiling": true
       }
     },
     "sp4": {
@@ -48,13 +52,15 @@
       "serve_args": {
         "num-gpus": 4,
         "ulysses-degree": 4,
-        "ulysses-mode": "strict"
+        "ulysses-mode": "strict",
+        "vae-use-tiling": true
       }
     }
   },
   "workloads": [
     {
       "name": "edit_1024x1024_1img",
+      "label": "1024x1024, 1 img",
       "dataset": "edit1.jsonl",
       "width": 1024,
       "height": 1024,
@@ -65,6 +71,7 @@
     },
     {
       "name": "edit_1024x1024_2img",
+      "label": "1024x1024, 2 img",
       "dataset": "edit2.jsonl",
       "width": 1024,
       "height": 1024,
@@ -75,6 +82,7 @@
     },
     {
       "name": "edit_1024x1024_3img",
+      "label": "1024x1024, 3 img",
       "dataset": "edit3.jsonl",
       "width": 1024,
       "height": 1024,
@@ -85,6 +93,7 @@
     },
     {
       "name": "edit_2048x2048_1img",
+      "label": "2048x2048 (extreme), 1 img",
       "dataset": "edit1.jsonl",
       "width": 2048,
       "height": 2048,
@@ -95,6 +104,7 @@
     },
     {
       "name": "edit_2048x2048_2img",
+      "label": "2048x2048 (extreme), 2 img",
       "dataset": "edit2.jsonl",
       "width": 2048,
       "height": 2048,
@@ -105,6 +115,7 @@
     },
     {
       "name": "edit_2048x2048_3img",
+      "label": "2048x2048 (extreme), 3 img",
       "dataset": "edit3.jsonl",
       "width": 2048,
       "height": 2048,
@@ -127,14 +138,22 @@
   "timeouts": {
     "server_start_s": 1800,
     "request_s": 900,
-    "run_s": 21600,
+    "run_s": 28800,
     "request_s_overrides": {
       "edit_2048x2048_1img": 1800,
       "edit_2048x2048_2img": 1800,
       "edit_2048x2048_3img": 1800
     }
   },
-  "sample_workloads": ["edit_1024x1024_1img", "edit_1024x1024_3img"],
+  "sample_workloads": [
+    "edit_1024x1024_1img",
+    "edit_1024x1024_2img",
+    "edit_1024x1024_3img",
+    "edit_2048x2048_1img",
+    "edit_2048x2048_2img",
+    "edit_2048x2048_3img"
+  ],
+  "max_samples_per_cell": 1,
   "memory_table": ["edit_1024x1024_3img", "edit_2048x2048_3img"],
   "recipe": "recipes/Qwen/Qwen-Image-Edit-2511-NPU-A3.md",
   "image": {
