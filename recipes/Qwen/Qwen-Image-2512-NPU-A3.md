@@ -32,15 +32,15 @@ TP1/TP2/SP2/SP4: the seven official aspect ratios plus the 2048x2048 extreme tie
 
 ### Fixed inputs and sample counts
 
-| Workload group | Input file | Seeds | N |
+| Workload group | Input file | Seeds | Measured N |
 | - | - | - | -: |
-| Official aspect ratios (7 resolutions) | `t2i.jsonl` (first 10) | 42–51 | 10 |
-| 2048x2048 (extreme) | `t2i.jsonl` (first 10) | 42–51 | 10 |
+| Official aspect ratios (7 resolutions) | `t2i.jsonl` (first 5) | 42–46 | 5 |
+| 2048x2048 (extreme) | `t2i.jsonl` (first 5) | 42–46 | 5 |
 
 Concurrency is 1. Each workload runs one discarded warmup request with 2 inference steps
 (`--warmup-num-inference-steps 2`), then N measured requests at the full 50 steps. Peak HBM/die is
-measured separately: for each memory-table row, a fresh server runs one 2-step warmup and two
-full-step measured requests of that workload; a failed or OOM run is shown as `—`.
+measured separately: for each memory-table row, a fresh server runs one 2-step warmup request and
+one 50-step measured request; a failed or OOM run is shown as `—`.
 
 ## References
 
@@ -208,7 +208,7 @@ python benchmarks/diffusion/diffusion_benchmark_serving.py \
   --endpoint /v1/images/generations --dataset custom \
   --dataset-path <t2i-manifest.jsonl> --task t2i \
   --model Qwen/Qwen-Image-2512 --host 127.0.0.1 --port 8091 \
-  --num-prompts 10 --max-concurrency 1 --warmup-requests 1 \
+  --num-prompts 5 --max-concurrency 1 --warmup-requests 1 \
   --warmup-num-inference-steps 2 \
   --width 1328 --height 1328 --num-inference-steps 50 --seed 42 \
   --extra-body '{"true_cfg_scale": 4.0, "negative_prompt": " "}'
@@ -235,7 +235,7 @@ _Not measured yet: this table is filled by the measurement run._
 
 - **Memory table**: `Peak HBM/die` is the mean per-die `npu-smi` maximum across the dies used by one test; `NPU dies` is the die count. On shared cards the peak includes baseline/neighbour memory.
 - **Memory vs parallelism**: Ulysses (SP) shards the sequence/tokens, not the weights; every rank still holds the full text encoder/DiT/VAE. At batch 1 the activation share is small, so read per-die memory alongside the parallelism mode.
-- **Output samples**: every successful `(profile, workload)` cell retains one representative output PNG in the evidence bundle (`max_samples_per_cell=1`; the full 32-cell matrix has 32 PNG files), giving 100% matrix-cell coverage with no timing-only gap.
+- **Output samples**: every successful `(profile, workload)` cell retains one representative output PNG in the evidence bundle (`max_samples_per_cell=1`; when the full 8×4 matrix succeeds there are 32 PNG files), so successful cells have 100% sample-image coverage with no timing-only gap.
 - **2048x2048 (extreme)**: measured in the same test matrix; failed or OOM cells are shown as `—`.
 - **Resolution scope**: the seven aspect ratios are the official model-card recommendations; 2048x2048 is an extreme tier beyond that list.
 - **Quality scope**: this recipe covers latency, speedup, and memory only; no PSNR/LPIPS or paired input/output quality check is claimed.
