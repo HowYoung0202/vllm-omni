@@ -354,7 +354,9 @@ class CampaignTests(unittest.TestCase):
         for workload in self.campaign["workloads"]:
             self.assertIsInstance(workload.get("label"), str)
             self.assertTrue(workload["label"].strip())
-        self.assertTrue(all(int(w["num_prompts"]) == 10 for w in self.campaign["workloads"]))
+        self.assertTrue(all(int(w["num_prompts"]) == 5 for w in self.campaign["workloads"]))
+        self.assertEqual(self.campaign["memory_run"]["num_prompts"], 1)
+        self.assertEqual(self.campaign["memory_run"]["warmup_requests"], 1)
         self.assertTrue(self.campaign["memory_table"])
         self.assertTrue(
             all(name.endswith("_3img") for name in self.campaign["memory_table"])
@@ -565,7 +567,8 @@ class CampaignTests(unittest.TestCase):
         self.assertEqual(counts["memory_runs"], 8)
         self.assertEqual(counts["memory_service_starts"], 8)
         self.assertEqual(counts["total_service_starts"], 12)
-        self.assertEqual(counts["measured_requests_per_profile"], 80 if self.campaign["task"] == "t2i" else 60)
+        self.assertEqual(counts["measured_requests_per_profile"], 40 if self.campaign["task"] == "t2i" else 30)
+        self.assertEqual(counts["memory_measured_requests_per_run"], 1)
 
     def test_campaign_digest_scope_per_run_kind(self) -> None:
         workload = self.campaign["workloads"][0]
@@ -702,7 +705,7 @@ class ConfigTests(unittest.TestCase):
                         self.assertTrue((TESTS_DIR / param["dataset-path"]).is_file())
                         self.assertFalse(Path(param["dataset-path"]).is_absolute())
                         self.assertFalse(param["dataset-path"].startswith("tests/"))
-                        self.assertEqual(param["num-prompts"], 10)
+                        self.assertEqual(param["num-prompts"], 5)
                         self.assertEqual(param["max-concurrency"], workload["max_concurrency"])
                         self.assertEqual(param["warmup-requests"], workload["warmup_requests"])
                         self.assertEqual(
@@ -746,7 +749,7 @@ class ConfigTests(unittest.TestCase):
                     self.assertEqual(len(case["benchmark_params"]), 1)
                     param = case["benchmark_params"][0]
                     self.assertEqual(param["name"], name)
-                    self.assertEqual(param["num-prompts"], 2)
+                    self.assertEqual(param["num-prompts"], 1)
                     self.assertEqual(param["warmup-requests"], 1)
                     self.assertEqual(param["warmup-num-inference-steps"], 2)
                     self.assertEqual(param["extra-body"]["negative_prompt"], " ")
@@ -1190,7 +1193,7 @@ class SummaryTests(unittest.TestCase):
             "test_name": memory_config[0]["test_name"],
             "benchmark_params": memory_config[0]["benchmark_params"][0],
             "result": {
-                "completed_requests": 2,
+                "completed_requests": int(memory_config[0]["benchmark_params"][0]["num-prompts"]),
                 "failed_requests": 0,
                 "latency_median": 2.0,
             },
@@ -1585,8 +1588,34 @@ class RecipeTests(unittest.TestCase):
         ]
         self.assertEqual(
             untiled_notes,
+            ["Missing cells: TP1 \u00d7 2048x2048 (1 img) \u2014 OOM (default untiled VAE)."],
+        )
+
+        untiled_sp_campaign = make_campaign("edit", (1,))
+        untiled_sp_campaign["profiles"]["sp2"]["serve_args"]["vae-use-tiling"] = False
+        untiled_sp_summaries: dict[tuple[str, str], dict[str, Any]] = {}
+        untiled_sp_workload = untiled_sp_campaign["workloads"][0]
+        for profile in untiled_sp_campaign["profiles"]:
+            if profile == "sp2":
+                summary = _failed_summary(
+                    untiled_sp_campaign,
+                    profile,
+                    untiled_sp_workload,
+                    run_kind="latency",
+                    reason="incomplete: 0/10 requests completed (OOM)",
+                )
+            else:
+                summary = _success_summary(untiled_sp_campaign, profile, untiled_sp_workload, median=1.0, peak_gb=1.0)
+            untiled_sp_summaries[(profile, untiled_sp_workload["name"])] = summary
+        untiled_sp_notes = [
+            line
+            for line in render_latency_table(untiled_sp_campaign, untiled_sp_summaries).splitlines()
+            if line.startswith("Missing cells:")
+        ]
+        self.assertEqual(
+            untiled_sp_notes,
             [
-                "Missing cells: TP1 \u00d7 2048x2048 (1 img) \u2014 OOM "
+                "Missing cells: SP2 \u00d7 2048x2048 (1 img) \u2014 OOM "
                 "(SP does not shard weights; default untiled VAE)."
             ],
         )
@@ -2628,6 +2657,11 @@ class ShellScriptStaticTests(unittest.TestCase):
                     self.assertIn("CAMPAIGN_DIR", line)
                     self.assertNotIn("SCRIPT_DIR", line)
         self.assertGreaterEqual(checked, 4)
+
+    def test_run_campaign_uses_utc_timestamps(self) -> None:
+        text = (SCRIPTS_DIR / "run_campaign.sh").read_text(encoding="utf-8")
+        self.assertIn('TS="$(date -u +%Y%m%d-%H%M%S)"', text)
+        self.assertNotIn('TS="$(date +%Y%m%d-%H%M%S)"', text)
 
     def test_run_campaign_resolved_devices_name(self) -> None:
         text = (SCRIPTS_DIR / "run_campaign.sh").read_text(encoding="utf-8")

@@ -65,7 +65,7 @@
       "width": 1024,
       "height": 1024,
       "condition_images": 1,
-      "num_prompts": 10,
+      "num_prompts": 5,
       "warmup_requests": 1,
       "max_concurrency": 1
     },
@@ -76,7 +76,7 @@
       "width": 1024,
       "height": 1024,
       "condition_images": 2,
-      "num_prompts": 10,
+      "num_prompts": 5,
       "warmup_requests": 1,
       "max_concurrency": 1
     },
@@ -87,7 +87,7 @@
       "width": 1024,
       "height": 1024,
       "condition_images": 3,
-      "num_prompts": 10,
+      "num_prompts": 5,
       "warmup_requests": 1,
       "max_concurrency": 1
     },
@@ -98,7 +98,7 @@
       "width": 2048,
       "height": 2048,
       "condition_images": 1,
-      "num_prompts": 10,
+      "num_prompts": 5,
       "warmup_requests": 1,
       "max_concurrency": 1
     },
@@ -109,7 +109,7 @@
       "width": 2048,
       "height": 2048,
       "condition_images": 2,
-      "num_prompts": 10,
+      "num_prompts": 5,
       "warmup_requests": 1,
       "max_concurrency": 1
     },
@@ -120,7 +120,7 @@
       "width": 2048,
       "height": 2048,
       "condition_images": 3,
-      "num_prompts": 10,
+      "num_prompts": 5,
       "warmup_requests": 1,
       "max_concurrency": 1
     }
@@ -132,7 +132,7 @@
     "warmup_requests": 1
   },
   "memory_run": {
-    "num_prompts": 2,
+    "num_prompts": 1,
     "warmup_requests": 1
   },
   "timeouts": {

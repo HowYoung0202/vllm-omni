@@ -348,7 +348,10 @@ def _missing_note(
     for profile, workload, reason in missing:
         reason_text = reason
         if reason == "OOM" and not _profile_has_vae_tiling(campaign, str(profile)):
-            reason_text = "OOM (SP does not shard weights; default untiled VAE)"
+            if str(profile).lower().startswith("sp"):
+                reason_text = "OOM (SP does not shard weights; default untiled VAE)"
+            else:
+                reason_text = "OOM (default untiled VAE)"
         key = (int(workload["width"]), int(workload["height"]), reason_text)
         count = int(workload["condition_images"]) if task == "edit" else None
         groups.setdefault(key, []).append((str(profile).upper(), count))

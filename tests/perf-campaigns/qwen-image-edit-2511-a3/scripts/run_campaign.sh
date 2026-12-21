@@ -150,7 +150,7 @@ start_npu_sampler() {
   : > "${out_file}"
   (
     while true; do
-      date +%Y-%m-%dT%H:%M:%S.%3N
+      date -u +%Y-%m-%dT%H:%M:%S.%3N
       npu-smi info 2>&1 || true
       sleep 2
     done
@@ -210,7 +210,7 @@ run_and_summarize() {
 
   mkdir -p "${base_dir}/logs" "${base_dir}/npu" "${base_dir}/timings"
   local TS
-  TS="$(date +%Y%m%d-%H%M%S)"
+  TS="$(date -u +%Y%m%d-%H%M%S)"
   local run_id="${run_kind}_${profile}${SUFFIX}_${run_label}_${TS}_$$_${RANDOM}"
   local run_raw_dir="${raw_dir}/${run_id}"
   mkdir -p "${run_raw_dir}"
