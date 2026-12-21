@@ -33,17 +33,17 @@ across TP1/TP2/SP2/SP4 at 1024x1024 and 2048x2048 with 1, 2, or 3 condition imag
 
 ### Fixed inputs and sample counts
 
-| Workload group | Input file | Seeds | N |
+| Workload group | Input file | Seeds | Measured N |
 | - | - | - | -: |
-| Multi-image edit, 1 image | `edit1.jsonl` (5) | 1234–1238 | 10 |
-| Multi-image edit, 2 images | `edit2.jsonl` (3) | 1334–1336 | 10 |
-| Multi-image edit, 3 images | `edit3.jsonl` (3) | 2334–2336 | 10 |
+| Multi-image edit, 1 image | `edit1.jsonl` (5) | 1234–1238 | 5 |
+| Multi-image edit, 2 images | `edit2.jsonl` (3) | 1334–1336 | 5 |
+| Multi-image edit, 3 images | `edit3.jsonl` (3) | 2334–2336 | 5 |
 
 Concurrency is 1. Both resolutions (1024x1024 and 2048x2048) run the 1-, 2-, and 3-condition-image workloads.
 Each workload runs one discarded 2-step warmup (`--warmup-num-inference-steps 2`), then N measured requests at
 the full 40 steps; `N` counts requests, so the client cycles manifest prompts when `N` exceeds the manifest length.
 Condition images are `ref1.png`–`ref3.png` (1024x1024). Peak HBM/die is measured separately: for each memory-table
-row, a fresh server runs one 2-step warmup and two full-step measured requests; failed or OOM runs show `—`.
+row, a fresh server runs one 2-step warmup request and one 40-step measured request; failed or OOM runs show `—`.
 
 ## References
 
@@ -208,7 +208,7 @@ python benchmarks/diffusion/diffusion_benchmark_serving.py \
   --endpoint /v1/images/edits --dataset custom \
   --dataset-path <edit-manifest.jsonl> --task i2i \
   --model Qwen/Qwen-Image-Edit-2511 --host 127.0.0.1 --port 8091 \
-  --num-prompts 10 --max-concurrency 1 --warmup-requests 1 \
+  --num-prompts 5 --max-concurrency 1 --warmup-requests 1 \
   --warmup-num-inference-steps 2 \
   --width 1024 --height 1024 --num-inference-steps 40 --seed 42 \
   --extra-body '{"true_cfg_scale": 4.0, "guidance_scale": 1.0, "negative_prompt": " "}'
@@ -234,7 +234,7 @@ _Not measured yet: this table is filled by the measurement run._
 
 - **Memory table**: `Peak HBM/die` is the mean per-die `npu-smi` maximum across the dies used by one test; `NPU dies` is the die count. On shared cards the peak includes baseline/neighbour memory.
 - **Memory vs parallelism**: Ulysses (SP) shards the sequence/tokens, not the weights; every rank still holds the full text encoder/DiT/VAE. At batch 1 the activation share is small, so read per-die memory alongside the parallelism mode.
-- **Output samples**: every successful `(profile, workload)` cell retains one representative output PNG in the evidence bundle (`max_samples_per_cell=1`; the full 24-cell matrix has 24 PNG files), giving 100% matrix-cell coverage with no timing-only gap.
+- **Output samples**: every successful `(profile, workload)` cell retains one representative output PNG in the evidence bundle (`max_samples_per_cell=1`; when the full 6×4 matrix succeeds there are 24 PNG files), so successful cells have 100% sample-image coverage with no timing-only gap.
 - **2048x2048 (extreme)**: measured in the same test matrix; failed or OOM cells are shown as `—`.
 - **Resolution scope**: 1024x1024 is the native reference-image size; 2048x2048 is the extreme tier.
 - **Condition-image counts**: the test covers 1, 2, and 3 condition images (`ref1.png`–`ref3.png`); the pipeline accepts up to 4.
