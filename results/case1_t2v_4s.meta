@@ -1,0 +1,8 @@
+submit_utc=2026-12-30T09:28:36Z
+post_rc=0
+job_id=video_gen_9e2dd0bf59cd42a9979839650b0074ae
+e2e_elapsed_s=2357 done_utc=2026-12-30T10:07:53Z
+content_http=200
+mp4_bytes=7759591
+cdb51cfb3db39b340aebdffa8be0ffde15751143233a63368094b27fcca06811  /work/results/case1_t2v_4s.mp4
+ffprobe_rc=0

@@ -1,0 +1,61 @@
+=== WARMUP (1 step, 4s) ===
+=== warmup_1step meta ===
+submit_utc=2026-12-30T09:24:41Z
+post_rc=0
+job_id=video_gen_f40f29170b654c1aa39842113df25796
+e2e_elapsed_s=235 done_utc=2026-12-30T09:28:36Z
+content_http=200
+mp4_bytes=4305888
+ebc39107c669ebcf31d55d065a655d2be427b596210de6d589032e53c5a426c4  /work/results/warmup_1step.mp4
+ffprobe_rc=0
+=== CASE1: official recipe 4s T2V (16 steps) ===
+=== case1_t2v_4s meta ===
+submit_utc=2026-12-30T09:28:36Z
+post_rc=0
+job_id=video_gen_9e2dd0bf59cd42a9979839650b0074ae
+e2e_elapsed_s=2357 done_utc=2026-12-30T10:07:53Z
+content_http=200
+mp4_bytes=7759591
+cdb51cfb3db39b340aebdffa8be0ffde15751143233a63368094b27fcca06811  /work/results/case1_t2v_4s.mp4
+ffprobe_rc=0
+=== CASE2: D05 10s structured T2V ===
+=== case2_d05 meta ===
+submit_utc=2026-12-30T10:07:54Z
+post_rc=0
+job_id=video_gen_aa0601cd0e094589a3e2bc33fa38c859
+e2e_elapsed_s=2438 done_utc=2026-12-30T10:48:32Z
+content_http=200
+mp4_bytes=6835385
+419525e8243ad1181b83eec8db87e942bf91b200c640c4ee0ea01593560951bb  /work/results/case2_d05.mp4
+ffprobe_rc=0
+=== CASE3: D01 10s first-frame I2V ===
+=== case3_d01 meta ===
+submit_utc=2026-12-30T10:48:33Z
+post_rc=0
+job_id=video_gen_671174341d2e4880a5c817b0982883f3
+e2e_elapsed_s=2456 done_utc=2026-12-30T11:29:29Z
+content_http=200
+mp4_bytes=8991917
+4342447867325f8335028bdb356feb24c53d2b9d7ea9ac9c816287afa81fd270  /work/results/case3_d01.mp4
+ffprobe_rc=0
+=== CASE4: D02 10s first-frame I2V ===
+=== case4_d02 meta ===
+submit_utc=2026-12-30T11:29:30Z
+post_rc=0
+job_id=video_gen_8d2bb8228fd84476b5e3fd926af77dcb
+e2e_elapsed_s=2425 done_utc=2026-12-30T12:09:55Z
+content_http=200
+mp4_bytes=7270628
+39ff9a5ccff65162f61d1f38afe30b6d325bb077ed49b621f941aa212e194ffb  /work/results/case4_d02.mp4
+ffprobe_rc=0
+=== CASE5: 4s Ref2V (case1 output as video ref) ===
+=== case5_ref2v meta ===
+submit_utc=2026-12-30T12:09:56Z
+post_rc=0
+job_id=video_gen_94119c5764534cea82d07c5d12c8b47f
+e2e_elapsed_s=2360 done_utc=2026-12-30T12:49:16Z
+content_http=200
+mp4_bytes=11829390
+10d4b5194193644cf1d56ec021fbb37ae89821a83de4cf923e04e10b6090dfa0  /work/results/case5_ref2v.mp4
+ffprobe_rc=0
+ALL-CASES-DONE

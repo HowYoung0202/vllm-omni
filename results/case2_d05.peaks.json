@@ -1,0 +1,66 @@
+{
+ "0": {
+  "aicore_pct_max": 100.0,
+  "mem_mb_max": 0,
+  "hbm_used_mb_max": 37193,
+  "hbm_total_mb": 65536,
+  "proc_mem_mb_max": 33790,
+  "proc_name": "vLLM-Omni::Diff"
+ },
+ "1": {
+  "aicore_pct_max": 100.0,
+  "mem_mb_max": 0,
+  "hbm_used_mb_max": 37074,
+  "hbm_total_mb": 65536,
+  "proc_mem_mb_max": 33676,
+  "proc_name": "vLLM-Omni::Diff"
+ },
+ "2": {
+  "aicore_pct_max": 100.0,
+  "mem_mb_max": 0,
+  "hbm_used_mb_max": 39857,
+  "hbm_total_mb": 65536,
+  "proc_mem_mb_max": 36460,
+  "proc_name": "vLLM-Omni::Diff"
+ },
+ "3": {
+  "aicore_pct_max": 100.0,
+  "mem_mb_max": 0,
+  "hbm_used_mb_max": 40397,
+  "hbm_total_mb": 65536,
+  "proc_mem_mb_max": 37000,
+  "proc_name": "vLLM-Omni::Diff"
+ },
+ "4": {
+  "aicore_pct_max": 100.0,
+  "mem_mb_max": 0,
+  "hbm_used_mb_max": 37136,
+  "hbm_total_mb": 65536,
+  "proc_mem_mb_max": 33738,
+  "proc_name": "vLLM-Omni::Diff"
+ },
+ "5": {
+  "aicore_pct_max": 100.0,
+  "mem_mb_max": 0,
+  "hbm_used_mb_max": 37137,
+  "hbm_total_mb": 65536,
+  "proc_mem_mb_max": 33738,
+  "proc_name": "vLLM-Omni::Diff"
+ },
+ "6": {
+  "aicore_pct_max": 100.0,
+  "mem_mb_max": 0,
+  "hbm_used_mb_max": 34446,
+  "hbm_total_mb": 65536,
+  "proc_mem_mb_max": 33738,
+  "proc_name": "vLLM-Omni::Diff"
+ },
+ "7": {
+  "aicore_pct_max": 100.0,
+  "mem_mb_max": 0,
+  "hbm_used_mb_max": 39316,
+  "hbm_total_mb": 65536,
+  "proc_mem_mb_max": 35916,
+  "proc_name": "vLLM-Omni::Diff"
+ }
+}

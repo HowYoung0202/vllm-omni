@@ -1,0 +1,8 @@
+submit_utc=2026-12-30T10:48:33Z
+post_rc=0
+job_id=video_gen_671174341d2e4880a5c817b0982883f3
+e2e_elapsed_s=2456 done_utc=2026-12-30T11:29:29Z
+content_http=200
+mp4_bytes=8991917
+4342447867325f8335028bdb356feb24c53d2b9d7ea9ac9c816287afa81fd270  /work/results/case3_d01.mp4
+ffprobe_rc=0

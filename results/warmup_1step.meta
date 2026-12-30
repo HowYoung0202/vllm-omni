@@ -1,0 +1,8 @@
+submit_utc=2026-12-30T09:24:41Z
+post_rc=0
+job_id=video_gen_f40f29170b654c1aa39842113df25796
+e2e_elapsed_s=235 done_utc=2026-12-30T09:28:36Z
+content_http=200
+mp4_bytes=4305888
+ebc39107c669ebcf31d55d065a655d2be427b596210de6d589032e53c5a426c4  /work/results/warmup_1step.mp4
+ffprobe_rc=0
