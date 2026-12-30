@@ -13,6 +13,16 @@ Raw evidence artifacts for the Ascend 910B (A2) baseline in
 - Collection date: 2026-12-30 (UTC)
 - Original run directory: `npu-a2-0:/mnt/data/omni-ascendtest/magi2-a2-20261230/`
 
+Checkpoint revisions:
+
+| Checkpoint | Source | Revision |
+| --- | --- | --- |
+| `base` | ModelScope `sand-ai/MAGI-2` | `f9f9b55aec31926aa0166dcf259380023eca666c` |
+| `text_encoder` | ModelScope `Qwen3.5-27B` | `a6513f1833d295ab9f0202d311e30d8c44d0f5c3` |
+| `vae` | HF `Wan-AI/Wan2.2-TI2V-5B` (`Wan2.2_VAE.pth`) | No revision metadata (single-file direct download) |
+| `ear_vae` | HF `earlab/EAR_VAE` | `5950873f1bca6d105fb873af8b68f43b05380093` |
+| `turbo_vae` | HF `sand-ai/MAGI-2-TurboVAED` | `e71461270f40d2d3f0105961213ba959e06d668b` |
+
 ## File mapping
 
 Each case tag corresponds to one row of the `Ascend 910B (A2) end-to-end
@@ -25,7 +35,9 @@ baseline` table in `recipes/SandAI/MAGI-2/MAGI-2-NPU.md`.
 | `case2_d05` | D05 | Structured T2V | 10 s |
 | `case3_d01` | D01 | First-frame I2V | 10 s |
 | `case4_d02` | D02 | First-frame I2V | 10 s |
-| `case5_ref2v` | Ref2V | Video reference | 4 s |
+| `case5_ref2v` | Ref2V | Video reference (`results/case1_t2v_4s.mp4`) | 4 s |
+
+The Ref2V reference clip is `results/case1_t2v_4s.mp4`, the output of `case1_t2v_4s`.
 
 Per-case artifact suffixes (`results/<tag>.<suffix>`):
 
@@ -50,8 +62,24 @@ Shared files:
 | `results/server_start.txt` | Server start timestamp |
 | `results/server_ready.txt` | Server ready timestamp |
 | `results/df_root_final.txt` | Root filesystem usage after the run |
+| `scripts/run_case.sh` | Exact per-case request command and `extra_params` source of truth |
+| `scripts/run_all_cases.sh` | Exact per-case request commands and `extra_params` source of truth |
+| `scripts/start_server.sh` | Full `vllm serve` launch command |
+| `scripts/driver.sh` | Serial run and sampling orchestrator |
+| `scripts/parse_sample.py` | `peaks` parser |
+| `logs/server_argv_head.log` | First 100 lines of `server.log` |
 | `logs/driver.log` | Driver lifecycle timestamps and return codes |
 | `logs/cases.log` | Submission/result summary for every case |
+
+`logs/server_argv_head.log` was captured from the pressure-stage server restart
+at 13:15:29Z (tee overwrite). The launch command is the same
+`scripts/start_server.sh` as the baseline and the argv is byte-for-byte
+identical; for the baseline, per-case binding is carried by
+`results/*.final.json` and `scripts/start_server.sh`.
+
+`results/server_start.txt` (13:15:00Z) was overwritten by the pressure-stage
+restart. Baseline startup latency evidence is in `logs/driver.log` (`SRV_PID`
+09:22:35Z -> `HEALTH-OK` 09:24:35Z = 120 s).
 
 ## Verification
 
