@@ -6,7 +6,7 @@ Raw evidence artifacts for the Ascend 910B (A2) baseline in
 ## Provenance
 
 - Node: `npu-a2-0`, 8 x Ascend 910B3 (64 GB HBM per device)
-- Container: `quay.io/ascend/vllm-ascend:nightly-main` (image ID `30d82b1703cc`)
+- Container: `quay.io/ascend/vllm-ascend:nightly-main` (image ID `30d82b1703cc`, digest `quay.io/ascend/vllm-ascend@sha256:8975dbede54d1c578d5a3c5ec4eebf4d5ced0cddbfa11fd100faf75f93727c2a`)
 - vLLM: `0.36.0+empty`
 - CANN: `9.3.0.P036`
 - vLLM-Omni: `0.36.0+a32a4967.npu`, built from `upstream/main` commit `a32a4967`
